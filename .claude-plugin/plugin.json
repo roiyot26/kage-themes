@@ -1,7 +1,10 @@
 {
-  "name": "kage-sumi",
-  "version": "0.1.0",
-  "description": "An ASCII ninja runs, flips and slashes through a moonlit forest behind the Claude desktop chat, in a sumi-ink palette: washi paper by day, ink-black by night, vermilion accent.",
-  "author": { "name": "Roi Yotvat" },
-  "license": "Apache-2.0"
+  "name": "kage-themes",
+  "version": "0.2.0",
+  "description": "Fifteen animated backdrops behind the Claude desktop chat, picked per project or per session with /kage-themes: an ASCII ninja forest in a sumi-ink palette, a weather map, a loom, a circuit board, a rainy lantern alley, a transit map, a forge, a hive, a watch movement, an ice wall, hyperspace, gothic rooftops, floating waterfalls, a hidden village and the four elements. Each draws its own light and dark.",
+  "author": {
+    "name": "Roi Yotvat"
+  },
+  "license": "Apache-2.0",
+  "types": "./types/index.d.ts"
 }

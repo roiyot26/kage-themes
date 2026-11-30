@@ -1,11 +1,11 @@
-// Generates the data tables of hooks/forest-shader.ts (glyph strokes, ninja poses, route, palette)
+// Generates the data tables of hooks/scenes/kage-sumi/scene.ts (glyph strokes, ninja poses, route, palette)
 // from template.ts. Run: node gen.mjs <build folder>
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const out = join(process.argv[2], 'hooks', 'forest-shader.ts')
+const out = join(process.argv[2], 'hooks', 'scenes', 'kage-sumi', 'scene.ts')
 
 // ---------------------------------------------------------------- font
 // em units: x 0..0.6 across the cell, y 0..1 down, baseline 0.8.
