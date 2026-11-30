@@ -1,0 +1,7 @@
+{
+  "name": "kage-sumi",
+  "version": "0.1.0",
+  "description": "An ASCII ninja runs, flips and slashes through a moonlit forest behind the Claude desktop chat, in a sumi-ink palette: washi paper by day, ink-black by night, vermilion accent.",
+  "author": { "name": "Roi Yotvat" },
+  "license": "Apache-2.0"
+}

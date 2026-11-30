@@ -1,0 +1,6 @@
+kage-sumi
+Copyright 2026 Roi Yotvat
+
+This product includes hooks/make-colors.js from Anthropic's theme-examples
+plugin for Claude Code, licensed under the Apache License, Version 2.0.
+It is included unmodified.
