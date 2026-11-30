@@ -1,6 +1,12 @@
-kage-sumi
+kage-themes
 Copyright 2026 Roi Yotvat
 
-This product includes hooks/make-colors.js from Anthropic's theme-examples
-plugin for Claude Code, licensed under the Apache License, Version 2.0.
-It is included unmodified.
+This product includes software from Anthropic's theme-examples plugin for
+Claude Code (version 0.6.0), licensed under the Apache License, Version 2.0:
+
+- hooks/make-colors.js, included unmodified.
+- The theme picker shell: hooks/register.tsx, hooks/project-key.ts,
+  hooks/interactive.tsx and types/index.d.ts are adapted from that
+  plugin's files of the same names. hooks/project-key.ts is unmodified;
+  the others were changed (fireworks, sounds and the example scenes
+  removed, a palette added to a theme, names changed to kage-themes).

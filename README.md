@@ -1,53 +1,94 @@
-# kage-sumi
+# kage-themes
 
-An ASCII ninja runs through a moonlit forest behind your Claude desktop chat.
+Fifteen animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a living weather map.
 
-Kage sumi means "shadow ink" in Japanese. The theme paints the window in a sumi-ink palette, washi paper by day and ink-black by night, with the vermilion of a hanko seal as the accent. Behind the chat, a forest drawn in colored ASCII characters comes alive: a ninja flips between the trees, throws shuriken, slashes, runs up a trunk and vanishes in smoke, on a 41-second loop. Wind gusts every 14 seconds and carries petals and leaves, fireflies drift, mist moves, a lantern swings, and at night a star falls now and then.
+**A theme is picked once per project:** type `/kage-themes <name>` in a session of that project, and every later session of it shows the theme. To pick one for the current session only, add `session`: `/kage-themes <name> session`. There is no setting for every project at once; pick a theme in each project where you want one.
 
 ## Install
 
 In Claude Code 2.1.275 or later:
 
 ```
-/plugin install kage-sumi --marketplace roiyot26/kage-themes
+/plugin install kage-themes --marketplace roiyot26/kage-themes
 ```
 
 On an earlier version, add the marketplace first, then install:
 
 ```
 /plugin marketplace add roiyot26/kage-themes
-/plugin install kage-sumi@kage-themes
+/plugin install kage-themes@kage-themes
 ```
 
-The theme draws in the Claude desktop app.
+The themes draw in the Claude desktop app, on desktop and mobile.
 
-## Use
+Keep one theme plugin enabled at a time. A session shows one theme, so another theme plugin can clear this one's, or this one can replace another's.
 
-The theme applies itself at the start of every session: send a message in a new session and the forest appears. To stop it, disable the plugin.
+## Commands
 
-It follows the app's own light or dark mode. Both halves of the palette are included, and the forest reads its sky from the mode.
+- `/kage-themes` shows a card with every theme, each with Apply, This session and Preview buttons. A preview lasts 20 seconds, then the session goes back to its own theme.
+- `/kage-themes list` names all fifteen.
+- `/kage-themes <name>` applies one to this project. Other open sessions of the project that have no choice of their own take it at their next turn. The name can be typed as the list prints it or as its title, in any case.
+- `/kage-themes <name> session` applies it to this session only.
+- `/kage-themes off` clears the project's theme. Other open sessions of the project that have no choice of their own clear at their next turn.
+- `/kage-themes off session` clears this session alone. The project keeps its theme.
 
-Keep one theme plugin enabled at a time. A session shows one theme, and another theme plugin can clear this one, or this one can replace another.
+## Themes
+
+- `kage-sumi`, Kage Sumi: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.
+- `isobar`, Isobar: A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.
+- `weft`, Weft: A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.
+- `trace`, Trace: A circuit board with data packets running its traces. Green board by day, glowing teal by night.
+- `lantern-rain`, Lantern Rain: A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.
+- `interchange`, Interchange: An invented city's transit map, trains gliding between stations.
+- `forge`, Forge: A blacksmith's hearth, anvil and sparks. At night the fire is the only light.
+- `hive`, Hive: Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.
+- `escapement`, Escapement: Inside a watch: gears under engraved bridges, a ticking escape wheel, a moon phase.
+- `the-wall`, The Wall: A colossal ice wall with watch fires and a dragon crossing the moon.
+- `hyperspace`, Hyperspace: Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.
+- `gargoyle`, Gargoyle: Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.
+- `glowfall`, Glowfall: Floating mountains pouring waterfalls; the forest below glows at night.
+- `hidden-village`, Hidden Village: A mountain village of lanterns, steam and wind-blown leaves.
+- `four-elements`, Four Elements: Water, earth, fire and air, each moving its own way.
+
+## Light and dark
+
+Every theme follows the app's own light or dark mode: each scene draws a day and a night version and shows the one that matches. No theme changes your mode.
+
+Kage Sumi also paints the app itself in a sumi-ink palette (washi paper by day, ink-black by night, a vermilion accent), with both halves included. The other themes leave the app's own colors, so switching from Kage Sumi to another theme brings them back.
 
 ## Motion and performance
 
-The motion is a shader, a small program for the GPU, drawn over a still picture of the forest. `claude plugin validate` prints its cost: about 3 ms per frame on a fast GPU, at 30 frames per second.
+Each scene moves with CSS animation inside one SVG. Kage Sumi's motion on desktop is a shader, a small program for the GPU, drawn over a still picture of the forest; `claude plugin validate` prints its cost, about 3 ms per frame on a fast GPU at 30 frames per second. Where the shader does not play (a GPU too weak for it, or your system asking for reduced motion), the still picture shows alone, the ninja standing on a cedar tip. On a Claude Code from before shaders, and on mobile, the forest moves with CSS animation instead.
 
-Where the shader does not play (an older Claude Code or desktop app, a GPU too weak for it, or your system asking for reduced motion), the still picture shows alone, the ninja standing on a cedar tip. It is a finished picture by itself. On mobile the forest moves with CSS animation instead, and holds still under reduced motion.
+Where your system asks for reduced motion, the scenes hold still.
 
-## What it does and does not do
+## What it stores, reads and sends
 
-- It sets a color palette and a backdrop for the session, and draws the forest.
-- If the app cannot paint the palette, it shows one short notice in the app.
-- It stores nothing, sends nothing anywhere, reads no text of your prompts or of Claude's replies, and reads no settings or environment.
+It stores the name of the theme you chose, per project, under the project folder's path. For a session in a linked git worktree that is the path of the matching folder in the repository's main working tree. For a session with a choice of its own it stores that name under the session's id, and keeps it for the 200 sessions that chose last. A session's own state also has its choice, the theme being previewed and two flags for the card; that state lives in memory and ends with the session.
+
+To tell which project a session belongs to, it asks Claude Code for the session's folder and repository, and looks from the project folder upward for an entry named `.git` with `stat`; it opens no file. It writes a line to Claude Code's debug log saying how it found the project, and another whenever that changes, with no path in them; that log is kept when Claude Code runs with debugging on. If a background step fails, it adds a dim line with the error's own words to the transcript; that line is not sent to Claude.
+
+To tell sessions apart it reads one environment variable, the desktop app's id for the session (`CLAUDE_CODE_HOST_SESSION_ID`), and nothing else from your environment.
+
+At the start of each turn it checks the chosen theme. It reads no text of your prompts or of Claude's replies, and it sends nothing anywhere.
+
+## Known limits
+
+In a new session and after /clear, no theme shows until you send a message.
+
+A session has one theme at a time, so clearing a theme clears whichever one stands, another plugin's too.
+
+A session that runs elsewhere, such as over SSH or in WSL, shares no saved theme with the sessions on this machine.
 
 ## Files
 
-- `hooks/register.tsx` sets the palette and the backdrop.
-- `hooks/forest.ts` builds the ASCII forest as an SVG.
-- `hooks/forest-shader.ts` is the shader. It is generated by `tools/gen.mjs` from `tools/template.ts`: edit those and run `node tools/gen.mjs .` from the plugin folder rather than editing the shader by hand. The generator is a development tool only; the plugin never runs it.
-- `hooks/make-colors.js` turns a few anchor colors into the full palette. It comes unmodified from Anthropic's theme-examples plugin (Apache-2.0); see `NOTICE`.
+- `hooks/register.tsx` is the picker: the command, the card, the per-project and per-session choice, and the Backdrop drawing.
+- `hooks/themes.ts` holds one row per theme; `hooks/scenes/<id>/` holds each scene.
+- `hooks/scenes/kage-sumi/forest.ts` builds the ASCII forest; `hooks/scenes/kage-sumi/scene.ts` is its shader. The shader is generated by `tools/gen.mjs` from `tools/template.ts`: edit those and run `node tools/gen.mjs .` from the plugin folder rather than editing the shader by hand. The generator is a development tool only; the plugin never runs it.
+- `hooks/make-colors.js` turns a few anchor colors into Kage Sumi's full palette.
 
-## License
+## Credits and license
+
+The picker (`hooks/register.tsx`, `hooks/project-key.ts`, `hooks/interactive.tsx`) is adapted from Anthropic's theme-examples plugin, and `hooks/make-colors.js` comes from it unmodified. Both are Apache-2.0.
 
 Apache-2.0. See `LICENSE` and `NOTICE`.
