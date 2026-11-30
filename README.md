@@ -4,9 +4,26 @@ An ASCII ninja runs through a moonlit forest behind your Claude desktop chat.
 
 Kage sumi means "shadow ink" in Japanese. The theme paints the window in a sumi-ink palette, washi paper by day and ink-black by night, with the vermilion of a hanko seal as the accent. Behind the chat, a forest drawn in colored ASCII characters comes alive: a ninja flips between the trees, throws shuriken, slashes, runs up a trunk and vanishes in smoke, on a 41-second loop. Wind gusts every 14 seconds and carries petals and leaves, fireflies drift, mist moves, a lantern swings, and at night a star falls now and then.
 
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install kage-sumi --marketplace roiyot26/kage-themes
+```
+
+On an earlier version, add the marketplace first, then install:
+
+```
+/plugin marketplace add roiyot26/kage-themes
+/plugin install kage-sumi@kage-themes
+```
+
+The theme draws in the Claude desktop app.
+
 ## Use
 
-Install and enable the plugin. The theme applies itself at the start of every session: send a message in a new session and the forest appears. To stop it, disable the plugin.
+The theme applies itself at the start of every session: send a message in a new session and the forest appears. To stop it, disable the plugin.
 
 It follows the app's own light or dark mode. Both halves of the palette are included, and the forest reads its sky from the mode.
 

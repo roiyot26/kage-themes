@@ -1,0 +1,6 @@
+{
+  "name": "kage-themes",
+  "description": "Roi Yotvat's themes for the Claude desktop app.",
+  "owner": { "name": "Roi Yotvat" },
+  "plugins": [{ "name": "kage-sumi", "source": "./" }]
+}
