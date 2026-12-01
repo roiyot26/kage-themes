@@ -254,6 +254,35 @@
 
   setAll(pageMode())
 
+  // ---------------------------------------------------------------- stars: the repo's live count, kept 10 minutes
+
+  ;(async () => {
+    const KEY_STARS = 'kage-themes-stars'
+    let n = null
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY_STARS) || 'null')
+      if (saved && Date.now() - saved.at < 10 * 60 * 1000 && Number.isFinite(saved.n)) n = saved.n
+    } catch {}
+    if (n === null) {
+      try {
+        const r = await fetch('https://api.github.com/repos/roiyot26/kage-themes', { headers: { Accept: 'application/vnd.github+json' } })
+        if (!r.ok) return // rate limited or gone: the links stay, without a number
+        const data = await r.json()
+        if (!Number.isFinite(data.stargazers_count)) return
+        n = data.stargazers_count
+        try { sessionStorage.setItem(KEY_STARS, JSON.stringify({ n, at: Date.now() })) } catch {}
+      } catch { return }
+    }
+    if (n < 1) return // no stars yet: the invitation reads better without a zero
+    const label = n.toLocaleString('en-US')
+    for (const a of $$('a[data-stars]')) {
+      const span = $('.star-n', a)
+      span.textContent = label
+      span.hidden = false
+      if (a.classList.contains('star')) a.setAttribute('aria-label', `Star kage-themes on GitHub, ${label} ${n === 1 ? 'star' : 'stars'} so far`)
+    }
+  })()
+
   // A link straight to one theme: #preview=<id>
   function fromHash() {
     const m = location.hash.match(/^#preview=([a-z0-9-]+)$/)

@@ -29,6 +29,8 @@ if (!repoArg) {
 const REPO = resolve(repoArg.replace(/^~(?=\/)/, process.env.HOME))
 const THUMBS = !args.includes('--no-thumbs')
 const REPO_URL = 'https://github.com/roiyot26/kage-themes'
+// Roi's LinkedIn profile for the footer; the link is left out while this is empty.
+const LINKEDIN_URL = ''
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
 // Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
@@ -377,6 +379,7 @@ function page(list) {
     <div class="nav-right">
       ${dn('The whole page by day or by night', 'global')}
       <a class="gh" href="${REPO_URL}">${icon.gh}<span>GitHub</span></a>
+      <a class="star" href="${REPO_URL}" data-stars aria-label="Star kage-themes on GitHub"><svg class="star-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="star-word">Star</span><span class="star-n" hidden></span></a>
     </div>
   </div>
 </header>
@@ -444,7 +447,8 @@ function page(list) {
   <div class="wrap foot-in">
     <span class="seal foot-seal" aria-hidden="true">影</span>
     <div class="foot-text">
-      <p class="foot-main">kage-themes, by Roi Yotvat. <a href="${REPO_URL}">Source on GitHub</a>.</p>
+      <p class="foot-main">kage-themes, by Roi Yotvat. <a href="${REPO_URL}">Source on GitHub</a>${LINKEDIN_URL ? `, <a href="${esc(LINKEDIN_URL)}">LinkedIn</a>` : ''}.</p>
+      <p class="foot-star">If you like them, a <a href="${REPO_URL}" data-stars>star on GitHub<span class="star-n" hidden></span></a> helps.</p>
       <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
     </div>
   </div>
