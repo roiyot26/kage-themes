@@ -1,0 +1,23 @@
+{
+  "name": "forge",
+  "background": "#0b0807",
+  "foreground": "#ece0d2",
+  "cursorColor": "#ff6a1a",
+  "selectionBackground": "#4a372c",
+  "black": "#1f1a18",
+  "red": "#e8452e",
+  "green": "#9aa860",
+  "yellow": "#ff9a2e",
+  "blue": "#7f9cb8",
+  "purple": "#c87a9a",
+  "cyan": "#6fb0b0",
+  "white": "#b8aca0",
+  "brightBlack": "#8f8074",
+  "brightRed": "#ff6a4a",
+  "brightGreen": "#c4d08a",
+  "brightYellow": "#ffcc55",
+  "brightBlue": "#a8c0d8",
+  "brightPurple": "#e8a6c0",
+  "brightCyan": "#9fd8d4",
+  "brightWhite": "#f6ece0"
+}

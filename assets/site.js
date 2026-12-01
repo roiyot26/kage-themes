@@ -69,7 +69,7 @@
     if (!btn || !btn.dataset.copy) return
     const ok = await copy(btn.dataset.copy)
     const was = btn.innerHTML
-    if (ok) btn.innerHTML = CHECK
+    if (ok) btn.innerHTML = btn.classList.contains('term-copy') ? 'copied' : CHECK
     btn.classList.add('done')
     announce.textContent = ok ? `Copied ${btn.dataset.copy}` : 'Copy is blocked here; select the text instead'
     setTimeout(() => {

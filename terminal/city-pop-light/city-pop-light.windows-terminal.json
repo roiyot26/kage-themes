@@ -1,0 +1,23 @@
+{
+  "name": "city-pop-light",
+  "background": "#fdeee6",
+  "foreground": "#2b2457",
+  "cursorColor": "#c8354f",
+  "selectionBackground": "#f2c6d6",
+  "black": "#2b2457",
+  "red": "#c0304e",
+  "green": "#2f7a68",
+  "yellow": "#94600a",
+  "blue": "#4a56b0",
+  "purple": "#a8327e",
+  "cyan": "#1e6f86",
+  "white": "#ecd6dc",
+  "brightBlack": "#6a5a96",
+  "brightRed": "#b8401f",
+  "brightGreen": "#3d7a3a",
+  "brightYellow": "#a04a10",
+  "brightBlue": "#5a4fa8",
+  "brightPurple": "#8e3fa0",
+  "brightCyan": "#00727a",
+  "brightWhite": "#fdeee6"
+}

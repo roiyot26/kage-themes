@@ -8,13 +8,15 @@
 //   scenes/<id>-light.svg, scenes/<id>-dark.svg   the live scenes, one per mode
 //   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 1280x720 stills for the grid (WebP, quality 80)
 //   thumbs/<id>-<mode>-640.webp                 the same at 640x360, for the grid's srcset
+//   terminal/<scheme>/...                         the terminal colour schemes' files, copied from terminal/dist
+//   terminal/<scheme>.webp                        each scheme's preview, from terminal/preview/<scheme>.png
 //   index.html                                    the page
 // assets/ (css, js, icon) is hand-written and left alone. Adding a theme to the
 // plugin is: re-run this. Thumbnails need Google Chrome (set CHROME to its path
 // if it is not in the usual macOS place) and cwebp (CWEBP; `brew install webp`); `--no-thumbs` skips them.
 
 import { registerHooks } from 'node:module'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -39,6 +41,16 @@ const PROJECTS = [
 const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
+// The files each scheme ships, per app, in the order the page lists them. {n} is the scheme's name.
+const TERMINAL_APPS = [
+  ['Terminal.app', '{n}.terminal'],
+  ['iTerm2', '{n}.itermcolors'],
+  ['Ghostty', '{n}'],
+  ['Alacritty', '{n}.alacritty.toml'],
+  ['kitty', '{n}.kitty.conf'],
+  ['Warp', '{n}.warp.yaml'],
+  ['Windows Terminal', '{n}.windows-terminal.json'],
+]
 // The grid's cards: three across at about 400px from 1060px wide, two across from 720px, one below.
 const GRID_SIZES = '(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw'
 // Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
@@ -153,7 +165,8 @@ for (const theme of THEMES) {
 
 if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the kage-sumi scene')
 
-writeFileSync(join(SITE, 'index.html'), page(themes))
+const schemes = terminalSchemes(themes)
+writeFileSync(join(SITE, 'index.html'), page(themes, schemes))
 writeFileSync(join(SITE, '.nojekyll'), '')
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
 
@@ -284,6 +297,77 @@ function glyphStats(svg) {
 }
 
 
+// ------------------------------------------------------------------ terminal colour schemes
+
+
+/**
+ * The plugin's terminal/ folder, when the checked-out branch has one: each scheme's palette, its files copied into
+ * the site (so downloads are same-origin), its preview as WebP, the Cursor / VS Code block to copy, and the
+ * README's install steps. Returns null when there is no terminal/ folder; the page then leaves the section out.
+ */
+function terminalSchemes(themes) {
+  const dir = join(REPO, 'terminal')
+  if (!existsSync(join(dir, 'palettes'))) return null
+  const readme = existsSync(join(dir, 'README.md')) ? readFileSync(join(dir, 'README.md'), 'utf8') : ''
+  // Order: the README's table, then any palette it does not list.
+  const listed = [...readme.matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map(m => m[1])
+  const names = readdirSync(join(dir, 'palettes')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))
+  const order = [...listed.filter(n => names.includes(n)), ...names.filter(n => !listed.includes(n)).sort()]
+  const cwebp = process.env.CWEBP || 'cwebp'
+  const haveWebp = spawnSync(cwebp, ['-version']).status === 0
+  const out = []
+  for (const name of order) {
+    const pal = JSON.parse(readFileSync(join(dir, 'palettes', `${name}.json`), 'utf8'))
+    const base = name.replace(/-(light|dark)$/, '')
+    const title = themes.find(t => t.id === base)?.title ?? base
+    const dist = join(dir, 'dist', name)
+    mkdirSync(join(SITE, 'terminal', name), { recursive: true })
+    const files = []
+    for (const [app, pattern] of TERMINAL_APPS) {
+      const file = pattern.replace('{n}', name)
+      if (!existsSync(join(dist, file))) continue
+      copyFileSync(join(dist, file), join(SITE, 'terminal', name, file))
+      files.push({ app, file })
+    }
+    // Cursor / VS Code: the inner "workbench.colorCustomizations": {...} member, without the outer braces.
+    let vscode = null
+    const vsPath = join(dist, 'cursor-vscode-settings.json')
+    if (existsSync(vsPath)) {
+      const obj = JSON.parse(readFileSync(vsPath, 'utf8'))
+      const inner = obj['workbench.colorCustomizations']
+      if (inner) {
+        vscode = `"workbench.colorCustomizations": ${JSON.stringify(inner, null, 2)}`
+        JSON.parse(`{${vscode}}`) // stays valid JSON once pasted inside settings.json's braces
+      }
+    }
+    const png = join(dir, 'preview', `${name}.png`)
+    const webp = join(SITE, 'terminal', `${name}.webp`)
+    let preview = null
+    if (existsSync(png) && haveWebp) {
+      const res = spawnSync(cwebp, ['-quiet', '-q', '82', '-m', '6', '-resize', '800', '0', png, '-o', webp], { encoding: 'utf8' })
+      if (res.status !== 0) throw new Error(`cwebp failed on ${png}: ${res.stderr}`)
+    }
+    if (existsSync(webp)) preview = `terminal/${name}.webp`
+    for (const v of [pal.description, title]) if (DASHES.test(v ?? '')) throw new Error(`${name}: an en or em dash`)
+    out.push({ name, title, variant: pal.variant === 'light' ? 'light' : 'dark', description: pal.description ?? '', bg: pal.background, files, vscode, preview })
+  }
+  // The README's install steps, one per app: "- **App**: text".
+  const install = []
+  const section = readme.split(/^## Install\s*$/m)[1]?.split(/^## /m)[0] ?? ''
+  for (const m of section.matchAll(/^- \*\*([^*]+)\*\*(?: \(([^)]*)\))?: (.+)$/gm)) {
+    install.push({ app: m[1], note: m[2] ?? '', text: m[3] })
+  }
+  console.log(`terminal: ${out.length} schemes, ${install.length} install steps`)
+  return { schemes: out, install }
+}
+
+/** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
+function mdInline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+}
+
 // ------------------------------------------------------------------ the ninja, up close
 
 /**
@@ -309,7 +393,7 @@ function ninjaCloseUp() {
   return { rows, html: rows.map(r => `<span class="r-${r.role}">${esc(r.s)}</span>`).join('\n') }
 }
 
-function page(list) {
+function page(list, terminal) {
   const n = list.length
   const sample = SAMPLER.map(id => list.find(t => t.id === id)).filter(Boolean)
   if (sample.length === 0) throw new Error('the sampler names no theme in themes.ts')
@@ -391,7 +475,8 @@ function page(list) {
     <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span class="brand-word">kage-themes</span></a>
     <nav class="nav-links" aria-label="Page">
       <a href="#themes" aria-current="page">Themes</a>
-      <a href="#made">How it was made</a>
+${terminal ? `      <a href="#terminal">Terminal</a>
+` : ''}      <a href="#made">How it was made</a>
       <a href="#install">Install</a>
     </nav>
     <a class="nav-install" href="#install">Install</a>
@@ -454,6 +539,37 @@ function page(list) {
     <p class="empty" hidden>Nothing matches that. Try another word, or <button type="button" class="linkish reset">show all ${n}</button>.</p>
   </section>
 
+${terminal ? `
+  <section class="terminal" id="terminal" aria-labelledby="terminal-h">
+    <h2 id="terminal-h">Terminal colours</h2>
+    <p class="term-lead">the backdrops only draw in the desktop app. for your terminals there are matching colour schemes - Cursor, VS Code, macOS Terminal, iTerm2, Ghostty, Alacritty, kitty, Warp, Windows Terminal.</p>
+    <p class="term-promise">Every scheme keeps text at 7:1 contrast and every colour at 4.5:1, and keeps red and green apart for colour-blind eyes.</p>
+    <ul class="term-grid">${terminal.schemes.map(sc => `
+      <li class="term-card">
+        <div class="term-shot" style="background:${esc(sc.bg)}">${sc.preview ? `<img src="${esc(sc.preview)}" width="800" height="720" loading="lazy" decoding="async" alt="The ${esc(sc.name)} terminal colours: ${esc(sc.description)}">` : ''}</div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">${esc(sc.title)}</span><span class="term-variant">${sc.variant}</span></p>
+          <p class="term-id"><code>${esc(sc.name)}</code></p>
+          <p class="desc">${esc(sc.description)}</p>
+          <details class="term-dl">
+            <summary>Download<span class="vh"> ${esc(sc.name)}</span></summary>
+            <ul>${sc.vscode ? `
+              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="${esc(sc.vscode)}" aria-label="Copy the Cursor and VS Code settings for ${esc(sc.name)}">copy settings</button></li>` : ''}${sc.files.map(f => `
+              <li><span class="app">${esc(f.app)}</span><a href="terminal/${esc(sc.name)}/${esc(f.file)}" download="${esc(f.file)}">${esc(f.file)}</a></li>`).join('')}
+            </ul>
+          </details>
+        </div>
+      </li>`).join('')}
+    </ul>
+    <details class="term-how">
+      <summary>How to install them</summary>
+      <ul>${terminal.install.map(st => `
+        <li><strong>${esc(st.app)}</strong>${st.note ? ` (${esc(st.note)})` : ''}: ${mdInline(st.text)}</li>`).join('')}
+        <li><strong>Claude Code</strong>: run <code>/theme</code> and pick <code>dark-ansi</code> (or <code>light-ansi</code> with a light scheme), and Claude Code uses your terminal's colours. See the <a href="https://code.claude.com/docs/en/settings-reference#theme">settings reference</a>.</li>
+      </ul>
+    </details>
+  </section>
+` : ''}
   <section class="made" id="made" aria-labelledby="made-h">
     <h2 id="made-h">How it was made</h2>
     <div class="made-in">

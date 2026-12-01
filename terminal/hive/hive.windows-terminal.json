@@ -1,0 +1,23 @@
+{
+  "name": "hive",
+  "background": "#0c0703",
+  "foreground": "#f6e6c4",
+  "cursorColor": "#f0a81c",
+  "selectionBackground": "#4a2f14",
+  "black": "#22160b",
+  "red": "#e55037",
+  "green": "#c0d663",
+  "yellow": "#f0b030",
+  "blue": "#6fa0ff",
+  "purple": "#d07aa0",
+  "cyan": "#6ab8a8",
+  "white": "#c9b48e",
+  "brightBlack": "#9a8462",
+  "brightRed": "#ff8859",
+  "brightGreen": "#e7f195",
+  "brightYellow": "#ffd88a",
+  "brightBlue": "#a6c4ff",
+  "brightPurple": "#f0a6c8",
+  "brightCyan": "#9fe0d0",
+  "brightWhite": "#fff3dc"
+}
