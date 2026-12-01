@@ -42,7 +42,7 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 - `interchange`, Interchange: An invented city's transit map, trains gliding between stations.
 - `forge`, Forge: A blacksmith's hearth, anvil and sparks. At night the fire is the only light.
 - `hive`, Hive: Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.
-- `escapement`, Escapement: Inside a watch: gears under engraved bridges, a ticking escape wheel, a moon phase.
+- `escapement`, Escapement: Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.
 - `the-wall`, The Wall: A colossal ice wall with watch fires and a dragon crossing the moon.
 - `hyperspace`, Hyperspace: Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.
 - `gargoyle`, Gargoyle: Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.
@@ -73,6 +73,8 @@ Kage Sumi also paints the app itself in a sumi-ink palette (washi paper by day, 
 ## Motion and performance
 
 Each scene moves with CSS animation inside one SVG. Kage Sumi's motion on desktop is a shader, a small program for the GPU, drawn over a still picture of the forest; `claude plugin validate` prints its cost, about 3 ms per frame on a fast GPU at 30 frames per second. Where the shader does not play (a GPU too weak for it, or your system asking for reduced motion), the still picture shows alone, the ninja standing on a cedar tip. On a Claude Code from before shaders, and on mobile, the forest moves with CSS animation instead.
+
+Four scenes are still pictures by design: Isobar, Escapement, Orbit and Event Horizon.
 
 Where your system asks for reduced motion, the scenes hold still.
 

@@ -63,8 +63,8 @@ export type Theme = {
 const FREEZE_FROM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 const FREEZE_TO = '*{animation:none!important}.ffs{opacity:0}'
 
-// Scenes held still on purpose: the app drew them but did not play their motion (Roi, 2026-12-01: "make both of
-// them not move"). Each scene's reduced-motion picture is a finished still, so it is shown for everyone.
+// Scenes held still on purpose: the app drew them but did not play their motion; each turns text laid on curved
+// paths (Roi, 2026-12-01: Orbit and Event Horizon "not move", then Isobar and Escapement "should stay still"). Each scene's reduced-motion picture is a finished still, so it is shown for everyone.
 const held = (build: () => string) => (): string => build().replace(FREEZE_FROM, '*{animation:none!important}')
 
 export const THEMES: readonly Theme[] = [
@@ -85,7 +85,7 @@ export const THEMES: readonly Theme[] = [
     blurb:
       'A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.',
     glass: { blur: 3 },
-    scene: isobarSvg,
+    scene: held(isobarSvg),
   },
   {
     id: 'weft',
@@ -132,9 +132,9 @@ export const THEMES: readonly Theme[] = [
   {
     id: 'escapement',
     title: 'Escapement',
-    blurb: 'Inside a watch: gears under engraved bridges, a ticking escape wheel, a moon phase.',
+    blurb: 'Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.',
     glass: { blur: 3 },
-    scene: escapementSvg,
+    scene: held(escapementSvg),
   },
   {
     id: 'the-wall',
