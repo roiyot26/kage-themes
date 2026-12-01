@@ -73,6 +73,12 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 - `event-horizon`, Event Horizon: A black hole bending its own blazing disk; an astronomer's plate by day.
 - `christmas-eve`, Christmas Eve: Santa's sleigh across the moon over a snowy village of chimneys and gifts.
 
+## Terminal colours
+
+The backdrops draw only in the desktop app, so the pack also ships matching colour schemes for terminals: twelve palettes (four light, eight dark) in [`terminal/`](terminal/), for Cursor and VS Code, macOS Terminal, iTerm2, Ghostty, Alacritty, kitty, Warp and Windows Terminal. Each one keeps text at 7:1 contrast or better, every colour at 4.5:1, and red apart from green for colour-blind eyes. Install steps per app are in [`terminal/README.md`](terminal/README.md).
+
+In Claude Code, `/theme` -> `dark-ansi` (or `light-ansi`) makes Claude Code use your terminal's colours, so it picks these up too.
+
 ## Light and dark
 
 Every theme follows the app's own light or dark mode: each scene draws a day and a night version and shows the one that matches. No theme changes your mode.
