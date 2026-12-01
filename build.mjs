@@ -336,20 +336,21 @@ function page(list) {
     .concat(held.length ? [filterBtn('still', 'Still', held.length)] : [])
     .join('')
   const honest = (t, i) =>
-    (i === 0 ? '<span class="tag t-first">the first one</span>' : '') + (t.held ? '<span class="tag t-still">still on purpose</span>' : '')
+    (i === 0 ? '<span class="tag t-first">the first one</span>' : '') + (t.held ? '<span class="tag t-still">Static in the app</span>' : '')
+  const drawnIn = t => `drawn in ${joinAnd(t.families.map(f => famName[f]))}`
 
   const cards = list
     .map(
       (t, i) => `
-      <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}"${t.held ? ' data-held' : ''}>
+      <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}" data-drawn="${esc(drawnIn(t))}" data-chips="${esc(t.chips.join(''))}"${t.held ? ' data-held' : ''}>
         <button type="button" class="thumb" aria-label="Preview ${esc(t.title)}${t.held ? '' : ', moving'}">
           <img src="thumbs/${esc(t.id)}-dark-640.webp" srcset="${thumbSet(t.id, 'dark')}" sizes="${GRID_SIZES}" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by night: ${esc(t.blurb)}">
         </button>
         <div class="body">
+          <p class="no mono">No. ${pad2(i + 1)}</p>
           <h3>${esc(t.title)}</h3>
-          <p class="by"><span class="mono">No. ${pad2(i + 1)}</span> drawn in ${esc(joinAnd(t.families.map(f => famName[f])))}</p>
-          <p class="tags"><span class="tag">day + night</span>${t.families.filter(f => f !== 'other').map(f => `<span class="tag f-${f}">${esc(famName[f])}</span>`).join('')}${honest(t, i)}</p>
-          <p class="desc">${esc(t.blurb)}</p>
+          <p class="desc">${esc(t.blurb)}</p>${honest(t, i) ? `
+          <p class="tags">${honest(t, i)}</p>` : ''}
           <div class="actions">
             <button type="button" class="btn act-install">${icon.down}Install</button>
             <button type="button" class="btn ghost act-preview">${icon.play}Preview</button>
@@ -387,12 +388,13 @@ function page(list) {
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span>kage-themes</a>
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span class="brand-word">kage-themes</span></a>
     <nav class="nav-links" aria-label="Page">
       <a href="#themes" aria-current="page">Themes</a>
       <a href="#made">How it was made</a>
       <a href="#install">Install</a>
     </nav>
+    <a class="nav-install" href="#install">Install</a>
     <div class="nav-right">
       ${dn('The whole page by day or by night', 'global')}
       <a class="star" href="${REPO_URL}" data-stars aria-label="kage-themes on GitHub: star it">${icon.gh}<svg class="star-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="star-word">Star</span><span class="star-n" hidden></span></a>
@@ -405,6 +407,7 @@ function page(list) {
     <h1 id="title">kage-themes</h1>
     <p class="byline">by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
     <p class="lead">${n} animated backdrops for the Claude desktop app, each one drawn in text characters. Pick one for a project and it plays behind the chat, by day or by night.</p>
+    <p class="intro-acts"><a class="cta primary" href="#themes">Browse ${n} themes</a><a class="cta" href="#install">Install free</a></p>
   </section>
 
   <section class="sampler" aria-labelledby="sampler-h">
@@ -413,12 +416,14 @@ function page(list) {
       <img class="sm-still" src="thumbs/${esc(sample[0].id)}-dark.webp" width="1280" height="720" alt="${esc(sample[0].title)}, by night: ${esc(sample[0].blurb)}">
       <img class="sm-live" alt="" aria-hidden="true" hidden>
     </div>
+    <div class="sm-side">
     <div class="sm-bar">
-      <div class="sm-tabs" role="group" aria-label="Show a scene">${sample.map((t, k) => `<button type="button" class="sm-tab" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" aria-pressed="${k === 0}">${esc(t.id)}</button>`).join('')}</div>
+      <div class="sm-tabs" role="group" aria-label="Show a scene">${sample.map((t, k) => `<button type="button" class="sm-tab" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" aria-pressed="${k === 0}">${esc(t.title)}</button>`).join('')}</div>
       ${dn('The sample by day or by night', 'sm-dn')}
     </div>
     <div class="cmd-row sm-cmd"><code>/kage-themes ${esc(sample[0].id)}</code><button type="button" class="icon-btn" data-copy="/kage-themes ${esc(sample[0].id)}" aria-label="Copy /kage-themes ${esc(sample[0].id)}">${icon.copy}</button></div>
     <p class="sm-note">Type this in a session of a project, after the one-time <a href="#install">install</a>.</p>
+    </div>
   </section>
 
   <section class="inapp" aria-labelledby="inapp-h">
@@ -455,7 +460,7 @@ function page(list) {
       <div class="made-text">
         <p>every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place.</p>
         <p>each one has a day picture and a night picture and shows the one that matches the app's light or dark mode. it never changes your mode.</p>
-        <p>the ones tagged still on purpose hold still because their text runs along curves, and the app does not animate text on curves.</p>
+        <p>the ones tagged static in the app hold still because their text runs along curves, and the app does not animate text on curves.</p>
       </div>${closeUp ? `
       <figure class="closeup">
         <pre class="closeup-art" role="img" aria-label="The Kage Sumi ninja drawn in ${closeUp.rows.length} rows of text characters">${closeUp.html}</pre>
@@ -537,6 +542,7 @@ function page(list) {
       <div>
         <h2 id="dlg-title"></h2>
         <p class="by dlg-by"></p>
+        <p class="dlg-chips" aria-hidden="true"></p>
       </div>
       <button type="button" class="icon-btn dlg-close" aria-label="Close">✕</button>
     </div>

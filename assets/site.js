@@ -346,8 +346,20 @@
     current = card
     const { id, title, blurb } = card.dataset
     $('#dlg-title').textContent = dlg.dataset.kind === 'install' ? `Install ${title}` : title
-    $('.dlg-by', dlg).innerHTML = $('.by', card).innerHTML
-    $('.dlg-desc', dlg).textContent = card.hasAttribute('data-held') ? `${blurb} It is a still picture, on purpose.` : blurb
+    const by = $('.dlg-by', dlg)
+    by.textContent = ''
+    const no = document.createElement('span')
+    no.className = 'mono'
+    no.textContent = `No. ${pad2(card.dataset.no)}`
+    by.append(no, ` ${card.dataset.drawn}`)
+    const chips = $('.dlg-chips', dlg)
+    chips.textContent = ''
+    for (const ch of card.dataset.chips || '') {
+      const c = document.createElement('span')
+      c.textContent = ch
+      chips.append(c)
+    }
+    $('.dlg-desc', dlg).textContent = card.hasAttribute('data-held') ? `${blurb} Static in the app: its text runs along curves, and the app does not animate text on curves.` : blurb
     dCmd.textContent = `/kage-themes ${id}`
     dCmdCopy.dataset.copy = `/kage-themes ${id}`
     dCmdCopy.setAttribute('aria-label', `Copy /kage-themes ${id}`)
