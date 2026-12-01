@@ -431,8 +431,62 @@
     const isMac = /Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent)
     let app = isMac ? 'mac' : 'vscode'
     try { const saved = localStorage.getItem(KEY_APP); if (saved && labels[saved]) app = saved } catch {}
+    const tdata = JSON.parse($('#term-data').textContent)
+    const schemeSel = $('#term-scheme')
+    const cmdList = $('.term-cmd-list')
+    const COPY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>'
+    // The commands for the chosen app, with the chosen theme's name, files and live URLs filled in.
+    const renderCmds = () => {
+      const spec = tdata.cmds[app]
+      const name = schemeSel.value
+      const files = tdata.files[name] || {}
+      const fill = t => t
+        .replace(/\{name\}/g, name)
+        .replace(/\{file:(\w+)\}/g, (_, k) => files[k] || '')
+        .replace(/\{url:(\w+)\}/g, (_, k) => `${tdata.site}terminal/${name}/${files[k] || ''}`)
+      cmdList.textContent = ''
+      if (!spec || spec.none) {
+        const p = document.createElement('p')
+        p.className = 'term-none'
+        p.innerHTML = spec ? spec.none : ''
+        cmdList.append(p)
+        schemeSel.closest('.term-for').hidden = true
+        return
+      }
+      schemeSel.closest('.term-for').hidden = false
+      for (const [cmd, note] of spec.cmds) {
+        const box = document.createElement('div')
+        box.className = 'term-cmd'
+        const row = document.createElement('div')
+        row.className = 'cmd-row'
+        const code = document.createElement('code')
+        code.textContent = fill(cmd)
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'icon-btn'
+        btn.dataset.copy = code.textContent
+        btn.setAttribute('aria-label', 'Copy this command')
+        btn.innerHTML = COPY_SVG
+        row.append(code, btn)
+        const p = document.createElement('p')
+        p.innerHTML = note
+        box.append(row, p)
+        cmdList.append(box)
+      }
+      const src = document.createElement('p')
+      src.className = 'term-src'
+      src.textContent = spec.tested ? 'Tested on macOS.' : "From the app's own docs; not tested here."
+      cmdList.append(src)
+    }
+    schemeSel.addEventListener('change', renderCmds)
+    // Taking a theme from a card also points the commands at it.
+    $('.term-grid').addEventListener('click', e => {
+      const card = e.target.closest('.term-card')
+      if (card && e.target.closest('.term-get')) { schemeSel.value = card.dataset.scheme; renderCmds() }
+    })
     const setApp = next => {
       app = next
+      renderCmds()
       for (const b of $$('.term-apps button')) b.setAttribute('aria-pressed', String(b.dataset.app === app))
       for (const ol of $$('.term-steps')) ol.hidden = ol.dataset.app !== app
       for (const card of $$('.term-card')) {

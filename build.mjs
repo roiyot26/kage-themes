@@ -55,13 +55,46 @@ const TERMINAL_APPS = [
 const TERMINAL_PICK = ['vscode', 'mac', 'iterm2', 'ghostty', 'warp', 'alacritty', 'kitty', 'windows']
 const TERMINAL_STEPS = {
   vscode: ['Click <b>Copy</b> on a theme.', 'Press Cmd+Shift+P (Ctrl+Shift+P on Windows), type <b>Open User Settings (JSON)</b> and press Enter.', 'Paste on a new line inside the outer { }, add a comma after the line above it, and save.'],
-  mac: ['Click <b>Get</b> on a theme.', 'Open the downloaded file. A Terminal window opens in that theme.', 'To keep it for every new window: Terminal &gt; Settings &gt; Profiles, pick the theme and click <b>Default</b>.'],
+  mac: ['Click <b>Get</b> and open the downloaded file. Terminal adds the theme and opens a window in it.', 'Any time after: Shell &gt; New Window (or the Dock icon &gt; New Window with Profile) &gt; the theme.', 'To use it for every new window: Terminal &gt; Settings &gt; Profiles, pick the theme and click <b>Default</b>.'],
   iterm2: ['Click <b>Get</b> on a theme.', 'In iTerm2 open Settings &gt; Profiles &gt; Colors, open <b>Color Presets</b>, choose <b>Import</b> and pick the downloaded file.', 'Open <b>Color Presets</b> again and choose the theme.'],
   ghostty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/ghostty/themes</code> (make the folder if it is not there).', 'Add a line <code>theme = </code> and the theme\'s name to your Ghostty config, for example <code>theme = forge</code>, then reload the config.'],
   warp: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.warp/themes</code> (make the folder if it is not there).', 'In Warp open Settings &gt; Appearance &gt; Themes and pick it.'],
   alacritty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/alacritty</code>.', 'In <code>alacritty.toml</code>, under <code>[general]</code>, add <code>import = ["~/.config/alacritty/</code> and the file name <code>"]</code>, for example <code>import = ["~/.config/alacritty/forge.alacritty.toml"]</code>.'],
   kitty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/kitty</code>.', 'Add a line <code>include</code> and the file name to <code>kitty.conf</code>, for example <code>include forge.kitty.conf</code>.'],
   windows: ['Click <b>Get</b> on a theme.', 'In Windows Terminal open Settings and click <b>Open JSON file</b>. Paste the downloaded file\'s contents into the <code>"schemes"</code> list, with a comma between entries.', 'Back in Settings, open a profile, then Appearance &gt; Color scheme, and pick the theme.'],
+}
+// The live site, for the commands: they download from here.
+const SITE_URL = 'https://roiyot26.github.io/kage-themes/'
+// Commands per app. {name} is the scheme, {url:<key>} the live URL of its file for that app, {file:<key>} the file
+// name. tested: run on Roi's Mac (Terminal.app); otherwise written from the app's own docs.
+const TERMINAL_CMDS = {
+  vscode: { none: 'No command needed: use <b>Copy for Cursor / VS Code</b> on a card and paste it as in the steps above.' },
+  windows: { none: 'No command needed: use <b>Get for Windows Terminal</b> on a card and paste it as in the steps above.' },
+  mac: {
+    tested: true,
+    cmds: [
+      ['curl -fsSLo /tmp/{file:mac} {url:mac} && open /tmp/{file:mac}', 'Downloads the theme and opens it: Terminal adds it and opens a window in it.'],
+      [`osascript -e 'tell application "Terminal" to set default settings to settings set "{name}"' -e 'tell application "Terminal" to set startup settings to settings set "{name}"'`, 'Makes it the default for every new window.'],
+    ],
+  },
+  iterm2: {
+    cmds: [['curl -fsSLo /tmp/{file:iterm2} {url:iterm2} && open /tmp/{file:iterm2}', 'Downloads and imports it. Then pick it in Settings &gt; Profiles &gt; Colors &gt; Color Presets.']],
+  },
+  ghostty: {
+    cmds: [["mkdir -p ~/.config/ghostty/themes && curl -fsSLo ~/.config/ghostty/themes/{file:ghostty} {url:ghostty} && echo 'theme = {name}' >> ~/.config/ghostty/config", 'Downloads it into the themes folder and sets it in your config. Reload the config to see it.']],
+  },
+  warp: {
+    cmds: [['mkdir -p ~/.warp/themes && curl -fsSLo ~/.warp/themes/{file:warp} {url:warp}', 'Downloads it into the themes folder. Then pick it in Settings &gt; Appearance &gt; Themes.']],
+  },
+  alacritty: {
+    cmds: [
+      ['mkdir -p ~/.config/alacritty && curl -fsSLo ~/.config/alacritty/{file:alacritty} {url:alacritty}', 'Downloads it next to your config.'],
+      ['import = ["~/.config/alacritty/{file:alacritty}"]', 'Add this line under <code>[general]</code> in <code>alacritty.toml</code>.'],
+    ],
+  },
+  kitty: {
+    cmds: [["mkdir -p ~/.config/kitty && curl -fsSLo ~/.config/kitty/{file:kitty} {url:kitty} && echo 'include {file:kitty}' >> ~/.config/kitty/kitty.conf", 'Downloads it next to your config and includes it. Restart kitty or reload its config.']],
+  },
 }
 const TERMINAL_LABEL = { vscode: 'Cursor / VS Code', mac: 'Mac Terminal', iterm2: 'iTerm2', ghostty: 'Ghostty', warp: 'Warp', alacritty: 'Alacritty', kitty: 'kitty', windows: 'Windows Terminal' }
 // The grid's cards: three across at about 400px from 1060px wide, two across from 720px, one below.
@@ -589,6 +622,16 @@ ${terminal ? `
       <p class="term-q" id="term-q">Which terminal do you use?</p>
       <div class="term-apps" role="group" aria-labelledby="term-q">${TERMINAL_PICK.map(k => `<button type="button" data-app="${k}" aria-pressed="${k === 'mac'}">${esc(TERMINAL_LABEL[k])}</button>`).join('')}</div>
       ${TERMINAL_PICK.map(k => `<ol class="term-steps" data-app="${k}"${k === 'mac' ? '' : ' hidden'} aria-label="Steps for ${esc(TERMINAL_LABEL[k])}">${TERMINAL_STEPS[k].map(st => `<li>${st}</li>`).join('')}</ol>`).join('\n      ')}
+      <details class="term-cmds">
+        <summary>or use commands</summary>
+        <p class="term-for"><label for="term-scheme">Theme</label> <select id="term-scheme">${terminal.schemes.map(sc => `<option value="${esc(sc.name)}">${esc(sc.name)}</option>`).join('')}</select></p>
+        <div class="term-cmd-list" aria-live="polite"></div>
+      </details>
+      <script type="application/json" id="term-data">${JSON.stringify({
+        site: SITE_URL,
+        cmds: TERMINAL_CMDS,
+        files: Object.fromEntries(terminal.schemes.map(sc => [sc.name, Object.fromEntries(sc.files.map(f => [f.key, f.file]))])),
+      }).replace(/</g, '\\u003c')}</script>
     </div>
     <ul class="term-grid">${terminal.schemes.map(sc => {
       const files = Object.fromEntries(sc.files.map(f => [f.key, `terminal/${sc.name}/${f.file}`]))
