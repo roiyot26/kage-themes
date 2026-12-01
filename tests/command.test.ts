@@ -20,6 +20,20 @@ const IDS = [
   'glowfall',
   'hidden-village',
   'four-elements',
+  'night-train',
+  'stacks',
+  'geode',
+  'mainframe',
+  'savanna',
+  'clipper',
+  'ascent',
+  'neon-grid',
+  'city-pop',
+  'cybertech',
+  'underworld',
+  'orbit',
+  'event-horizon',
+  'christmas-eve',
 ]
 
 const TITLES = [
@@ -38,6 +52,20 @@ const TITLES = [
   'Glowfall',
   'Hidden Village',
   'Four Elements',
+  'Night Train',
+  'Stacks',
+  'Geode',
+  'Mainframe',
+  'Savanna',
+  'Clipper',
+  'Ascent',
+  'Neon Grid',
+  'City Pop',
+  'Cybertech',
+  'Underworld',
+  'Orbit',
+  'Event Horizon',
+  'Christmas Eve',
 ]
 
 /**
@@ -81,16 +109,38 @@ const run = ($: Engine, args: string) =>
     presentation: { isFullscreen: false, columns: 80 },
   })
 
-test('list names all fifteen themes', async ($, on) => {
+test('list names all twenty-nine themes', async ($, on) => {
   engine(on)
 
   const text = String((await run($, 'list'))?.text)
 
-  expect(text).toContain('Kage themes (15):')
+  expect(text).toContain('Kage themes (29):')
   for (const [index, id] of IDS.entries()) {
     expect(text).toContain(`  ${id}: ${TITLES[index]}.`)
   }
   expect(text).not.toContain('windows')
+})
+
+// The card has a title, a blurb and Apply, This session and Preview for every theme, in the list's order.
+test('the card shows all twenty-nine themes', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'kage-themes',
+    surface: 'desktop',
+    component: 'Placed',
+    props: { plugin: 'kage-themes', id: 'theme-card' },
+  })
+  const keys = (await ui.findAll({ type: 'Button' })).map(button => String(button.props.key))
+  const texts = (await ui.findAll({ type: 'Text' })).map(text => text.text)
+
+  expect(IDS).toHaveLength(29)
+  for (const [index, id] of IDS.entries()) {
+    expect(keys).toContain(`apply-${id}`)
+    expect(keys).toContain(`session-${id}`)
+    expect(keys).toContain(`preview-${id}`)
+    expect(texts).toContain(TITLES[index])
+  }
+  expect(keys.filter(key => key.startsWith('apply-'))).toEqual(IDS.map(id => `apply-${id}`))
+  await ui.unmount()
 })
 
 test('kage-sumi is set with its palette and no color scheme override', async ($, on) => {

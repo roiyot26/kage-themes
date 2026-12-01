@@ -18,6 +18,20 @@ const IDS = [
   'glowfall',
   'hidden-village',
   'four-elements',
+  'night-train',
+  'stacks',
+  'geode',
+  'mainframe',
+  'savanna',
+  'clipper',
+  'ascent',
+  'neon-grid',
+  'city-pop',
+  'cybertech',
+  'underworld',
+  'orbit',
+  'event-horizon',
+  'christmas-eve',
 ] as const
 
 const backdrop = (id: string) => ({ scene: id, plugin: PLUGIN, glass: { blur: 3, opacity: 0.6 } })
