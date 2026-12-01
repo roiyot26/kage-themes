@@ -80,19 +80,77 @@
 
   // ---------------------------------------------------------------- day and night
 
+  // Grid thumbnails come in two widths; the browser picks by the card's width and the screen's density.
+  const SIZES = '(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw'
+  const thumbSet = (id, mode) => `thumbs/${id}-${mode}-640.webp 640w, thumbs/${id}-${mode}.webp 1280w`
+  const nearView = (el, margin = 0) => {
+    const b = el.getBoundingClientRect()
+    return b.bottom > -margin && b.top < innerHeight + margin && b.width > 0
+  }
+  // The same picture the card would choose, fetched (or found in cache) and decoded off to the side.
+  function preload(id, mode, priority = 'auto') {
+    const im = new Image()
+    im.fetchPriority = priority
+    im.sizes = SIZES
+    im.srcset = thumbSet(id, mode)
+    im.src = `thumbs/${id}-${mode}-640.webp`
+    return im
+  }
+
+  // A card in view keeps its old picture until the new one is decoded, so it never flashes empty; a card out of
+  // view just takes the new srcset, and its lazy image loads when it scrolls in.
   function setCard(card, mode) {
     card.dataset.mode = mode
     const img = $('.thumb img', card)
-    const src = thumb(card.dataset.id, mode)
-    if (img.getAttribute('src') !== src) img.src = src
+    const id = card.dataset.id
+    const set = thumbSet(id, mode)
+    const swap = () => {
+      if (card.dataset.mode !== mode) return // another switch came first
+      img.srcset = set
+      img.src = `thumbs/${id}-${mode}-640.webp`
+    }
+    if (img.getAttribute('srcset') !== set) {
+      if (nearView(img, 200) && img.complete) {
+        const next = preload(id, mode, 'high')
+        next.decode().then(swap, swap)
+      } else swap()
+    }
     img.alt = `${card.dataset.title}, ${byDay(mode)}: ${card.dataset.blurb}`
     press($('.dn', card), mode)
   }
+
+  // Once the page is idle, quietly fetch the other mode's thumbnails: the cards near the view first, then the rest
+  // a few at a time at low priority, so a day/night switch mostly finds them in cache.
+  const prefetched = new Set()
+  function prefetchOther() {
+    const other = pageMode() === 'dark' ? 'light' : 'dark'
+    const todo = cards
+      .filter(c => !prefetched.has(`${c.dataset.id}-${other}`))
+      .sort((a, b) => Number(nearView(b, innerHeight)) - Number(nearView(a, innerHeight)))
+    let running = 0
+    const next = () => {
+      while (running < 3 && todo.length) {
+        const c = todo.shift()
+        const key = `${c.dataset.id}-${other}`
+        prefetched.add(key)
+        running++
+        const im = preload(c.dataset.id, other, nearView(c, innerHeight) ? 'auto' : 'low')
+        const done = () => { running--; next() }
+        im.onload = done
+        im.onerror = done
+      }
+    }
+    next()
+  }
+  const whenIdle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 2000))
+  addEventListener('load', () => whenIdle(prefetchOther), { once: true })
   function setAll(mode) {
     for (const c of cards) setCard(c, mode)
     press($('.dn.global'), mode)
     smMode = mode
     press(smDn, mode)
+    rlMode = mode
+    rollSync(true)
     smSync(true)
   }
   for (const c of cards) {
@@ -160,6 +218,7 @@
   let smSeen = true
   let dialogOpen = false
   let smTicket = 0
+  let rollLive = false // the rolled theme is playing: the sampler rests
   async function smSync(force = false) {
     const id = smTab.dataset.id
     const still = thumb(id, smMode)
@@ -167,7 +226,7 @@
       smStill.src = still
       smStill.alt = `${smTab.dataset.title}, ${byDay(smMode)}: ${smTab.dataset.blurb}`
     }
-    const want = smSeen && !dialogOpen && !document.hidden
+    const want = smSeen && !dialogOpen && !rollLive && !document.hidden
     const mine = ++smTicket
     if (want && (force || !smLive.getAttribute('src'))) {
       smLive.hidden = true
@@ -208,6 +267,69 @@
   reduce.addEventListener('change', () => smSync(true))
   document.addEventListener('visibilitychange', () => smSync())
 
+  // ---------------------------------------------------------------- roll one: a random theme, live in place
+
+  const rolled = $('.rolled')
+  const rlFrame = $('.rl-frame', rolled)
+  const rlStill = $('.rl-still', rolled)
+  const rlLive = $('.rl-live', rolled)
+  const rlDn = $('.rl-dn', rolled)
+  const rlCmd = $('.rl-cmd', rolled)
+  let rlCard = null
+  let rlMode = pageMode()
+  let rlSeen = false
+  let rlTicket = 0
+  async function rollSync(force = false) {
+    if (!rlCard) return
+    const { id, title, blurb } = rlCard.dataset
+    const still = thumb(id, rlMode)
+    if (rlStill.getAttribute('src') !== still) rlStill.src = still
+    rlStill.alt = `${title}, ${byDay(rlMode)}: ${blurb}`
+    const want = rlSeen && !dialogOpen && !document.hidden
+    const mine = ++rlTicket
+    rollLive = want
+    smSync() // the sampler rests while this one plays, and wakes when it stops
+    if (want && (force || !rlLive.getAttribute('src'))) {
+      rlLive.hidden = true
+      const src = await sceneUrl(id, rlMode)
+      if (mine !== rlTicket) return
+      rlLive.onload = () => { if (mine === rlTicket) rlLive.hidden = false }
+      rlLive.src = src
+    } else if (!want && rlLive.getAttribute('src')) {
+      rlLive.hidden = true
+      rlLive.removeAttribute('src')
+    }
+  }
+  function roll() {
+    const pool = cards.filter(c => c !== rlCard)
+    rlCard = pool[Math.floor(Math.random() * pool.length)]
+    const { id, title, blurb } = rlCard.dataset
+    $('.rl-title', rolled).textContent = title
+    $('.rl-blurb', rolled).textContent = rlCard.hasAttribute('data-held') ? `${blurb} A still picture, on purpose.` : blurb
+    $('code', rlCmd).textContent = `/kage-themes ${id}`
+    const copyBtn = $('[data-copy]', rlCmd)
+    copyBtn.dataset.copy = `/kage-themes ${id}`
+    copyBtn.setAttribute('aria-label', `Copy /kage-themes ${id}`)
+    press(rlDn, rlMode)
+    rolled.hidden = false
+    announce.textContent = `Rolled ${title}`
+    rollSync(true)
+  }
+  for (const b of $$('.roll')) b.addEventListener('click', roll)
+  rlDn.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]')
+    if (!b || b.dataset.mode === rlMode) return
+    rlMode = b.dataset.mode
+    press(rlDn, rlMode)
+    rollSync(true)
+  })
+  new IntersectionObserver(entries => {
+    rlSeen = entries[0].intersectionRatio > 0.2
+    rollSync()
+  }, { threshold: [0, 0.2, 0.5] }).observe(rlFrame)
+  reduce.addEventListener('change', () => rollSync(true))
+  document.addEventListener('visibilitychange', () => rollSync())
+
   // ---------------------------------------------------------------- the dialog
 
   const dlg = $('.sheet-dlg')
@@ -247,6 +369,7 @@
       dlg.showModal()
       dialogOpen = true
       smSync()
+      rollSync()
     }
     fill(card)
     if (kind === 'preview') history.replaceState(null, '', `#preview=${card.dataset.id}`)
@@ -278,6 +401,7 @@
     dTicket++
     dImg.removeAttribute('src')
     dialogOpen = false
+    rollSync()
     smSync()
     if (opener && opener.isConnected) opener.focus({ preventScroll: true })
     if (location.hash.startsWith('#preview=')) history.replaceState(null, '', location.pathname + location.search)

@@ -7,6 +7,7 @@
 // and every scene it imports, then writes, next to this file:
 //   scenes/<id>-light.svg, scenes/<id>-dark.svg   the live scenes, one per mode
 //   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 1280x720 stills for the grid (WebP, quality 80)
+//   thumbs/<id>-<mode>-640.webp                 the same at 640x360, for the grid's srcset
 //   index.html                                    the page
 // assets/ (css, js, icon) is hand-written and left alone. Adding a theme to the
 // plugin is: re-run this. Thumbnails need Google Chrome (set CHROME to its path
@@ -33,6 +34,8 @@ const REPO_URL = 'https://github.com/roiyot26/kage-themes'
 const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
+// The grid's cards: three across at about 400px from 1060px wide, two across from 720px, one below.
+const GRID_SIZES = '(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw'
 // Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
 const MONO_LOCAL = 'assets/fonts/DepartureMono-Regular.woff2'
 const MONO_CDN = 'https://cdn.jsdelivr.net/gh/rektdeckard/departure-mono@v1.500/public/assets/DepartureMono-Regular.woff2'
@@ -44,12 +47,8 @@ const NOT_IN_MONO = new Set('◯∼◠∿◆≡●')
 // The sampler near the top: the scenes it offers, in this order. Ids not in themes.ts are skipped.
 const SAMPLER = ['kage-sumi', 'lantern-rain', 'city-pop', 'neon-grid', 'the-wall', 'christmas-eve', 'hive', 'night-train']
 
-// The log above the footer: dated lines in Roi's words, true facts only, newest last.
-const LOG = [
-  ['2026-11-25', 'nov 25', 'made a ninja forest for my own claude app'],
-  ['2026-11-30', 'nov 30', '14 more, packed into one plugin with a picker'],
-  ['2026-12-01', 'dec 1', '29 themes, public on github'],
-]
+// Where "missing a theme? ask for it" goes: a new issue with the title and the question filled in.
+const IDEA_URL = `${REPO_URL}/issues/new?title=Theme%20idea%3A%20&body=What%20should%20it%20show%2C%20by%20day%20and%20by%20night%3F`
 
 
 // The plugin imports its scenes without an extension ('./scenes/weft/still'); let Node find the .ts.
@@ -194,6 +193,10 @@ async function renderThumbs(list) {
       writeFileSync(png, Buffer.from(data, 'base64'))
       const res = spawnSync(cwebp, ['-quiet', '-q', '80', '-m', '6', png, '-o', out], { encoding: 'utf8' })
       if (res.status !== 0) throw new Error(`cwebp failed on ${png}: ${res.error?.message ?? res.stderr}`)
+      // A half-size copy for the grid, whose cards are about 400px wide on most screens.
+      const small = out.replace(/\.webp$/, '-640.webp')
+      const res2 = spawnSync(cwebp, ['-quiet', '-q', '80', '-m', '6', '-resize', '640', '0', png, '-o', small], { encoding: 'utf8' })
+      if (res2.status !== 0) throw new Error(`cwebp failed on ${png} (640w): ${res2.error?.message ?? res2.stderr}`)
     }
     cdp.close()
   } finally {
@@ -335,7 +338,7 @@ function page(list) {
       (t, i) => `
       <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}"${t.held ? ' data-held' : ''}>
         <button type="button" class="thumb" aria-label="Preview ${esc(t.title)}${t.held ? '' : ', moving'}">
-          <img src="thumbs/${esc(t.id)}-light.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by day: ${esc(t.blurb)}">
+          <img src="thumbs/${esc(t.id)}-light-640.webp" srcset="${thumbSet(t.id, 'light')}" sizes="${GRID_SIZES}" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by day: ${esc(t.blurb)}">
         </button>
         <div class="body">
           <h3>${esc(t.title)}</h3>
@@ -456,9 +459,22 @@ function page(list) {
   </section>
 </main>
 
-  <section class="log wrap" aria-labelledby="log-h">
-    <h2 id="log-h">log</h2>
-    <ol class="log-list">${LOG.map(([iso, day, text]) => `<li><time datetime="${iso}">${esc(day)}</time> - ${esc(text)}</li>`).join('')}</ol>
+  <section class="extras wrap" aria-label="Two more things">
+    <p class="ex-line"><button type="button" class="ex-link roll" aria-controls="rolled">not sure? roll one</button><span class="ex-hint">a random theme, playing right here</span></p>
+    <div class="rolled" id="rolled" hidden>
+      <div class="rl-frame">
+        <img class="rl-still" width="1280" height="720" alt="">
+        <img class="rl-live" alt="" aria-hidden="true" hidden>
+      </div>
+      <div class="rl-text">
+        <h3 class="rl-title"></h3>
+        <p class="rl-blurb"></p>
+        ${dn('The rolled theme by day or by night', 'rl-dn')}
+        <div class="cmd-row rl-cmd"><code></code><button type="button" class="icon-btn" data-copy="" aria-label="">${icon.copy}</button></div>
+        <p class="rl-again"><button type="button" class="ex-link roll">roll again</button></p>
+      </div>
+    </div>
+    <p class="ex-line"><a class="ex-link" href="${IDEA_URL}" target="_blank" rel="noopener">missing a theme? ask for it</a><span class="ex-hint">opens an issue on GitHub</span></p>
   </section>
 
 <footer class="foot">
@@ -494,6 +510,10 @@ function page(list) {
 </body>
 </html>
 `
+}
+
+function thumbSet(id, mode) {
+  return `thumbs/${esc(id)}-${mode}-640.webp 640w, thumbs/${esc(id)}-${mode}.webp 1280w`
 }
 
 function cmdWords(cmd) {
