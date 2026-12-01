@@ -1,9 +1,16 @@
 import type { ThemeBackdropGlass, ThemeColors } from 'claude-code'
 
+import { ascentSvg } from './scenes/ascent/still'
+import { christmasEveSvg } from './scenes/christmas-eve/still'
+import { cityPopSvg } from './scenes/city-pop/still'
+import { clipperSvg } from './scenes/clipper/still'
+import { cybertechSvg } from './scenes/cybertech/still'
 import { escapementSvg } from './scenes/escapement/still'
+import { eventHorizonSvg } from './scenes/event-horizon/still'
 import { forgeSvg } from './scenes/forge/still'
 import { fourElementsSvg } from './scenes/four-elements/still'
 import { gargoyleSvg } from './scenes/gargoyle/still'
+import { geodeSvg } from './scenes/geode/still'
 import { glowfallSvg } from './scenes/glowfall/still'
 import { hiddenVillageSvg } from './scenes/hidden-village/still'
 import { hiveSvg } from './scenes/hive/still'
@@ -11,8 +18,15 @@ import { hyperspaceSvg } from './scenes/hyperspace/still'
 import { interchangeSvg } from './scenes/interchange/still'
 import { isobarSvg } from './scenes/isobar/still'
 import { lanternRainSvg } from './scenes/lantern-rain/still'
+import { mainframeSvg } from './scenes/mainframe/still'
+import { neonGridSvg } from './scenes/neon-grid/still'
+import { nightTrainSvg } from './scenes/night-train/still'
+import { orbitSvg } from './scenes/orbit/still'
+import { savannaSvg } from './scenes/savanna/still'
+import { stacksSvg } from './scenes/stacks/still'
 import { theWallSvg } from './scenes/the-wall/still'
 import { traceSvg } from './scenes/trace/still'
+import { underworldSvg } from './scenes/underworld/still'
 import { weftSvg } from './scenes/weft/still'
 import { KAGE_SUMI_COLORS } from './scenes/kage-sumi/colors'
 import { buildForest } from './scenes/kage-sumi/forest'
@@ -159,6 +173,104 @@ export const THEMES: readonly Theme[] = [
     blurb: 'Water, earth, fire and air, each moving its own way.',
     glass: { blur: 3 },
     scene: fourElementsSvg,
+  },
+  {
+    id: 'night-train',
+    title: 'Night Train',
+    blurb: 'The view from a moving carriage: fields, poles and a moon that keeps pace.',
+    glass: { blur: 3 },
+    scene: nightTrainSvg,
+  },
+  {
+    id: 'stacks',
+    title: 'Stacks',
+    blurb: 'An old library: towering shelves, a rolling ladder, dust in a beam of light.',
+    glass: { blur: 3 },
+    scene: stacksSvg,
+  },
+  {
+    id: 'geode',
+    title: 'Geode',
+    blurb: 'A crystal cave; at night the crystals glow from inside.',
+    glass: { blur: 3 },
+    scene: geodeSvg,
+  },
+  {
+    id: 'mainframe',
+    title: 'Mainframe',
+    blurb: 'A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.',
+    glass: { blur: 3 },
+    scene: mainframeSvg,
+  },
+  {
+    id: 'savanna',
+    title: 'Savanna',
+    blurb: 'Acacias and a slow herd; giraffes cross a huge orange moon at night.',
+    glass: { blur: 3 },
+    scene: savannaSvg,
+  },
+  {
+    id: 'clipper',
+    title: 'Clipper',
+    blurb: 'A tall ship pitching on the swell; a lighthouse turns at night.',
+    glass: { blur: 3 },
+    scene: clipperSvg,
+  },
+  {
+    id: 'ascent',
+    title: 'Ascent',
+    blurb: 'Hot air balloons rising over a misty valley, burners flaring.',
+    glass: { blur: 3 },
+    scene: ascentSvg,
+  },
+  {
+    id: 'neon-grid',
+    title: 'Neon Grid',
+    blurb: 'A synthwave horizon: striped sun, wireframe mountains, an endless grid.',
+    glass: { blur: 3 },
+    scene: neonGridSvg,
+  },
+  {
+    id: 'city-pop',
+    title: 'City Pop',
+    blurb: 'An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.',
+    glass: { blur: 3 },
+    scene: cityPopSvg,
+  },
+  {
+    id: 'cybertech',
+    title: 'Cybertech',
+    blurb: 'A future megacity from a command deck: holograms, maglevs, a space tether.',
+    glass: { blur: 3 },
+    scene: cybertechSvg,
+  },
+  {
+    id: 'underworld',
+    title: 'Underworld',
+    blurb: 'A city carved into a vast cavern, lit by its own small sun.',
+    glass: { blur: 3 },
+    scene: underworldSvg,
+  },
+  {
+    id: 'orbit',
+    title: 'Orbit',
+    blurb: 'A blue planet turning below a space station; city lights and aurora at night.',
+    glass: { blur: 3 },
+    scene: orbitSvg,
+  },
+  {
+    id: 'event-horizon',
+    title: 'Event Horizon',
+    blurb: 'A black hole bending its own blazing disk; an astronomer\'s plate by day.',
+    glass: { blur: 3 },
+    scene: eventHorizonSvg,
+  },
+  {
+    id: 'christmas-eve',
+    title: 'Christmas Eve',
+    blurb: 'Santa\'s sleigh across the moon over a snowy village of chimneys and gifts.',
+    glass: { blur: 3 },
+    scene: christmasEveSvg,
   },
 ]
 
