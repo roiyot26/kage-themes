@@ -537,17 +537,20 @@
     <h2 id="terminal-h">Terminal colours</h2>
     <p class="term-lead">the backdrops only draw in the desktop app. for your terminals there are matching colour schemes - Cursor, VS Code, macOS Terminal, iTerm2, Ghostty, Alacritty, kitty, Warp, Windows Terminal.</p>
     <p class="term-promise">Every scheme keeps text at 7:1 contrast and every colour at 4.5:1, and keeps red and green apart for colour-blind eyes.</p>
+    <div class="term-pick" id="term-pick">
+      <p class="term-q" id="term-q">Which terminal do you use?</p>
+      <div class="term-apps" role="group" aria-labelledby="term-q"><button type="button" data-app="vscode" aria-pressed="false">Cursor / VS Code</button><button type="button" data-app="mac" aria-pressed="true">Mac Terminal</button><button type="button" data-app="iterm2" aria-pressed="false">iTerm2</button><button type="button" data-app="ghostty" aria-pressed="false">Ghostty</button><button type="button" data-app="warp" aria-pressed="false">Warp</button><button type="button" data-app="alacritty" aria-pressed="false">Alacritty</button><button type="button" data-app="kitty" aria-pressed="false">kitty</button><button type="button" data-app="windows" aria-pressed="false">Windows Terminal</button></div>
+      <ol class="term-steps" data-app="vscode" hidden aria-label="Steps for Cursor / VS Code"><li>Click <b>Copy</b> on a theme.</li><li>Press Cmd+Shift+P (Ctrl+Shift+P on Windows), type <b>Open User Settings (JSON)</b> and press Enter.</li><li>Paste on a new line inside the outer { }, add a comma after the line above it, and save.</li></ol>
+      <ol class="term-steps" data-app="mac" aria-label="Steps for Mac Terminal"><li>Click <b>Get</b> on a theme.</li><li>Open the downloaded file. A Terminal window opens in that theme.</li><li>To keep it for every new window: Terminal &gt; Settings &gt; Profiles, pick the theme and click <b>Default</b>.</li></ol>
+      <ol class="term-steps" data-app="iterm2" hidden aria-label="Steps for iTerm2"><li>Click <b>Get</b> on a theme.</li><li>In iTerm2 open Settings &gt; Profiles &gt; Colors, open <b>Color Presets</b>, choose <b>Import</b> and pick the downloaded file.</li><li>Open <b>Color Presets</b> again and choose the theme.</li></ol>
+      <ol class="term-steps" data-app="ghostty" hidden aria-label="Steps for Ghostty"><li>Click <b>Get</b> on a theme.</li><li>Move the downloaded file into the folder <code>~/.config/ghostty/themes</code> (make the folder if it is not there).</li><li>Add a line <code>theme = </code> and the theme's name to your Ghostty config, for example <code>theme = forge</code>, then reload the config.</li></ol>
+      <ol class="term-steps" data-app="warp" hidden aria-label="Steps for Warp"><li>Click <b>Get</b> on a theme.</li><li>Move the downloaded file into the folder <code>~/.warp/themes</code> (make the folder if it is not there).</li><li>In Warp open Settings &gt; Appearance &gt; Themes and pick it.</li></ol>
+      <ol class="term-steps" data-app="alacritty" hidden aria-label="Steps for Alacritty"><li>Click <b>Get</b> on a theme.</li><li>Move the downloaded file into the folder <code>~/.config/alacritty</code>.</li><li>In <code>alacritty.toml</code>, under <code>[general]</code>, add <code>import = ["~/.config/alacritty/</code> and the file name <code>"]</code>, for example <code>import = ["~/.config/alacritty/forge.alacritty.toml"]</code>.</li></ol>
+      <ol class="term-steps" data-app="kitty" hidden aria-label="Steps for kitty"><li>Click <b>Get</b> on a theme.</li><li>Move the downloaded file into the folder <code>~/.config/kitty</code>.</li><li>Add a line <code>include</code> and the file name to <code>kitty.conf</code>, for example <code>include forge.kitty.conf</code>.</li></ol>
+      <ol class="term-steps" data-app="windows" hidden aria-label="Steps for Windows Terminal"><li>Click <b>Get</b> on a theme.</li><li>In Windows Terminal open Settings and click <b>Open JSON file</b>. Paste the downloaded file's contents into the <code>"schemes"</code> list, with a comma between entries.</li><li>Back in Settings, open a profile, then Appearance &gt; Color scheme, and pick the theme.</li></ol>
+    </div>
     <ul class="term-grid">
-      <li class="term-card">
-        <div class="term-shot" style="background:#ece6da"><img src="terminal/kage-sumi-light.webp" width="800" height="720" loading="lazy" decoding="async" alt="The kage-sumi-light terminal colours: Washi paper and sumi ink by day, a vermilion hanko seal for the cursor."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">light</span></p>
-          <p class="term-id"><code>kage-sumi-light</code></p>
-          <p class="desc">Washi paper and sumi ink by day, a vermilion hanko seal for the cursor.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> kage-sumi-light</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="kage-sumi-light" data-files="{&quot;mac&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light&quot;,&quot;warp&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#ece6da&quot;,
   &quot;terminal.foreground&quot;: &quot;#1c1a17&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#b8421f&quot;,
@@ -570,28 +573,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#8a3f6a&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#0e6b7c&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ece6da&quot;
-}" aria-label="Copy the Cursor and VS Code settings for kage-sumi-light">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/kage-sumi-light/kage-sumi-light.terminal" download="kage-sumi-light.terminal">kage-sumi-light.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/kage-sumi-light/kage-sumi-light.itermcolors" download="kage-sumi-light.itermcolors">kage-sumi-light.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/kage-sumi-light/kage-sumi-light" download="kage-sumi-light">kage-sumi-light</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/kage-sumi-light/kage-sumi-light.alacritty.toml" download="kage-sumi-light.alacritty.toml">kage-sumi-light.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/kage-sumi-light/kage-sumi-light.kitty.conf" download="kage-sumi-light.kitty.conf">kage-sumi-light.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/kage-sumi-light/kage-sumi-light.warp.yaml" download="kage-sumi-light.warp.yaml">kage-sumi-light.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/kage-sumi-light/kage-sumi-light.windows-terminal.json" download="kage-sumi-light.windows-terminal.json">kage-sumi-light.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#ece6da"><img src="terminal/kage-sumi-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-light terminal colours: Washi paper and sumi ink by day, a vermilion hanko seal for the cursor."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">light</span></p>
+          <p class="term-id"><code>kage-sumi-light</code></p>
+          <p class="desc">Washi paper and sumi ink by day, a vermilion hanko seal for the cursor.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/kage-sumi-light/kage-sumi-light.terminal" download="kage-sumi-light.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#141312"><img src="terminal/kage-sumi-dark.webp" width="800" height="720" loading="lazy" decoding="async" alt="The kage-sumi-dark terminal colours: An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>kage-sumi-dark</code></p>
-          <p class="desc">An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> kage-sumi-dark</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="kage-sumi-dark" data-files="{&quot;mac&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark&quot;,&quot;warp&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/kage-sumi-dark/kage-sumi-dark.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#141312&quot;,
   &quot;terminal.foreground&quot;: &quot;#ece8df&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#e0562e&quot;,
@@ -614,28 +609,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#d6b4f0&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#8fe0d2&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f7f3ea&quot;
-}" aria-label="Copy the Cursor and VS Code settings for kage-sumi-dark">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.terminal" download="kage-sumi-dark.terminal">kage-sumi-dark.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.itermcolors" download="kage-sumi-dark.itermcolors">kage-sumi-dark.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/kage-sumi-dark/kage-sumi-dark" download="kage-sumi-dark">kage-sumi-dark</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.alacritty.toml" download="kage-sumi-dark.alacritty.toml">kage-sumi-dark.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.kitty.conf" download="kage-sumi-dark.kitty.conf">kage-sumi-dark.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.warp.yaml" download="kage-sumi-dark.warp.yaml">kage-sumi-dark.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/kage-sumi-dark/kage-sumi-dark.windows-terminal.json" download="kage-sumi-dark.windows-terminal.json">kage-sumi-dark.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#141312"><img src="terminal/kage-sumi-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-dark terminal colours: An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>kage-sumi-dark</code></p>
+          <p class="desc">An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/kage-sumi-dark/kage-sumi-dark.terminal" download="kage-sumi-dark.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#f6f2e7"><img src="terminal/isobar-light.webp" width="800" height="720" loading="lazy" decoding="async" alt="The isobar-light terminal colours: The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">light</span></p>
-          <p class="term-id"><code>isobar-light</code></p>
-          <p class="desc">The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> isobar-light</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="isobar-light" data-files="{&quot;mac&quot;:&quot;terminal/isobar-light/isobar-light.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/isobar-light/isobar-light.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/isobar-light/isobar-light&quot;,&quot;warp&quot;:&quot;terminal/isobar-light/isobar-light.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/isobar-light/isobar-light.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/isobar-light/isobar-light.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/isobar-light/isobar-light.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#f6f2e7&quot;,
   &quot;terminal.foreground&quot;: &quot;#1c2f5c&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#c2392c&quot;,
@@ -658,28 +645,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#8f3f78&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#146a8a&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f6f2e7&quot;
-}" aria-label="Copy the Cursor and VS Code settings for isobar-light">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/isobar-light/isobar-light.terminal" download="isobar-light.terminal">isobar-light.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/isobar-light/isobar-light.itermcolors" download="isobar-light.itermcolors">isobar-light.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/isobar-light/isobar-light" download="isobar-light">isobar-light</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/isobar-light/isobar-light.alacritty.toml" download="isobar-light.alacritty.toml">isobar-light.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/isobar-light/isobar-light.kitty.conf" download="isobar-light.kitty.conf">isobar-light.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/isobar-light/isobar-light.warp.yaml" download="isobar-light.warp.yaml">isobar-light.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/isobar-light/isobar-light.windows-terminal.json" download="isobar-light.windows-terminal.json">isobar-light.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#f6f2e7"><img src="terminal/isobar-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-light terminal colours: The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">light</span></p>
+          <p class="term-id"><code>isobar-light</code></p>
+          <p class="desc">The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/isobar-light/isobar-light.terminal" download="isobar-light.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#0b1626"><img src="terminal/isobar-dark.webp" width="800" height="720" loading="lazy" decoding="async" alt="The isobar-dark terminal colours: The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>isobar-dark</code></p>
-          <p class="desc">The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> isobar-dark</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="isobar-dark" data-files="{&quot;mac&quot;:&quot;terminal/isobar-dark/isobar-dark.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/isobar-dark/isobar-dark.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/isobar-dark/isobar-dark&quot;,&quot;warp&quot;:&quot;terminal/isobar-dark/isobar-dark.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/isobar-dark/isobar-dark.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/isobar-dark/isobar-dark.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/isobar-dark/isobar-dark.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#0b1626&quot;,
   &quot;terminal.foreground&quot;: &quot;#c4f2f7&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#7ff0d8&quot;,
@@ -702,28 +681,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#c9a6e0&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fe0ea&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#e4fbff&quot;
-}" aria-label="Copy the Cursor and VS Code settings for isobar-dark">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/isobar-dark/isobar-dark.terminal" download="isobar-dark.terminal">isobar-dark.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/isobar-dark/isobar-dark.itermcolors" download="isobar-dark.itermcolors">isobar-dark.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/isobar-dark/isobar-dark" download="isobar-dark">isobar-dark</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/isobar-dark/isobar-dark.alacritty.toml" download="isobar-dark.alacritty.toml">isobar-dark.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/isobar-dark/isobar-dark.kitty.conf" download="isobar-dark.kitty.conf">isobar-dark.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/isobar-dark/isobar-dark.warp.yaml" download="isobar-dark.warp.yaml">isobar-dark.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/isobar-dark/isobar-dark.windows-terminal.json" download="isobar-dark.windows-terminal.json">isobar-dark.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#0b1626"><img src="terminal/isobar-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-dark terminal colours: The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>isobar-dark</code></p>
+          <p class="desc">The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/isobar-dark/isobar-dark.terminal" download="isobar-dark.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#f7f2e7"><img src="terminal/weft-light.webp" width="800" height="720" loading="lazy" decoding="async" alt="The weft-light terminal colours: Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Weft</span><span class="term-variant">light</span></p>
-          <p class="term-id"><code>weft-light</code></p>
-          <p class="desc">Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> weft-light</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="weft-light" data-files="{&quot;mac&quot;:&quot;terminal/weft-light/weft-light.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/weft-light/weft-light.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/weft-light/weft-light&quot;,&quot;warp&quot;:&quot;terminal/weft-light/weft-light.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/weft-light/weft-light.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/weft-light/weft-light.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/weft-light/weft-light.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#f7f2e7&quot;,
   &quot;terminal.foreground&quot;: &quot;#1f2a44&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#b33a2c&quot;,
@@ -746,28 +717,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#8a3f7a&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#0f6a80&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f7f2e7&quot;
-}" aria-label="Copy the Cursor and VS Code settings for weft-light">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/weft-light/weft-light.terminal" download="weft-light.terminal">weft-light.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/weft-light/weft-light.itermcolors" download="weft-light.itermcolors">weft-light.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/weft-light/weft-light" download="weft-light">weft-light</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/weft-light/weft-light.alacritty.toml" download="weft-light.alacritty.toml">weft-light.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/weft-light/weft-light.kitty.conf" download="weft-light.kitty.conf">weft-light.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/weft-light/weft-light.warp.yaml" download="weft-light.warp.yaml">weft-light.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/weft-light/weft-light.windows-terminal.json" download="weft-light.windows-terminal.json">weft-light.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#f7f2e7"><img src="terminal/weft-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The weft-light terminal colours: Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Weft</span><span class="term-variant">light</span></p>
+          <p class="term-id"><code>weft-light</code></p>
+          <p class="desc">Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/weft-light/weft-light.terminal" download="weft-light.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#fdeee6"><img src="terminal/city-pop-light.webp" width="800" height="720" loading="lazy" decoding="async" alt="The city-pop-light terminal colours: A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">light</span></p>
-          <p class="term-id"><code>city-pop-light</code></p>
-          <p class="desc">A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> city-pop-light</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="city-pop-light" data-files="{&quot;mac&quot;:&quot;terminal/city-pop-light/city-pop-light.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/city-pop-light/city-pop-light.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/city-pop-light/city-pop-light&quot;,&quot;warp&quot;:&quot;terminal/city-pop-light/city-pop-light.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/city-pop-light/city-pop-light.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/city-pop-light/city-pop-light.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/city-pop-light/city-pop-light.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#fdeee6&quot;,
   &quot;terminal.foreground&quot;: &quot;#2b2457&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#c8354f&quot;,
@@ -790,28 +753,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#8e3fa0&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#00727a&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#fdeee6&quot;
-}" aria-label="Copy the Cursor and VS Code settings for city-pop-light">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/city-pop-light/city-pop-light.terminal" download="city-pop-light.terminal">city-pop-light.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/city-pop-light/city-pop-light.itermcolors" download="city-pop-light.itermcolors">city-pop-light.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/city-pop-light/city-pop-light" download="city-pop-light">city-pop-light</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/city-pop-light/city-pop-light.alacritty.toml" download="city-pop-light.alacritty.toml">city-pop-light.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/city-pop-light/city-pop-light.kitty.conf" download="city-pop-light.kitty.conf">city-pop-light.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/city-pop-light/city-pop-light.warp.yaml" download="city-pop-light.warp.yaml">city-pop-light.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/city-pop-light/city-pop-light.windows-terminal.json" download="city-pop-light.windows-terminal.json">city-pop-light.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#fdeee6"><img src="terminal/city-pop-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-light terminal colours: A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">light</span></p>
+          <p class="term-id"><code>city-pop-light</code></p>
+          <p class="desc">A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/city-pop-light/city-pop-light.terminal" download="city-pop-light.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#170c30"><img src="terminal/city-pop-dark.webp" width="800" height="720" loading="lazy" decoding="async" alt="The city-pop-dark terminal colours: City pop after dark: deep plum night, magenta and cyan neon signs, amber windows."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>city-pop-dark</code></p>
-          <p class="desc">City pop after dark: deep plum night, magenta and cyan neon signs, amber windows.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> city-pop-dark</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="city-pop-dark" data-files="{&quot;mac&quot;:&quot;terminal/city-pop-dark/city-pop-dark.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/city-pop-dark/city-pop-dark.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/city-pop-dark/city-pop-dark&quot;,&quot;warp&quot;:&quot;terminal/city-pop-dark/city-pop-dark.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/city-pop-dark/city-pop-dark.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/city-pop-dark/city-pop-dark.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/city-pop-dark/city-pop-dark.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#170c30&quot;,
   &quot;terminal.foreground&quot;: &quot;#fbeedd&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#ff4fb4&quot;,
@@ -834,28 +789,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#ff8ad8&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#a0fff4&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ffffff&quot;
-}" aria-label="Copy the Cursor and VS Code settings for city-pop-dark">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/city-pop-dark/city-pop-dark.terminal" download="city-pop-dark.terminal">city-pop-dark.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/city-pop-dark/city-pop-dark.itermcolors" download="city-pop-dark.itermcolors">city-pop-dark.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/city-pop-dark/city-pop-dark" download="city-pop-dark">city-pop-dark</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/city-pop-dark/city-pop-dark.alacritty.toml" download="city-pop-dark.alacritty.toml">city-pop-dark.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/city-pop-dark/city-pop-dark.kitty.conf" download="city-pop-dark.kitty.conf">city-pop-dark.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/city-pop-dark/city-pop-dark.warp.yaml" download="city-pop-dark.warp.yaml">city-pop-dark.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/city-pop-dark/city-pop-dark.windows-terminal.json" download="city-pop-dark.windows-terminal.json">city-pop-dark.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#170c30"><img src="terminal/city-pop-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-dark terminal colours: City pop after dark: deep plum night, magenta and cyan neon signs, amber windows."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>city-pop-dark</code></p>
+          <p class="desc">City pop after dark: deep plum night, magenta and cyan neon signs, amber windows.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/city-pop-dark/city-pop-dark.terminal" download="city-pop-dark.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#140924"><img src="terminal/neon-grid.webp" width="800" height="720" loading="lazy" decoding="async" alt="The neon-grid terminal colours: Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Neon Grid</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>neon-grid</code></p>
-          <p class="desc">Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> neon-grid</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="neon-grid" data-files="{&quot;mac&quot;:&quot;terminal/neon-grid/neon-grid.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/neon-grid/neon-grid.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/neon-grid/neon-grid&quot;,&quot;warp&quot;:&quot;terminal/neon-grid/neon-grid.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/neon-grid/neon-grid.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/neon-grid/neon-grid.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/neon-grid/neon-grid.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#140924&quot;,
   &quot;terminal.foreground&quot;: &quot;#f1e7f8&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#ff2bd1&quot;,
@@ -878,28 +825,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#ff9cef&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9ff2ff&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ffffff&quot;
-}" aria-label="Copy the Cursor and VS Code settings for neon-grid">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/neon-grid/neon-grid.terminal" download="neon-grid.terminal">neon-grid.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/neon-grid/neon-grid.itermcolors" download="neon-grid.itermcolors">neon-grid.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/neon-grid/neon-grid" download="neon-grid">neon-grid</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/neon-grid/neon-grid.alacritty.toml" download="neon-grid.alacritty.toml">neon-grid.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/neon-grid/neon-grid.kitty.conf" download="neon-grid.kitty.conf">neon-grid.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/neon-grid/neon-grid.warp.yaml" download="neon-grid.warp.yaml">neon-grid.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/neon-grid/neon-grid.windows-terminal.json" download="neon-grid.windows-terminal.json">neon-grid.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#140924"><img src="terminal/neon-grid.webp" width="800" height="688" loading="lazy" decoding="async" alt="The neon-grid terminal colours: Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Neon Grid</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>neon-grid</code></p>
+          <p class="desc">Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/neon-grid/neon-grid.terminal" download="neon-grid.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#0d1124"><img src="terminal/lantern-rain.webp" width="800" height="720" loading="lazy" decoding="async" alt="The lantern-rain terminal colours: A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Lantern Rain</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>lantern-rain</code></p>
-          <p class="desc">A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> lantern-rain</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="lantern-rain" data-files="{&quot;mac&quot;:&quot;terminal/lantern-rain/lantern-rain.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/lantern-rain/lantern-rain.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/lantern-rain/lantern-rain&quot;,&quot;warp&quot;:&quot;terminal/lantern-rain/lantern-rain.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/lantern-rain/lantern-rain.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/lantern-rain/lantern-rain.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/lantern-rain/lantern-rain.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#0d1124&quot;,
   &quot;terminal.foreground&quot;: &quot;#e3e7ea&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#ffb03c&quot;,
@@ -922,28 +861,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#ebb6f4&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#8ff7e8&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#eef1f3&quot;
-}" aria-label="Copy the Cursor and VS Code settings for lantern-rain">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/lantern-rain/lantern-rain.terminal" download="lantern-rain.terminal">lantern-rain.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/lantern-rain/lantern-rain.itermcolors" download="lantern-rain.itermcolors">lantern-rain.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/lantern-rain/lantern-rain" download="lantern-rain">lantern-rain</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/lantern-rain/lantern-rain.alacritty.toml" download="lantern-rain.alacritty.toml">lantern-rain.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/lantern-rain/lantern-rain.kitty.conf" download="lantern-rain.kitty.conf">lantern-rain.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/lantern-rain/lantern-rain.warp.yaml" download="lantern-rain.warp.yaml">lantern-rain.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/lantern-rain/lantern-rain.windows-terminal.json" download="lantern-rain.windows-terminal.json">lantern-rain.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#0d1124"><img src="terminal/lantern-rain.webp" width="800" height="688" loading="lazy" decoding="async" alt="The lantern-rain terminal colours: A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Lantern Rain</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>lantern-rain</code></p>
+          <p class="desc">A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/lantern-rain/lantern-rain.terminal" download="lantern-rain.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#0b0807"><img src="terminal/forge.webp" width="800" height="720" loading="lazy" decoding="async" alt="The forge terminal colours: The forge at night: soot black, ember orange, iron red, ash grey."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Forge</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>forge</code></p>
-          <p class="desc">The forge at night: soot black, ember orange, iron red, ash grey.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> forge</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="forge" data-files="{&quot;mac&quot;:&quot;terminal/forge/forge.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/forge/forge.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/forge/forge&quot;,&quot;warp&quot;:&quot;terminal/forge/forge.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/forge/forge.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/forge/forge.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/forge/forge.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#0b0807&quot;,
   &quot;terminal.foreground&quot;: &quot;#ece0d2&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#ff6a1a&quot;,
@@ -966,28 +897,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#e8a6c0&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fd8d4&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f6ece0&quot;
-}" aria-label="Copy the Cursor and VS Code settings for forge">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/forge/forge.terminal" download="forge.terminal">forge.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/forge/forge.itermcolors" download="forge.itermcolors">forge.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/forge/forge" download="forge">forge</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/forge/forge.alacritty.toml" download="forge.alacritty.toml">forge.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/forge/forge.kitty.conf" download="forge.kitty.conf">forge.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/forge/forge.warp.yaml" download="forge.warp.yaml">forge.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/forge/forge.windows-terminal.json" download="forge.windows-terminal.json">forge.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#0b0807"><img src="terminal/forge.webp" width="800" height="688" loading="lazy" decoding="async" alt="The forge terminal colours: The forge at night: soot black, ember orange, iron red, ash grey."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Forge</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>forge</code></p>
+          <p class="desc">The forge at night: soot black, ember orange, iron red, ash grey.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/forge/forge.terminal" download="forge.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#070d24"><img src="terminal/glowfall.webp" width="800" height="720" loading="lazy" decoding="async" alt="The glowfall terminal colours: Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Glowfall</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>glowfall</code></p>
-          <p class="desc">Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> glowfall</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="glowfall" data-files="{&quot;mac&quot;:&quot;terminal/glowfall/glowfall.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/glowfall/glowfall.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/glowfall/glowfall&quot;,&quot;warp&quot;:&quot;terminal/glowfall/glowfall.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/glowfall/glowfall.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/glowfall/glowfall.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/glowfall/glowfall.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#070d24&quot;,
   &quot;terminal.foreground&quot;: &quot;#cdd6ff&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#3ff5e4&quot;,
@@ -1010,28 +933,20 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#ff9ae6&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#a6fff6&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#eef2ff&quot;
-}" aria-label="Copy the Cursor and VS Code settings for glowfall">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/glowfall/glowfall.terminal" download="glowfall.terminal">glowfall.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/glowfall/glowfall.itermcolors" download="glowfall.itermcolors">glowfall.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/glowfall/glowfall" download="glowfall">glowfall</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/glowfall/glowfall.alacritty.toml" download="glowfall.alacritty.toml">glowfall.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/glowfall/glowfall.kitty.conf" download="glowfall.kitty.conf">glowfall.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/glowfall/glowfall.warp.yaml" download="glowfall.warp.yaml">glowfall.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/glowfall/glowfall.windows-terminal.json" download="glowfall.windows-terminal.json">glowfall.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#070d24"><img src="terminal/glowfall.webp" width="800" height="688" loading="lazy" decoding="async" alt="The glowfall terminal colours: Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Glowfall</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>glowfall</code></p>
+          <p class="desc">Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/glowfall/glowfall.terminal" download="glowfall.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
-      <li class="term-card">
-        <div class="term-shot" style="background:#0c0703"><img src="terminal/hive.webp" width="800" height="720" loading="lazy" decoding="async" alt="The hive terminal colours: Inside the hive: brown-black comb, amber honey, gold wax, pollen orange."></div>
-        <div class="body">
-          <p class="term-head"><span class="term-name">Hive</span><span class="term-variant">dark</span></p>
-          <p class="term-id"><code>hive</code></p>
-          <p class="desc">Inside the hive: brown-black comb, amber honey, gold wax, pollen orange.</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> hive</span></summary>
-            <ul>
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="&quot;workbench.colorCustomizations&quot;: {
+      <li class="term-card" data-scheme="hive" data-files="{&quot;mac&quot;:&quot;terminal/hive/hive.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/hive/hive.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/hive/hive&quot;,&quot;warp&quot;:&quot;terminal/hive/hive.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/hive/hive.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/hive/hive.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/hive/hive.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
   &quot;terminal.background&quot;: &quot;#0c0703&quot;,
   &quot;terminal.foreground&quot;: &quot;#f6e6c4&quot;,
   &quot;terminalCursor.foreground&quot;: &quot;#f0a81c&quot;,
@@ -1054,33 +969,21 @@
   &quot;terminal.ansiBrightMagenta&quot;: &quot;#f0a6c8&quot;,
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fe0d0&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#fff3dc&quot;
-}" aria-label="Copy the Cursor and VS Code settings for hive">copy settings</button></li>
-              <li><span class="app">Terminal.app</span><a href="terminal/hive/hive.terminal" download="hive.terminal">hive.terminal</a></li>
-              <li><span class="app">iTerm2</span><a href="terminal/hive/hive.itermcolors" download="hive.itermcolors">hive.itermcolors</a></li>
-              <li><span class="app">Ghostty</span><a href="terminal/hive/hive" download="hive">hive</a></li>
-              <li><span class="app">Alacritty</span><a href="terminal/hive/hive.alacritty.toml" download="hive.alacritty.toml">hive.alacritty.toml</a></li>
-              <li><span class="app">kitty</span><a href="terminal/hive/hive.kitty.conf" download="hive.kitty.conf">hive.kitty.conf</a></li>
-              <li><span class="app">Warp</span><a href="terminal/hive/hive.warp.yaml" download="hive.warp.yaml">hive.warp.yaml</a></li>
-              <li><span class="app">Windows Terminal</span><a href="terminal/hive/hive.windows-terminal.json" download="hive.windows-terminal.json">hive.windows-terminal.json</a></li>
-            </ul>
-          </details>
+}">
+        <div class="term-shot" style="background:#0c0703"><img src="terminal/hive.webp" width="800" height="688" loading="lazy" decoding="async" alt="The hive terminal colours: Inside the hive: brown-black comb, amber honey, gold wax, pollen orange."></div>
+        <div class="body">
+          <p class="term-head"><span class="term-name">Hive</span><span class="term-variant">dark</span></p>
+          <p class="term-id"><code>hive</code></p>
+          <p class="desc">Inside the hive: brown-black comb, amber honey, gold wax, pollen orange.</p>
+          <div class="term-act">
+            <a class="term-get" href="terminal/hive/hive.terminal" download="hive.terminal">Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
       </li>
     </ul>
-    <details class="term-how">
-      <summary>How to install them</summary>
-      <ul>
-        <li><strong>Cursor / VS Code</strong>: open the Command Palette, run &quot;Preferences: Open User Settings (JSON)&quot;, and paste the <code>workbench.colorCustomizations</code> block from <code>cursor-vscode-settings.json</code> (merge it if you already have one). It recolours the integrated terminal only, and applies under every editor theme. To tie it to one editor theme, wrap the keys in <code>&quot;[Theme Name]&quot;: { ... }</code> inside <code>workbench.colorCustomizations</code>.</li>
-        <li><strong>Terminal.app</strong>: double-click <code>&lt;theme&gt;.terminal</code>, then in Terminal &gt; Settings &gt; Profiles select it and click Default.</li>
-        <li><strong>iTerm2</strong>: Settings &gt; Profiles &gt; Colors &gt; Color Presets &gt; Import, pick <code>&lt;theme&gt;.itermcolors</code>, then choose it from the same menu.</li>
-        <li><strong>Ghostty</strong>: copy the extensionless <code>&lt;theme&gt;</code> file to <code>~/.config/ghostty/themes/</code> (Ghostty looks up theme names in <code>$XDG_CONFIG_HOME/ghostty/themes</code>), add <code>theme = &lt;theme&gt;</code> to your Ghostty config and reload it. A pair that follows the system appearance: <code>theme = dark:kage-sumi-dark,light:kage-sumi-light</code>.</li>
-        <li><strong>Alacritty</strong> (TOML config): copy <code>&lt;theme&gt;.alacritty.toml</code> to <code>~/.config/alacritty/</code> and list it under <code>[general]</code> as <code>import = [&quot;~/.config/alacritty/&lt;theme&gt;.alacritty.toml&quot;]</code>.</li>
-        <li><strong>kitty</strong>: copy <code>&lt;theme&gt;.kitty.conf</code> to <code>~/.config/kitty/</code> and add <code>include &lt;theme&gt;.kitty.conf</code> to <code>kitty.conf</code>.</li>
-        <li><strong>Warp</strong>: copy <code>&lt;theme&gt;.warp.yaml</code> to <code>~/.warp/themes/</code> (create it with <code>mkdir -p ~/.warp/themes</code>), then pick it in Settings &gt; Appearance &gt; Themes or with &quot;Open Theme Picker&quot; in the Command Palette.</li>
-        <li><strong>Windows Terminal</strong>: open settings.json, add the object from <code>&lt;theme&gt;.windows-terminal.json</code> to the <code>schemes</code> array, and set <code>&quot;colorScheme&quot;: &quot;&lt;theme&gt;&quot;</code> on a profile.</li>
-        <li><strong>Claude Code</strong>: run <code>/theme</code> and pick <code>dark-ansi</code> (or <code>light-ansi</code> with a light scheme), and Claude Code uses your terminal's colours. See the <a href="https://code.claude.com/docs/en/settings-reference#theme">settings reference</a>.</li>
-      </ul>
-    </details>
+    <p class="term-cc">Using Claude Code? Type <code>/theme</code> and pick <code>dark-ansi</code> (or <code>light-ansi</code>) - Claude Code then uses these colours too.</p>
   </section>
 
   <section class="made" id="made" aria-labelledby="made-h">

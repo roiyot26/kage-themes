@@ -43,14 +43,27 @@ const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
 // The files each scheme ships, per app, in the order the page lists them. {n} is the scheme's name.
 const TERMINAL_APPS = [
-  ['Terminal.app', '{n}.terminal'],
-  ['iTerm2', '{n}.itermcolors'],
-  ['Ghostty', '{n}'],
-  ['Alacritty', '{n}.alacritty.toml'],
-  ['kitty', '{n}.kitty.conf'],
-  ['Warp', '{n}.warp.yaml'],
-  ['Windows Terminal', '{n}.windows-terminal.json'],
+  ['mac', 'Mac Terminal', '{n}.terminal'],
+  ['iterm2', 'iTerm2', '{n}.itermcolors'],
+  ['ghostty', 'Ghostty', '{n}'],
+  ['warp', 'Warp', '{n}.warp.yaml'],
+  ['alacritty', 'Alacritty', '{n}.alacritty.toml'],
+  ['kitty', 'kitty', '{n}.kitty.conf'],
+  ['windows', 'Windows Terminal', '{n}.windows-terminal.json'],
 ]
+// The picker's order, and three plain steps per app (rewritten from terminal/README.md). {file} is the file name.
+const TERMINAL_PICK = ['vscode', 'mac', 'iterm2', 'ghostty', 'warp', 'alacritty', 'kitty', 'windows']
+const TERMINAL_STEPS = {
+  vscode: ['Click <b>Copy</b> on a theme.', 'Press Cmd+Shift+P (Ctrl+Shift+P on Windows), type <b>Open User Settings (JSON)</b> and press Enter.', 'Paste on a new line inside the outer { }, add a comma after the line above it, and save.'],
+  mac: ['Click <b>Get</b> on a theme.', 'Open the downloaded file. A Terminal window opens in that theme.', 'To keep it for every new window: Terminal &gt; Settings &gt; Profiles, pick the theme and click <b>Default</b>.'],
+  iterm2: ['Click <b>Get</b> on a theme.', 'In iTerm2 open Settings &gt; Profiles &gt; Colors, open <b>Color Presets</b>, choose <b>Import</b> and pick the downloaded file.', 'Open <b>Color Presets</b> again and choose the theme.'],
+  ghostty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/ghostty/themes</code> (make the folder if it is not there).', 'Add a line <code>theme = </code> and the theme\'s name to your Ghostty config, for example <code>theme = forge</code>, then reload the config.'],
+  warp: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.warp/themes</code> (make the folder if it is not there).', 'In Warp open Settings &gt; Appearance &gt; Themes and pick it.'],
+  alacritty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/alacritty</code>.', 'In <code>alacritty.toml</code>, under <code>[general]</code>, add <code>import = ["~/.config/alacritty/</code> and the file name <code>"]</code>, for example <code>import = ["~/.config/alacritty/forge.alacritty.toml"]</code>.'],
+  kitty: ['Click <b>Get</b> on a theme.', 'Move the downloaded file into the folder <code>~/.config/kitty</code>.', 'Add a line <code>include</code> and the file name to <code>kitty.conf</code>, for example <code>include forge.kitty.conf</code>.'],
+  windows: ['Click <b>Get</b> on a theme.', 'In Windows Terminal open Settings and click <b>Open JSON file</b>. Paste the downloaded file\'s contents into the <code>"schemes"</code> list, with a comma between entries.', 'Back in Settings, open a profile, then Appearance &gt; Color scheme, and pick the theme.'],
+}
+const TERMINAL_LABEL = { vscode: 'Cursor / VS Code', mac: 'Mac Terminal', iterm2: 'iTerm2', ghostty: 'Ghostty', warp: 'Warp', alacritty: 'Alacritty', kitty: 'kitty', windows: 'Windows Terminal' }
 // The grid's cards: three across at about 400px from 1060px wide, two across from 720px, one below.
 const GRID_SIZES = '(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw'
 // Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
@@ -323,11 +336,11 @@ function terminalSchemes(themes) {
     const dist = join(dir, 'dist', name)
     mkdirSync(join(SITE, 'terminal', name), { recursive: true })
     const files = []
-    for (const [app, pattern] of TERMINAL_APPS) {
+    for (const [key, app, pattern] of TERMINAL_APPS) {
       const file = pattern.replace('{n}', name)
       if (!existsSync(join(dist, file))) continue
       copyFileSync(join(dist, file), join(SITE, 'terminal', name, file))
-      files.push({ app, file })
+      files.push({ key, app, file })
     }
     // Cursor / VS Code: the inner "workbench.colorCustomizations": {...} member, without the outer braces.
     let vscode = null
@@ -344,7 +357,8 @@ function terminalSchemes(themes) {
     const webp = join(SITE, 'terminal', `${name}.webp`)
     let preview = null
     if (existsSync(png) && haveWebp) {
-      const res = spawnSync(cwebp, ['-quiet', '-q', '82', '-m', '6', '-resize', '800', '0', png, '-o', webp], { encoding: 'utf8' })
+      const crop = previewCrop(png, pal.background)
+      const res = spawnSync(cwebp, ['-quiet', '-q', '82', '-m', '6', ...(crop ? ['-crop', '0', '0', String(crop.w), String(crop.h)] : []), '-resize', '800', '0', png, '-o', webp], { encoding: 'utf8' })
       if (res.status !== 0) throw new Error(`cwebp failed on ${png}: ${res.stderr}`)
     }
     if (existsSync(webp)) preview = `terminal/${name}.webp`
@@ -359,6 +373,33 @@ function terminalSchemes(themes) {
   }
   console.log(`terminal: ${out.length} schemes, ${install.length} install steps`)
   return { schemes: out, install }
+}
+
+/**
+ * Where a preview's content ends: its last row that is not the terminal's own background, plus 18px, so the card
+ * shows no empty band below the colour swatches. Read through a BMP copy made by macOS `sips`; null elsewhere.
+ */
+function previewCrop(png, background) {
+  const tmp = join(work, `crop-${Math.random().toString(36).slice(2)}.bmp`)
+  if (spawnSync('sips', ['-s', 'format', 'bmp', png, '--out', tmp]).status !== 0) return null
+  const b = readFileSync(tmp)
+  const off = b.readUInt32LE(10)
+  const w = b.readInt32LE(18)
+  const rawH = b.readInt32LE(22)
+  const h = Math.abs(rawH)
+  const bpp = b.readUInt16LE(28)
+  if (bpp < 24) return null
+  const rowBytes = Math.ceil((w * bpp) / 32) * 4
+  const at = (x, y) => {
+    const i = off + (rawH > 0 ? h - 1 - y : y) * rowBytes + x * (bpp / 8)
+    return [b[i + 2], b[i + 1], b[i]]
+  }
+  const bg = [1, 3, 5].map(k => parseInt(background.slice(k, k + 2), 16))
+  const isBg = p => p.every((v, k) => Math.abs(v - bg[k]) < 6)
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = 0; x < w; x += 2) if (!isBg(at(x, y))) return { w, h: Math.min(h, y + 19) }
+  }
+  return null
 }
 
 /** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
@@ -544,30 +585,30 @@ ${terminal ? `
     <h2 id="terminal-h">Terminal colours</h2>
     <p class="term-lead">the backdrops only draw in the desktop app. for your terminals there are matching colour schemes - Cursor, VS Code, macOS Terminal, iTerm2, Ghostty, Alacritty, kitty, Warp, Windows Terminal.</p>
     <p class="term-promise">Every scheme keeps text at 7:1 contrast and every colour at 4.5:1, and keeps red and green apart for colour-blind eyes.</p>
-    <ul class="term-grid">${terminal.schemes.map(sc => `
-      <li class="term-card">
-        <div class="term-shot" style="background:${esc(sc.bg)}">${sc.preview ? `<img src="${esc(sc.preview)}" width="800" height="720" loading="lazy" decoding="async" alt="The ${esc(sc.name)} terminal colours: ${esc(sc.description)}">` : ''}</div>
+    <div class="term-pick" id="term-pick">
+      <p class="term-q" id="term-q">Which terminal do you use?</p>
+      <div class="term-apps" role="group" aria-labelledby="term-q">${TERMINAL_PICK.map(k => `<button type="button" data-app="${k}" aria-pressed="${k === 'mac'}">${esc(TERMINAL_LABEL[k])}</button>`).join('')}</div>
+      ${TERMINAL_PICK.map(k => `<ol class="term-steps" data-app="${k}"${k === 'mac' ? '' : ' hidden'} aria-label="Steps for ${esc(TERMINAL_LABEL[k])}">${TERMINAL_STEPS[k].map(st => `<li>${st}</li>`).join('')}</ol>`).join('\n      ')}
+    </div>
+    <ul class="term-grid">${terminal.schemes.map(sc => {
+      const files = Object.fromEntries(sc.files.map(f => [f.key, `terminal/${sc.name}/${f.file}`]))
+      const mac = sc.files.find(f => f.key === 'mac')
+      return `
+      <li class="term-card" data-scheme="${esc(sc.name)}" data-files="${esc(JSON.stringify(files))}"${sc.vscode ? ` data-vscode="${esc(sc.vscode)}"` : ''}>
+        <div class="term-shot" style="background:${esc(sc.bg)}">${sc.preview ? `<img src="${esc(sc.preview)}" width="800" height="688" loading="lazy" decoding="async" alt="The ${esc(sc.name)} terminal colours: ${esc(sc.description)}">` : ''}</div>
         <div class="body">
           <p class="term-head"><span class="term-name">${esc(sc.title)}</span><span class="term-variant">${sc.variant}</span></p>
           <p class="term-id"><code>${esc(sc.name)}</code></p>
           <p class="desc">${esc(sc.description)}</p>
-          <details class="term-dl">
-            <summary>Download<span class="vh"> ${esc(sc.name)}</span></summary>
-            <ul>${sc.vscode ? `
-              <li><span class="app">Cursor / VS Code</span><button type="button" class="linkish term-copy" data-copy="${esc(sc.vscode)}" aria-label="Copy the Cursor and VS Code settings for ${esc(sc.name)}">copy settings</button></li>` : ''}${sc.files.map(f => `
-              <li><span class="app">${esc(f.app)}</span><a href="terminal/${esc(sc.name)}/${esc(f.file)}" download="${esc(f.file)}">${esc(f.file)}</a></li>`).join('')}
-            </ul>
-          </details>
+          <div class="term-act">
+            <a class="term-get" href="${mac ? `terminal/${esc(sc.name)}/${esc(mac.file)}` : '#term-pick'}"${mac ? ` download="${esc(mac.file)}"` : ''}>Get for Mac Terminal</a>
+            <button type="button" class="term-get term-copy" data-copy="" hidden>Copy for Cursor / VS Code</button>
+            <a class="term-other" href="#term-pick">other apps</a>
+          </div>
         </div>
-      </li>`).join('')}
+      </li>`}).join('')}
     </ul>
-    <details class="term-how">
-      <summary>How to install them</summary>
-      <ul>${terminal.install.map(st => `
-        <li><strong>${esc(st.app)}</strong>${st.note ? ` (${esc(st.note)})` : ''}: ${mdInline(st.text)}</li>`).join('')}
-        <li><strong>Claude Code</strong>: run <code>/theme</code> and pick <code>dark-ansi</code> (or <code>light-ansi</code> with a light scheme), and Claude Code uses your terminal's colours. See the <a href="https://code.claude.com/docs/en/settings-reference#theme">settings reference</a>.</li>
-      </ul>
-    </details>
+    <p class="term-cc">Using Claude Code? Type <code>/theme</code> and pick <code>dark-ansi</code> (or <code>light-ansi</code>) - Claude Code then uses these colours too.</p>
   </section>
 ` : ''}
   <section class="made" id="made" aria-labelledby="made-h">

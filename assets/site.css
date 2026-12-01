@@ -217,37 +217,40 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .terminal h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .term-lead { margin-top: 8px; max-width: 66ch; color: var(--ink-2); }
 .term-promise { margin-top: 6px; max-width: 66ch; font-size: 14.5px; color: var(--ink-3); }
-.term-grid { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.term-pick { margin-top: 20px; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); max-width: 860px; }
+.term-q { font-weight: 600; }
+.term-apps { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.term-apps button { height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
+.term-apps button:hover { border-color: var(--ink-3); color: var(--ink); }
+.term-apps button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.term-steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink-2); max-width: 70ch; }
+.term-steps li::marker { color: var(--red-ink); font-weight: 600; }
+.term-steps b { color: var(--ink); font-weight: 600; }
+.term-steps code, .term-cc code { font-size: 12px; background: var(--sunk); padding: 1px 5px; border-radius: 4px; color: var(--ink); overflow-wrap: anywhere; }
+
+/* one row of cards: equal height, the action pinned to the bottom, every preview at one ratio */
+.term-grid { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 @media (min-width: 560px) { .term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1060px) { .term-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.term-card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.term-shot { aspect-ratio: 10 / 9; border-bottom: 1px solid var(--line); }
-.term-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
-.term-card .body { padding: 14px 16px 16px; }
+.term-card { display: flex; flex-direction: column; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.term-shot { flex: none; aspect-ratio: 1000 / 860; overflow: hidden; border-bottom: 1px solid var(--line); }
+.term-shot img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.term-card .body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
 .term-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .term-name { font-size: 17px; font-weight: 600; }
 .term-variant { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .term-id code { font-size: 11px; color: var(--red-ink); }
-.term-card .desc { margin-top: 6px; font-size: 14.5px; -webkit-line-clamp: 4; }
-.term-dl { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
-.term-dl summary, .term-how summary { display: flex; align-items: center; min-height: 36px; cursor: pointer; font-size: 14.5px; font-weight: 500; list-style: none; }
-.term-dl summary::-webkit-details-marker, .term-how summary::-webkit-details-marker { display: none; }
-.term-dl summary::before, .term-how summary::before { content: ""; width: 7px; height: 7px; margin: 0 10px 0 2px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; }
-.term-dl[open] summary::before, .term-how[open] summary::before { transform: rotate(45deg); }
-.term-dl ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13.5px; }
-.term-dl li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-height: 30px; align-items: center; }
-.term-dl .app { color: var(--ink-2); }
-.term-dl a, .term-copy { font-family: var(--mono); font-size: 11px; color: var(--ink); text-align: right; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
-.term-dl a:hover, .term-copy:hover { color: var(--red-ink); }
-.term-how { margin-top: 22px; max-width: 860px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 16px; background: var(--card); }
-.term-how ul { margin: 6px 0 12px; padding-left: 18px; display: grid; gap: 8px; color: var(--ink-2); font-size: 15px; }
-.term-how code { font-size: 12px; background: var(--sunk); padding: 1px 5px; border-radius: 4px; color: var(--ink); overflow-wrap: anywhere; }
-.term-how strong { color: var(--ink); font-weight: 600; }
+.term-card .desc { margin-top: 6px; font-size: 14.5px; flex: 1; -webkit-line-clamp: 4; }
+.term-act { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.term-get { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.term-get:hover { border-color: var(--red); color: var(--ink); }
+.term-get.done { border-color: var(--teal); color: var(--teal); }
+.term-other { font-size: 13px; color: var(--ink-3); }
+.term-cc { margin-top: 20px; color: var(--ink-2); max-width: 70ch; }
 @media (max-width: 759px) {
-  .term-dl summary, .term-how summary { min-height: 44px; }
-  .term-dl li { min-height: 44px; }
+  .term-apps button, .term-get { min-height: 44px; height: auto; }
+  .term-other { min-height: 44px; display: inline-flex; align-items: center; }
 }
-@media (prefers-reduced-motion: reduce) { .term-dl summary::before, .term-how summary::before { transition: none; } }
 
 /* ------------------------------------------------------------ made, install */
 

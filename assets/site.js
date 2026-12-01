@@ -69,7 +69,7 @@
     if (!btn || !btn.dataset.copy) return
     const ok = await copy(btn.dataset.copy)
     const was = btn.innerHTML
-    if (ok) btn.innerHTML = btn.classList.contains('term-copy') ? 'copied' : CHECK
+    if (ok) btn.innerHTML = btn.classList.contains('term-copy') ? 'Copied' : CHECK
     btn.classList.add('done')
     announce.textContent = ok ? `Copied ${btn.dataset.copy}` : 'Copy is blocked here; select the text instead'
     setTimeout(() => {
@@ -421,6 +421,52 @@
   })
 
   setAll(pageMode())
+
+  // ---------------------------------------------------------------- terminal colours: one app, one button per card
+
+  const termPick = $('.term-pick')
+  if (termPick) {
+    const KEY_APP = 'kage-themes-terminal-app'
+    const labels = Object.fromEntries($$('.term-apps button').map(b => [b.dataset.app, b.textContent]))
+    const isMac = /Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent)
+    let app = isMac ? 'mac' : 'vscode'
+    try { const saved = localStorage.getItem(KEY_APP); if (saved && labels[saved]) app = saved } catch {}
+    const setApp = next => {
+      app = next
+      for (const b of $$('.term-apps button')) b.setAttribute('aria-pressed', String(b.dataset.app === app))
+      for (const ol of $$('.term-steps')) ol.hidden = ol.dataset.app !== app
+      for (const card of $$('.term-card')) {
+        const get = $('a.term-get', card)
+        const copyBtn = $('button.term-copy', card)
+        const name = card.dataset.scheme
+        if (app === 'vscode') {
+          get.hidden = true
+          copyBtn.hidden = !card.dataset.vscode
+          copyBtn.dataset.copy = card.dataset.vscode || ''
+          copyBtn.textContent = 'Copy for Cursor / VS Code'
+          copyBtn.setAttribute('aria-label', `Copy the ${name} settings for Cursor and VS Code`)
+        } else {
+          copyBtn.hidden = true
+          const files = JSON.parse(card.dataset.files || '{}')
+          const href = files[app]
+          get.hidden = !href
+          if (href) {
+            get.href = href
+            get.setAttribute('download', href.split('/').pop())
+            get.textContent = `Get for ${labels[app]}`
+            get.setAttribute('aria-label', `Get ${name} for ${labels[app]}`)
+          }
+        }
+      }
+    }
+    $('.term-apps').addEventListener('click', e => {
+      const b = e.target.closest('button[data-app]')
+      if (!b) return
+      setApp(b.dataset.app)
+      try { localStorage.setItem(KEY_APP, app) } catch {}
+    })
+    setApp(app)
+  }
 
   // ---------------------------------------------------------------- stars: the repo's live count, kept 10 minutes
 
