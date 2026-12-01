@@ -1,6 +1,6 @@
 # kage-themes
 
-Fifteen animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a living weather map.
+Twenty-nine animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
 
 **A theme is picked once per project:** type `/kage-themes <name>` in a session of that project, and every later session of it shows the theme. To pick one for the current session only, add `session`: `/kage-themes <name> session`. There is no setting for every project at once; pick a theme in each project where you want one.
 
@@ -26,7 +26,7 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 ## Commands
 
 - `/kage-themes` shows a card with every theme, each with Apply, This session and Preview buttons. A preview lasts 20 seconds, then the session goes back to its own theme.
-- `/kage-themes list` names all fifteen.
+- `/kage-themes list` names all twenty-nine.
 - `/kage-themes <name>` applies one to this project. Other open sessions of the project that have no choice of their own take it at their next turn. The name can be typed as the list prints it or as its title, in any case.
 - `/kage-themes <name> session` applies it to this session only.
 - `/kage-themes off` clears the project's theme. Other open sessions of the project that have no choice of their own clear at their next turn.
@@ -49,6 +49,20 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 - `glowfall`, Glowfall: Floating mountains pouring waterfalls; the forest below glows at night.
 - `hidden-village`, Hidden Village: A mountain village of lanterns, steam and wind-blown leaves.
 - `four-elements`, Four Elements: Water, earth, fire and air, each moving its own way.
+- `night-train`, Night Train: The view from a moving carriage: fields, poles and a moon that keeps pace.
+- `stacks`, Stacks: An old library: towering shelves, a rolling ladder, dust in a beam of light.
+- `geode`, Geode: A crystal cave; at night the crystals glow from inside.
+- `mainframe`, Mainframe: A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.
+- `savanna`, Savanna: Acacias and a slow herd; giraffes cross a huge orange moon at night.
+- `clipper`, Clipper: A tall ship pitching on the swell; a lighthouse turns at night.
+- `ascent`, Ascent: Hot air balloons rising over a misty valley, burners flaring.
+- `neon-grid`, Neon Grid: A synthwave horizon: striped sun, wireframe mountains, an endless grid.
+- `city-pop`, City Pop: An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.
+- `cybertech`, Cybertech: A future megacity from a command deck: holograms, maglevs, a space tether.
+- `underworld`, Underworld: A city carved into a vast cavern, lit by its own small sun.
+- `orbit`, Orbit: A blue planet turning below a space station; city lights and aurora at night.
+- `event-horizon`, Event Horizon: A black hole bending its own blazing disk; an astronomer's plate by day.
+- `christmas-eve`, Christmas Eve: Santa's sleigh across the moon over a snowy village of chimneys and gifts.
 
 ## Light and dark
 

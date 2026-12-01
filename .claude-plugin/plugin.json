@@ -1,7 +1,7 @@
 {
   "name": "kage-themes",
-  "version": "0.2.0",
-  "description": "Fifteen animated backdrops behind the Claude desktop chat, picked per project or per session with /kage-themes: an ASCII ninja forest in a sumi-ink palette, a weather map, a loom, a circuit board, a rainy lantern alley, a transit map, a forge, a hive, a watch movement, an ice wall, hyperspace, gothic rooftops, floating waterfalls, a hidden village and the four elements. Each draws its own light and dark.",
+  "version": "0.3.0",
+  "description": "Twenty-nine animated backdrops behind the Claude desktop chat, picked per project or per session with /kage-themes: an ASCII ninja forest in a sumi-ink palette, a weather map, a loom, a circuit board, a rainy lantern alley, a transit map, a forge, a hive, a watch movement, an ice wall, hyperspace, gothic rooftops, floating waterfalls, a hidden village, the four elements, a night train, an old library, a geode, a mainframe room, a savanna, a clipper, hot air balloons, a synthwave grid, an 80s neon city, a cyberpunk megacity, a cavern city, a planet from orbit, a black hole and Christmas Eve. Each draws its own light and dark.",
   "author": {
     "name": "Roi Yotvat"
   },
