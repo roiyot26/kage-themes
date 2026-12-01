@@ -2,6 +2,17 @@
 
 Twenty-nine animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
 
+**See all 29, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
+
+<p>
+<img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp" width="49%" alt="Kage Sumi: an ASCII ninja in a moonlit forest">
+<img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp" width="49%" alt="Lantern Rain: a neon alley in the rain">
+<img src="https://roiyot26.github.io/kage-themes/thumbs/event-horizon-dark.webp" width="49%" alt="Event Horizon: a black hole bending its disk">
+<img src="https://roiyot26.github.io/kage-themes/thumbs/city-pop-light.webp" width="49%" alt="City Pop: a pastel 80s city at sunset">
+</p>
+
+> i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat. - Roi
+
 **A theme is picked once per project:** type `/kage-themes <name>` in a session of that project, and every later session of it shows the theme. To pick one for the current session only, add `session`: `/kage-themes <name> session`. There is no setting for every project at once; pick a theme in each project where you want one.
 
 ## Install
@@ -19,7 +30,7 @@ On an earlier version, add the marketplace first, then install:
 /plugin install kage-themes@kage-themes
 ```
 
-The themes draw in the Claude desktop app, on desktop and mobile.
+The themes draw in the Claude desktop app. A terminal session shows nothing: terminals ignore theme palettes and cannot draw the scenes.
 
 Keep one theme plugin enabled at a time. A session shows one theme, so another theme plugin can clear this one's, or this one can replace another's.
 
