@@ -60,7 +60,7 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 - `city-pop`, City Pop: An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.
 - `cybertech`, Cybertech: A future megacity from a command deck: holograms, maglevs, a space tether.
 - `underworld`, Underworld: A city carved into a vast cavern, lit by its own small sun.
-- `orbit`, Orbit: A blue planet turning below a space station; city lights and aurora at night.
+- `orbit`, Orbit: A blue planet below a space station; city lights and aurora at night.
 - `event-horizon`, Event Horizon: A black hole bending its own blazing disk; an astronomer's plate by day.
 - `christmas-eve`, Christmas Eve: Santa's sleigh across the moon over a snowy village of chimneys and gifts.
 

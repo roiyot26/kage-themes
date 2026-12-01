@@ -63,6 +63,10 @@ export type Theme = {
 const FREEZE_FROM = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 const FREEZE_TO = '*{animation:none!important}.ffs{opacity:0}'
 
+// Scenes held still on purpose: the app drew them but did not play their motion (Roi, 2026-12-01: "make both of
+// them not move"). Each scene's reduced-motion picture is a finished still, so it is shown for everyone.
+const held = (build: () => string) => (): string => build().replace(FREEZE_FROM, '*{animation:none!important}')
+
 export const THEMES: readonly Theme[] = [
   {
     id: 'kage-sumi',
@@ -254,16 +258,16 @@ export const THEMES: readonly Theme[] = [
   {
     id: 'orbit',
     title: 'Orbit',
-    blurb: 'A blue planet turning below a space station; city lights and aurora at night.',
+    blurb: 'A blue planet below a space station; city lights and aurora at night.',
     glass: { blur: 3 },
-    scene: orbitSvg,
+    scene: held(orbitSvg),
   },
   {
     id: 'event-horizon',
     title: 'Event Horizon',
     blurb: 'A black hole bending its own blazing disk; an astronomer\'s plate by day.',
     glass: { blur: 3 },
-    scene: eventHorizonSvg,
+    scene: held(eventHorizonSvg),
   },
   {
     id: 'christmas-eve',
