@@ -7,15 +7,15 @@
 // and every scene it imports, then writes, next to this file:
 //   scenes/<id>-light.svg, scenes/<id>-dark.svg   the live scenes, one per mode
 //   scenes/kage-sumi-dark-still.svg               the hero's resting picture
-//   thumbs/<id>-light.png, thumbs/<id>-dark.png   640x360 stills for the grid
+//   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 640x360 stills for the grid (WebP, quality 80)
 //   index.html                                    the page
 // assets/ (css, js, icon) is hand-written and left alone. Adding a theme to the
 // plugin is: re-run this. Thumbnails need Google Chrome (set CHROME to its path
-// if it is not in the usual macOS place); `--no-thumbs` skips them.
+// if it is not in the usual macOS place) and cwebp (CWEBP; `brew install webp`); `--no-thumbs` skips them.
 
 import { registerHooks } from 'node:module'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -123,7 +123,7 @@ for (const theme of THEMES) {
   for (const mode of ['light', 'dark']) {
     const src = join(work, `${id}-${mode}.svg`)
     writeFileSync(src, still[mode])
-    jobs.push({ src, out: join(SITE, 'thumbs', `${id}-${mode}.png`) })
+    jobs.push({ src, out: join(SITE, 'thumbs', `${id}-${mode}.webp`) })
   }
   themes.push({ id, title, blurb, held })
 }
@@ -145,6 +145,8 @@ rmSync(work, { recursive: true, force: true })
 async function renderThumbs(list) {
   const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   if (!existsSync(chrome)) throw new Error(`Chrome not found at ${chrome}; set CHROME or pass --no-thumbs`)
+  const cwebp = process.env.CWEBP || 'cwebp'
+  if (spawnSync(cwebp, ['-version']).status !== 0) throw new Error(`cwebp not found (${cwebp}); install webp, set CWEBP or pass --no-thumbs`)
   const profile = mkdtempSync(join(tmpdir(), 'kage-site-chrome-'))
   const proc = spawn(chrome, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars',
@@ -169,7 +171,10 @@ async function renderThumbs(list) {
       await loaded
       await new Promise(r => setTimeout(r, 120))
       const { data } = await s('Page.captureScreenshot', { format: 'png' })
-      writeFileSync(out, Buffer.from(data, 'base64'))
+      const png = src.replace(/\.svg$/, '.png')
+      writeFileSync(png, Buffer.from(data, 'base64'))
+      const res = spawnSync(cwebp, ['-quiet', '-q', '80', '-m', '6', png, '-o', out], { encoding: 'utf8' })
+      if (res.status !== 0) throw new Error(`cwebp failed on ${png}: ${res.error?.message ?? res.stderr}`)
     }
     cdp.close()
   } finally {
@@ -242,7 +247,7 @@ function page(list) {
       (t, i) => `
       <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}"${t.held ? ' data-held' : ''}>
         <button type="button" class="thumb" aria-label="Open a live preview of ${esc(t.title)}">
-          <img src="thumbs/${esc(t.id)}-light.png" width="640" height="360" ${i < 4 ? 'fetchpriority="low"' : 'loading="lazy"'} decoding="async" alt="${esc(t.title)}, light: ${esc(t.blurb)}">
+          <img src="thumbs/${esc(t.id)}-light.webp" width="640" height="360" ${i < 4 ? 'fetchpriority="low"' : 'loading="lazy"'} decoding="async" alt="${esc(t.title)}, light: ${esc(t.blurb)}">
           <span class="open-hint" aria-hidden="true">Preview</span>
         </button>
         <div class="meta">
@@ -270,7 +275,7 @@ function page(list) {
 <meta property="og:title" content="kage-themes">
 <meta property="og:description" content="${n} animated backdrops for the Claude desktop app.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.png">
+<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

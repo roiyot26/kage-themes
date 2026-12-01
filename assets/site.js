@@ -65,7 +65,7 @@
   function setCard(card, mode) {
     card.dataset.mode = mode
     const img = $('.thumb img', card)
-    img.src = `thumbs/${card.dataset.id}-${mode}.png`
+    img.src = `thumbs/${card.dataset.id}-${mode}.webp`
     img.alt = `${card.dataset.title}, ${mode}: ${card.dataset.blurb}`
     press($('.seg', card), mode)
   }
