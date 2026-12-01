@@ -33,7 +33,7 @@ const REPO_URL = 'https://github.com/roiyot26/kage-themes'
 const GITHUB_PROFILE = 'https://github.com/roiyot26'
 // Roi's other work, listed in the footer: title, a few words on what it is, and where it lives.
 const PROJECTS = [
-  ['3D Room', 'built in React and three.js', 'https://roiyot26.github.io/'],
+  ['3D Room', 'built in Blender, React and three.js', 'https://roiyot26.github.io/'],
   ['H0 Layout', 'laid out as a model railway', 'https://roiyot26.github.io/h0-layout/'],
   ['Chord Cycle', 'a chord wheel to play in the browser', 'https://roiyot26.github.io/chord-cycle-open/'],
   ['Virtual Garden', 'a zen garden Chrome extension', 'https://roiyot26.github.io/virtual-garden/'],
