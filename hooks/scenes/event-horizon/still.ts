@@ -16,12 +16,16 @@
 // doubled galaxy. Light mode is a printed astronomer's plate on warm paper with
 // ink annotations; dark mode is the real thing, glowing.
 //
-// Cost (round 2): everything is drawn once. Only the inner three disk rings,
-// the hot spots and the stream debris move; the outer disk and the lensed arcs
-// are still. The disk is drawn after the shadow under one static clip that
-// hides the far side inside the shadow, so no front copy is needed in dark
-// mode; the plate adds one reverse-printed copy clipped to the lower shadow.
-// One drop-shadow, on the static group only.
+// Cost and motion (round 3): everything is drawn once and every ring is
+// still. Motion uses only what the pack's moving scenes use: `translate` and
+// `opacity` keyframes on plain <text> (hot clumps orbiting the inner disk on
+// sampled ellipse keyframes, debris down the tidal stream on sampled path
+// keyframes, a shimmer ring and a few twinkling star rows). No rotating text,
+// no offset-path, no will-change: turning glyphs under the disk's squash made
+// Chrome re-shape the text every frame. Sparse rings are kept short (arcs
+// sliced to their span, gaps folded into word-spacing) because a textPath
+// costs per character, spaces too. One drop-shadow, on the still group only.
+// The plate adds a reverse-printed slice of each ring inside the shadow.
 //
 // Host budget (same as forest.ts): every glyph row is one attribute-less
 // <text> whose position, color and motion come from a `parent>:nth-child(i)`
@@ -64,7 +68,7 @@ const rad = (d: number) => (d * Math.PI) / 180
 // dh hot debris, sb star body, pb probe, ink annotations, bg/bg2 sky, h0/h1 halo.
 const LIGHT: Record<string, string> = {
   bg: '#f2eadb', bg2: '#ebe0cb', h0: '#e2c79c', h1: '#efe3cd',
-  sh: '#15100d', pr: '#b8241a', pg: 'transparent', hs: '#b8241a',
+  sh: '#15100d', pr: '#b8241a', pg: 'transparent', hs: '#b8241a', oc: '#9b2c16',
   gw: 'transparent', gw2: 'transparent',
   st: '#4a3d33', ls: '#5b4a3e', er: '#8a6a4e', gx: '#3c3f6a',
   ds: '#6d3a22', dh: '#a8331a', sb: '#1b1210', pb: '#2a211b', ink: '#3a2e26',
@@ -87,7 +91,7 @@ const KEY_D = [
 ]
 const DARK: Record<string, string> = {
   bg: '#020205', bg2: '#04040a', h0: '#3a1a08', h1: '#020205',
-  sh: '#000000', pr: '#fffaf0', pg: 'rgba(255,214,150,.9)', hs: '#ffffff',
+  sh: '#000000', pr: '#fffaf0', pg: 'rgba(255,214,150,.9)', hs: '#ffffff', oc: '#ffffff',
   gw: 'rgba(255,170,80,.7)', gw2: 'rgba(255,120,40,.4)',
   st: '#b9c0e0', ls: '#cdd5ff', er: '#9ea8d8', gx: '#b8c2ff',
   ds: '#e8b27a', dh: '#ffd9a0', sb: '#fff6e6', pb: '#6a7088', ink: 'transparent',
@@ -134,15 +138,21 @@ function ringsGroup(sel: string, rings: Ring[], idAttr = ''): string {
   return `<g${idAttr}${idAttr ? '' : ` class="${sel.slice(1)}"`}>${kids.join('')}</g>`
 }
 
-// keep only the glyphs over the top (or under the bottom) of a ring: the path
-// starts at 3 o'clock and runs clockwise, so glyph i sits at angle 2 pi i / n
+// Keep only the glyphs over the top (or under the bottom) of a ring. The path
+// starts at 3 o'clock and runs clockwise, so glyph i of n sits at angle
+// 2 pi i / n; the kept span becomes its own short string, turned to its start
+// angle, with no textLength (the ring count already matches the advance).
+// Short strings matter: Chrome pays per character on a textPath, spaces too.
 const LY = -8
-function halfText(s: string, r: number, top: boolean): string {
-  const a = [...s]
-  return a.map((ch, i) => {
-    const y = r * Math.sin((2 * Math.PI * (i + 0.5)) / a.length)
-    return (top ? y < LY : y > 4) ? ch : ' '
-  }).join('')
+function halfRing(R: Ring, top: boolean): Ring {
+  const a = [...R.s]
+  const keep = a.map((_, i) => {
+    const y = R.r * Math.sin((2 * Math.PI * (i + 0.5)) / a.length)
+    return top ? y < LY : y > 4
+  })
+  const i0 = keep.indexOf(true)
+  const i1 = keep.lastIndexOf(true)
+  return { ...R, s: a.slice(i0, i1 + 1).join('').replace(/ +$/, ''), full: false, rot: (i0 / a.length) * 360 }
 }
 
 // fill a ring with glyphs from a pattern, with gaps by a hash
@@ -158,11 +168,9 @@ function ringText(n: number, pat: string, gap: number, seed: number): string {
 // ------------------------------------------------------------------ disk
 const DISK_IN = 150
 const DISK_OUT = 720
-const N_ANIM = 3 // inner rings that turn; the rest of the disk holds still
-function diskRings(): { stat: Ring[]; anim: Ring[] } {
+function diskRings(): Ring[] {
   const N = 15
-  const stat: Ring[] = []
-  const anim: Ring[] = []
+  const out: Ring[] = []
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1)
     const r = DISK_IN * Math.pow(DISK_OUT / DISK_IN, t)
@@ -172,20 +180,75 @@ function diskRings(): { stat: Ring[]; anim: Ring[] } {
       tier === 'a' ? '━█▓━━▓█━═▓' : tier === 'b' ? '═▓━▒═━▒▓═─' : tier === 'c' ? '─░═─░▒─═░·' : '░─░∙░═░·─░'
     const gap = tier === 'a' ? 0.03 : tier === 'b' ? 0.08 : tier === 'c' ? 0.16 : 0.3
     const n = ringCount(r, fs, tier === 'd' ? 1.1 : 1)
-    const ring: Ring = { r, fs, s: ringText(n, pat, gap, i + 3), fill: `var(--f${tier})`, op: tier === 'd' ? 0.6 : tier === 'c' ? 0.85 : 1 }
-    if (i < N_ANIM) {
-      // the turning rings carry the pulse: a gradient fixed to the ring, so
-      // its bright side travels around the disk as the ring turns
-      const T = 46 * Math.pow(r / DISK_IN, 1.5)
-      anim.push({ ...ring, fill: 'var(--fp)', T, d: hash(i, 1, 5) * T })
-    } else stat.push({ ...ring, rot: hash(i, 1, 5) * 360 })
+    out.push({ r, fs, s: ringText(n, pat, gap, i + 3), fill: `var(--f${tier})`, op: tier === 'd' ? 0.6 : tier === 'c' ? 0.85 : 1, rot: hash(i, 1, 5) * 360 })
   }
-  // hot spots riding the inner edge
-  const n = ringCount(DISK_IN + 6, 22)
-  let s = ''
-  for (let i = 0; i < n; i++) s += i === 3 ? '✶' : i === Math.round(n * 0.47) ? '✶' : i === Math.round(n * 0.75) ? '•' : ' '
-  anim.push({ r: DISK_IN + 6, fs: 22, s, fill: 'var(--hs)', T: 19, d: 4 })
-  return { stat, anim }
+  return out
+}
+
+// The plate's reverse print: for each disk ring, only the short run of glyphs
+// on its near side inside the shadow's width, as its own still string.
+function frontRings(rings: Ring[]): Ring[] {
+  return rings.map((R, ri) => {
+    const a = [...R.s]
+    const n = a.length
+    const keep = a.map((_, i) => {
+      const th = rad(R.rot || 0) + (2 * Math.PI * (i + 0.5)) / n
+      return Math.sin(th) > 0 && Math.abs(R.r * Math.cos(th)) < RS + 6
+    })
+    let j = keep.findIndex((k, i) => k && !keep[(i + n - 1) % n])
+    if (j < 0) j = 0
+    let str = ''
+    for (let i = j; keep[i % n] && str.length < n; i++) str += a[i % n]
+    return { ...R, s: str.replace(/ +$/, ''), full: false, rot: (R.rot || 0) + (j / n) * 360, fill: KEY_LF[Math.min(3, Math.floor(ri / 4))] }
+  })
+}
+
+// ------------------------------------------------------------------ orbiting clumps
+// Hot clumps ride the inner disk. Each is a short upright glyph run, flattened
+// by a still scale, moved only by `translate` keyframes sampled around the
+// tilted ellipse (no rotating text: rotating glyphs under the disk's squash
+// makes Chrome re-shape the text every frame). Opacity in the same keyframes
+// hides a clump behind the shadow and brightens it on the approaching side.
+function ellipseAt(r: number, phi: number): [number, number, number, number] {
+  const lx = r * Math.cos(phi)
+  const ly = r * SQ * Math.sin(phi)
+  const c = Math.cos(rad(TILT))
+  const sn = Math.sin(rad(TILT))
+  return [CX + lx * c - ly * sn, CY + lx * sn + ly * c, lx, ly]
+}
+function orbitKeys(name: string, r: number): string {
+  const N = 72
+  let body = ''
+  for (let k = 0; k <= N; k++) {
+    const phi = Math.PI / 2 - (2 * Math.PI * k) / N // start at the near side, run left to right in front
+    const [x, y, lx, ly] = ellipseAt(r, phi)
+    const behind = ly < 0 && Math.abs(lx) < RS * 1.12
+    const op = behind ? 0 : 0.5 + 0.5 * Math.max(0, -lx / r) + 0.15 * Math.max(0, ly / (r * SQ))
+    body += `${fx((k / N) * 100, 2)}%{translate:${fx(x)}px ${fx(y)}px;opacity:${fx(Math.min(1, op), 2)}}`
+  }
+  return `@keyframes ${name}{${body}}`
+}
+function clumps(): string {
+  const spec: [number, number, string[]][] = [
+    [DISK_IN + 4, 12, ['✶', '●', '✶']],
+    [DISK_IN + 22, 14, ['━█━', '━━█━━', '━█━']],
+    [DISK_IN + 46, 16, ['━━█━━', '━█━', '═█═']],
+    [DISK_IN + 90, 19, ['━━█━━', '══█══', '━█━']],
+    [DISK_IN + 150, 23, ['──━█━──', '══█══']],
+  ]
+  const kids: string[] = []
+  spec.forEach(([r, T, glyphs], j) => {
+    const name = `ob${j}`
+    add(orbitKeys(name, r))
+    glyphs.forEach((g, i) => {
+      kids.push(`<text>${g}</text>`)
+      const fs = j === 0 ? 20 : 18 + j * 2
+      const w = [...g].length * ADV * fs
+      const sq = j === 0 ? 1 : 0.5
+      add(`.oc>:nth-child(${kids.length}){font-size:${fs}px;fill:var(${j === 0 ? '--hs' : '--oc'});transform:scale(1,${sq}) translate(${fx(-w / 2)}px,${fx(fs * 0.35)}px);animation:${name} ${T}s linear ${fx(-(i / glyphs.length) * T - hash(i, j, 77) * 1.5)}s infinite}`)
+    })
+  })
+  return `<g class="oc">${kids.join('')}</g>`
 }
 
 // the lensed image of the far side: round rings hugging the shadow
@@ -200,7 +263,7 @@ function lensRings(): Ring[] {
   }
   return spec.map(([r, fs, tier, pat], i) => {
     const n = ringCount(r, fs)
-    return { r, fs, s: halfText(ringText(n, pat, i < 3 ? 0.02 : i < 6 ? 0.08 : 0.25, i + 40), r, true), fill: `var(--f${tier})` }
+    return halfRing({ r, fs, s: ringText(n, pat, i < 3 ? 0.02 : i < 6 ? 0.08 : 0.25, i + 40), fill: `var(--f${tier})` }, true)
   })
 }
 // the thin image under the shadow
@@ -210,7 +273,7 @@ function underRings(): Ring[] {
     [RS * 1.15, 8, 'b'],
   ].map(([r, fs, tier], i) => {
     const n = ringCount(r, fs)
-    return { r, fs, s: halfText(ringText(n, '━═━─━▒═', 0.12, i + 60), r, false), fill: `var(--f${tier})` }
+    return halfRing({ r, fs, s: ringText(n, '━═━─━▒═', 0.12, i + 60), fill: `var(--f${tier})` }, false)
   })
 }
 
@@ -218,7 +281,7 @@ function underRings(): Ring[] {
 // One horizontal gradient per tier, laid across each ring's own box, so every
 // ring runs hot on its approaching (left) limb and red on its receding one.
 // Ring fills go through --fa..--fd so the plate's reverse-printed copy can
-// swap them. The turning inner rings use --fp, a gradient that turns with them.
+// swap them.
 function gradients(): string {
   let g = ''
   'abcd'.split('').forEach((tr, j) => {
@@ -229,14 +292,6 @@ function gradients(): string {
       DARK[`g${tr}${k}`] = keyAt(KEY_D, k / 2)[j]
     }
   })
-  g += `<linearGradient id="eh-gp"><stop offset="0"/><stop offset=".55"/><stop offset="1"/></linearGradient>`
-  const PL = ['#140d0b', '#5e160e', '#a84a22']
-  const PD = ['#ffffff', '#ffd486', '#c8601e']
-  for (let k = 0; k < 3; k++) {
-    add(`#eh-gp>:nth-child(${k + 1}){stop-color:var(--gp${k})}`)
-    LIGHT[`gp${k}`] = PL[k]
-    DARK[`gp${k}`] = PD[k]
-  }
   return g
 }
 
@@ -279,7 +334,7 @@ function starfield(): string {
     }
     kids.push(`<text>${esc(m.replace(/ +$/, ''))}</text>`)
     kids.push(`<text>${esc(c.replace(/ +$/, ''))}</text>`)
-    const tw = ''
+    const tw = r % 4 === 1 ? `;animation:tw ${fx(2.6 + (r % 5) * 0.7)}s ease-in-out ${fx(-r * 0.53)}s infinite alternate` : ''
     add(`.sf>:nth-child(${2 * r + 1}){transform:translate(${fx((r % 2) * 3)}px,${y}px)${tw}}`)
     add(`.sf>:nth-child(${2 * r + 2}){transform:translate(${fx((r % 2) * 3)}px,${y}px);opacity:.4}`)
   }
@@ -292,10 +347,16 @@ function starfield(): string {
 function lensedSky(): string {
   const rings: Ring[] = []
   const radii = [RS * 2.15, RS * 2.75, RS * 3.35, RS * 4.0, RS * 4.6]
+  const WS = 8 // one wide space stands for this many plain ones
   radii.forEach((r, j) => {
     const fs = 11
     const n = ringCount(r, fs)
     let s = ''
+    let gap = 0
+    const flush = () => {
+      s += ' '.repeat(Math.floor(gap / WS)) + '\u2007'.repeat(gap % WS)
+      gap = 0
+    }
     let i = 0
     while (i < n) {
       const a = (i / n) * 2 * Math.PI
@@ -309,23 +370,27 @@ function lensedSky(): string {
       if (h < (calm ? 0.025 : 0.07)) {
         const L = 2 + Math.floor(hash(i, j, 32) * (5 - j * 0.6))
         const arc = '·' + '─'.repeat(Math.max(1, L - 2)) + '·'
+        flush()
         s += arc
         i += arc.length
       } else {
-        s += ' '
+        gap++
         i++
       }
     }
-    s = s.slice(0, n)
-    rings.push({ r, fs, s, fill: 'var(--ls)', op: j < 2 ? 0.7 : 0.5 })
+    // word-spacing widens each plain space to WS advances (local units)
+    const k = r / UR
+    rings.push({ r, fs, s: s.replace(/[ \u2007]+$/, ''), full: false, fill: 'var(--ls)', op: j < 2 ? 0.7 : 0.5, extra: `word-spacing:${fx(((WS - 1) * ADV * fs) / k, 3)}px` })
   })
   // Einstein ring: a faint string of dots
   {
     const r = RS * 2.45
-    const n = ringCount(r, 10)
+    const n = Math.floor(ringCount(r, 10) / 2)
     let s = ''
-    for (let i = 0; i < n; i++) s += i % 2 ? ' ' : hash(i, 9, 33) < 0.8 ? '·' : '∙'
-    rings.push({ r, fs: 10, s, fill: 'var(--er)', op: 0.7 })
+    for (let i = 0; i < n; i++) s += hash(i * 2, 9, 33) < 0.8 ? '·' : '∙'
+    const k = r / UR
+    // one dot every two advances: letter-spacing fills the circle exactly
+    rings.push({ r, fs: 10, s, full: false, fill: 'var(--er)', op: 0.7, extra: `letter-spacing:${fx((2 * Math.PI * r) / n / k - (ADV * 10) / k, 3)}px` })
   }
   // the galaxy: a stretched arc up-left, its small counter-image down-right
   // (rotation puts the start of each string at its angle; strings are short)
@@ -366,9 +431,42 @@ function stream(): string {
   const T = 16
   for (let i = 0; i < NP; i++) {
     parts.push(`<text>${pick('•∙▪·•', hash(i, 4, 42))}</text>`)
-    add(`.ts>:nth-child(${6 + i}){fill:var(--dh);font-size:${10 + (i % 3) * 2}px;offset-path:path("${STREAM}");offset-rotate:auto;animation:fl ${T}s linear ${fx(-(i / NP) * T - hash(i, 5, 43) * 0.8)}s infinite}`)
+    add(`.ts>:nth-child(${6 + i}){fill:var(--dh);font-size:${10 + (i % 3) * 2}px;transform:translate(-4px,4px);animation:fl ${T}s linear ${fx(-(i / NP) * T - hash(i, 5, 43) * 0.8)}s infinite}`)
   }
+  add(streamKeys())
   return `<g class="ts">${parts.join('')}</g>`
+}
+
+// the stream path as translate keyframes, spaced by arc length
+function streamKeys(): string {
+  const nums = STREAM.replace(/[MC]/g, ' ').trim().split(/\s+/).map(Number)
+  const p0: [number, number] = [nums[0], nums[1]]
+  const pts: [number, number][] = [p0]
+  let cur = p0
+  for (let i = 2; i + 5 < nums.length; i += 6) {
+    const c1 = [nums[i], nums[i + 1]]
+    const c2 = [nums[i + 2], nums[i + 3]]
+    const e = [nums[i + 4], nums[i + 5]]
+    for (let k = 1; k <= 10; k++) {
+      const t = k / 10
+      const u = 1 - t
+      pts.push([
+        u * u * u * cur[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0],
+        u * u * u * cur[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1],
+      ])
+    }
+    cur = e as [number, number]
+  }
+  const len = [0]
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  const L = len[len.length - 1]
+  let body = ''
+  pts.forEach(([x, y], i) => {
+    const f = len[i] / L
+    const op = f < 0.06 ? f / 0.06 : f > 0.94 ? (1 - f) / 0.06 : 1
+    body += `${fx(f * 100, 2)}%{translate:${fx(x)}px ${fx(y)}px;opacity:${fx(op, 2)}}`
+  })
+  return `@keyframes fl{${body}}`
 }
 
 // ------------------------------------------------------------------ probe
@@ -424,15 +522,12 @@ export function eventHorizonSvg(): string {
   css.length = 0
 
   const grads = gradients()
-  const dr = diskRings()
   const frame = `translate(${CX}px,${CY}px) rotate(${TILT}deg)`
-  add(`#eh-ds,#eh-da,.dfa{transform:${frame} scale(1,${SQ})}`)
+  add(`#eh-ds,.dfr{transform:${frame} scale(1,${SQ})}`)
   add(`.lb{transform:${frame}}`)
-  const diskS = ringsGroup('#eh-ds', dr.stat, ' id="eh-ds"')
-  const diskA = ringsGroup('#eh-da', dr.anim, ' id="eh-da"')
-  // the plate's copy of the turning rings is drawn again, not <use>d: Chrome
-  // rebuilds a <use> tree every frame when its source animates
-  const diskA2 = ringsGroup('.dfa', dr.anim)
+  const dRings = diskRings()
+  const diskS = ringsGroup('#eh-ds', dRings, ' id="eh-ds"')
+  const diskF = ringsGroup('.dfr', frontRings(dRings))
   const lens = ringsGroup('.lb', [...lensRings(), ...underRings()])
 
   // the disk is drawn after the shadow; this clip hides it inside the upper
@@ -445,11 +540,7 @@ export function eventHorizonSvg(): string {
   const yr = fx(CY + sn)
   add(`#eh-cv>path{d:path("M0 0H${W}V${H}H0ZM${xl} ${yl}A${RS} ${RS} 0 0 1 ${xr} ${yr}Z");clip-rule:evenodd}`)
   add(`#eh-cf>path{d:path("M${xl} ${yl}A${RS} ${RS} 0 0 0 ${xr} ${yr}Z")}`)
-  add(`.gs,.ga{clip-path:url(#eh-cv)}.df{clip-path:url(#eh-cf)}`)
-  // the still group gets its own layer, so the turning rings above it do not
-  // make Chrome repaint the whole gradient-filled disk every frame
-  add(`.gs{will-change:transform}`)
-
+  add(`.gs{clip-path:url(#eh-cv)}.df{clip-path:url(#eh-cf)}`)
   const defs =
     `<defs><path id="eh-u" d="M${UR} 0A${UR} ${UR} 0 1 1 -${UR} 0A${UR} ${UR} 0 1 1 ${UR} 0"/>` +
     `<radialGradient id="eh-halo"><stop offset="0"/><stop offset=".45"/><stop offset="1"/></radialGradient>` +
@@ -462,6 +553,11 @@ export function eventHorizonSvg(): string {
   const prR = RS * 1.035
   const prN = ringCount(prR, 7, 0.95)
   const photon = ringsGroup('.pr', [{ r: prR, fs: 7, s: '━'.repeat(prN), fill: 'var(--pr)' }])
+  // a shimmer just outside it: a broken ring that breathes in opacity
+  const psN = ringCount(prR + 3, 6)
+  const psS = [...Array(psN)].map((_, i) => (hash(i, 8, 91) < 0.55 ? '━' : ' ')).join('')
+  const shimmer = ringsGroup('.ps', [{ r: prR + 3, fs: 6, s: psS, fill: 'var(--pr)', extra: 'animation:sh 3.4s ease-in-out infinite' }])
+  add(`.ps{transform:translate(${CX}px,${CY}px)}`)
   add(`.pr{transform:translate(${CX}px,${CY}px)}`)
 
   // halo behind it all
@@ -470,6 +566,7 @@ export function eventHorizonSvg(): string {
   add(`#eh-halo>:nth-child(1){stop-color:var(--h0)}#eh-halo>:nth-child(2){stop-color:var(--h0);stop-opacity:.35}#eh-halo>:nth-child(3){stop-color:var(--h1);stop-opacity:0}`)
 
   const sky = starfield()
+  const oc = clumps()
   const lsky = lensedSky()
   const tidal = stream()
   const pr = probe()
@@ -484,18 +581,18 @@ export function eventHorizonSvg(): string {
     `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}` +
     `.gs{filter:drop-shadow(0 0 3px var(--gw)) drop-shadow(0 0 18px var(--gw2))}` +
     `.an,.df{display:none}}` +
-    `svg{--fa:url(#eh-ga);--fb:url(#eh-gb);--fc:url(#eh-gc);--fd:url(#eh-gd);--fp:url(#eh-gp)}` +
-    `.df{${'abcd'.split('').map((t, i) => `--f${t}:${KEY_LF[i]}`).join(';')};--fp:${KEY_LF[0]};--hs:${KEY_LF[0]}}` +
+    `svg{--fa:url(#eh-ga);--fb:url(#eh-gb);--fc:url(#eh-gc);--fd:url(#eh-gd)}` +
     `text{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre}` +
     `.bg{width:${W}px;height:${H}px;fill:var(--bg)}` +
-    `@keyframes sp{to{rotate:-360deg}}` +
-    `@keyframes fl{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}`
+    `@keyframes tw{from{opacity:1}to{opacity:.3}}` +
+    `@keyframes sh{0%,100%{opacity:.15}50%{opacity:.75}}`
   const reduce = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
   const body = [
     `<rect class="bg"/>`, `<circle class="hl"/>`, `<circle class="hp"/>`, sky, lsky, pr, `<circle class="hs"/>`,
     `<g class="gs">${photon}${lens}${diskS}</g>`,
-    `<g class="ga">${diskA}</g>`,
-    `<g class="df"><use href="#eh-ds"/>${diskA2}</g>`,
+    `<g class="df">${diskF}</g>`,
+    shimmer,
+    oc,
     tidal, an,
   ]
   let svg =
