@@ -14,8 +14,8 @@
   const pad2 = n => String(n).padStart(2, '0')
   const cardOf = id => document.getElementById(`theme-${id}`)
 
-  // Light first: night only when someone picks it here.
-  const pageMode = () => (root.dataset.theme === 'dark' ? 'dark' : 'light')
+  // Night first: day only when someone picks it here (the choice is remembered).
+  const pageMode = () => (root.dataset.theme === 'light' ? 'light' : 'dark')
 
   // Chrome does not reliably pass reduced motion into an SVG shown as an image, so under it a scene is fetched and
   // shown as a copy with every animation switched off.
@@ -165,8 +165,7 @@
   $('.dn.global').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]')
     if (!b) return
-    if (b.dataset.mode === 'dark') root.dataset.theme = 'dark'
-    else delete root.dataset.theme
+    root.dataset.theme = b.dataset.mode
     try { localStorage.setItem(KEY, b.dataset.mode) } catch {}
     setAll(b.dataset.mode)
   })
@@ -174,6 +173,7 @@
   // ---------------------------------------------------------------- search and filters
 
   const q = $('#q')
+  const askTile = $('.ask-tile')
   const shown = $('.shown')
   const empty = $('.empty')
   let filter = 'all'
@@ -188,6 +188,7 @@
       count += on
     }
     empty.hidden = count > 0
+    askTile.hidden = count === 0
     shown.textContent = count === cards.length ? '' : `${count} of ${cards.length}`
   }
   q.addEventListener('input', apply)

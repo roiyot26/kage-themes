@@ -347,7 +347,7 @@ function page(list) {
       (t, i) => `
       <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}"${t.held ? ' data-held' : ''}>
         <button type="button" class="thumb" aria-label="Preview ${esc(t.title)}${t.held ? '' : ', moving'}">
-          <img src="thumbs/${esc(t.id)}-light-640.webp" srcset="${thumbSet(t.id, 'light')}" sizes="${GRID_SIZES}" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by day: ${esc(t.blurb)}">
+          <img src="thumbs/${esc(t.id)}-dark-640.webp" srcset="${thumbSet(t.id, 'dark')}" sizes="${GRID_SIZES}" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by night: ${esc(t.blurb)}">
         </button>
         <div class="body">
           <h3>${esc(t.title)}</h3>
@@ -365,17 +365,17 @@ function page(list) {
     .join('')
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kage-themes</title>
 <meta name="description" content="${n} animated backdrops for the Claude desktop app, drawn in text characters. A Claude Code plugin by Roi Yotvat.">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark light">
 <meta property="og:title" content="kage-themes">
 <meta property="og:description" content="${n} animated backdrops for the Claude desktop app, drawn in text characters.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-light.webp">
+<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -413,7 +413,7 @@ function page(list) {
   <section class="sampler" aria-labelledby="sampler-h">
     <h2 id="sampler-h" class="vh">Try one</h2>
     <div class="sm-frame">
-      <img class="sm-still" src="thumbs/${esc(sample[0].id)}-light.webp" width="1280" height="720" alt="${esc(sample[0].title)}, by day: ${esc(sample[0].blurb)}">
+      <img class="sm-still" src="thumbs/${esc(sample[0].id)}-dark.webp" width="1280" height="720" alt="${esc(sample[0].title)}, by night: ${esc(sample[0].blurb)}">
       <img class="sm-live" alt="" aria-hidden="true" hidden>
     </div>
     <div class="sm-bar">
@@ -432,6 +432,14 @@ function page(list) {
     </div>
     <p class="shown" aria-live="polite"></p>
     <ul class="grid">${cards}
+      <li class="ask-tile">
+        <a class="ask-frame" href="${IDEA_URL}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>your idea here</span></a>
+        <div class="body">
+          <h3>Your idea here</h3>
+          <p class="desc">A place, a mood, something that moves. Say what it should show by day and by night.</p>
+          <p class="ask-link"><a href="${IDEA_URL}" target="_blank" rel="noopener">missing a theme? ask for it</a></p>
+        </div>
+      </li>
     </ul>
     <p class="empty" hidden>Nothing matches that. Try another word, or <button type="button" class="linkish reset">show all ${n}</button>.</p>
   </section>
