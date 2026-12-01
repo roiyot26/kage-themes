@@ -30,7 +30,7 @@ const REPO = resolve(repoArg.replace(/^~(?=\/)/, process.env.HOME))
 const THUMBS = !args.includes('--no-thumbs')
 const REPO_URL = 'https://github.com/roiyot26/kage-themes'
 // Roi's LinkedIn profile for the footer; the link is left out while this is empty.
-const LINKEDIN_URL = ''
+const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
 // Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
