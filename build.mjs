@@ -6,7 +6,6 @@
 // Reads hooks/themes.ts (ids, titles, blurbs, order, which rows are held still)
 // and every scene it imports, then writes, next to this file:
 //   scenes/<id>-light.svg, scenes/<id>-dark.svg   the live scenes, one per mode
-//   scenes/kage-sumi-dark-still.svg               the hero's resting picture
 //   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 640x360 stills for the grid (WebP, quality 80)
 //   index.html                                    the page
 // assets/ (css, js, icon) is hand-written and left alone. Adding a theme to the
@@ -65,6 +64,7 @@ function modes(svg, id) {
   let dark = ''
   let at = 0
   let found = 0
+  let blocks = ''
   for (const m of svg.matchAll(DARK_QUERY)) {
     if (m.index < at) continue
     const open = m.index + m[0].length
@@ -78,6 +78,7 @@ function modes(svg, id) {
     }
     light += svg.slice(at, m.index)
     dark += svg.slice(at, m.index) + svg.slice(open, i - 1)
+    blocks += svg.slice(open, i - 1)
     at = i
     found++
   }
@@ -87,7 +88,32 @@ function modes(svg, id) {
   for (const [name, out] of [['light', light], ['dark', dark]]) {
     if (/prefers-color-scheme/.test(out)) throw new Error(`${id}-${name}: a color-scheme query is left over`)
   }
-  return { light, dark }
+  return { light, dark, blocks }
+}
+
+/**
+ * A scene's own accent for one mode: its most used saturated color within a lightness band that reads on the page
+ * (bright on ink for dark, deep on paper for light). Colors the scene sets for night come first in dark mode.
+ */
+function accentOf(css, [lo, hi], fallback) {
+  const counts = new Map()
+  for (const m of css.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z_-])/gi)) {
+    const h = m[1].length === 3 ? [...m[1]].map(c => c + c).join('') : m[1]
+    counts.set(h.toLowerCase(), (counts.get(h.toLowerCase()) ?? 0) + 1)
+  }
+  let best = fallback
+  let bestScore = 0
+  for (const [h, n] of counts) {
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    const max = Math.max(r, g, b)
+    const min = Math.min(r, g, b)
+    const l = (max + min) / 2
+    const s = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1))
+    if (s < 0.42 || l < lo || l > hi) continue
+    const score = Math.sqrt(n) * s
+    if (score > bestScore) [best, bestScore] = [`#${h}`, score]
+  }
+  return best
 }
 
 const esc = s =>
@@ -119,13 +145,16 @@ for (const theme of THEMES) {
   // The thumbnail is the scene at rest: the theme's own still where it has one, else its reduced-motion picture.
   const rest = theme.still ? theme.still(scene) : scene.replace(FREEZE_FROM, '*{animation:none!important}')
   const still = modes(rest, id)
-  if (id === 'kage-sumi') writeFileSync(join(SITE, 'scenes', 'kage-sumi-dark-still.svg'), still.dark)
   for (const mode of ['light', 'dark']) {
     const src = join(work, `${id}-${mode}.svg`)
     writeFileSync(src, still[mode])
     jobs.push({ src, out: join(SITE, 'thumbs', `${id}-${mode}.webp`) })
   }
-  themes.push({ id, title, blurb, held })
+  const accent = {
+    dark: accentOf(live.blocks, [0.5, 0.78], null) ?? accentOf(live.dark, [0.5, 0.78], '#e0532f'),
+    light: accentOf(live.light, [0.26, 0.5], '#b83a1c'),
+  }
+  themes.push({ id, title, blurb, held, accent })
 }
 
 if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the kage-sumi scene')
@@ -220,47 +249,103 @@ function connect(url) {
   })
 }
 
+// ------------------------------------------------------------------ the title, set in block glyphs
+
+// A 5x8 bitmap per letter (rows top to bottom, baseline under row 6, descender in row 7). Each lit cell is drawn
+// as two full-block glyphs so a cell comes out square at line-height 1.2.
+function glyphRows(ch) {
+  return {
+  k: ['#....', '#....', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '.....'],
+  a: ['.....', '.....', '.###.', '....#', '.####', '#...#', '.####', '.....'],
+  g: ['.....', '.....', '.####', '#...#', '#...#', '.####', '....#', '.###.'],
+  e: ['.....', '.....', '.###.', '#...#', '#####', '#....', '.###.', '.....'],
+  '-': ['....', '....', '....', '....', '####', '....', '....', '....'],
+  t: ['.#...', '.#...', '####.', '.#...', '.#...', '.#...', '..##.', '.....'],
+  h: ['#....', '#....', '#.##.', '##..#', '#...#', '#...#', '#...#', '.....'],
+  m: ['.....', '.....', '##.#.', '#.#.#', '#.#.#', '#.#.#', '#.#.#', '.....'],
+  s: ['.....', '.....', '.####', '#....', '.###.', '....#', '####.', '.....'],
+  }[ch]
+}
+
+/** One word as eight rows of glyph text; the hyphen's cells are wrapped so they can take the accent. */
+function glyphWord(word) {
+  const rows = []
+  for (let r = 0; r < 8; r++) {
+    rows.push(
+      [...word]
+        .map(ch => {
+          const cells = glyphRows(ch)[r].replace(/#/g, '██').replace(/\./g, '  ')
+          return ch === '-' ? `<span class="gl-dash">${cells}</span>` : cells
+        })
+        .join('  '),
+    )
+  }
+  return rows.join('\n')
+}
+
 // ------------------------------------------------------------------ the page
 
 function page(list) {
   const n = list.length
-  const heldTitles = list.filter(t => t.held).map(t => t.title)
-  const heldLine =
-    heldTitles.length === 0
-      ? ''
-      : ` ${heldTitles.length === 1 ? 'One is' : `${words(heldTitles.length)} are`} still by design: ${joinAnd(heldTitles)}.`
-  const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>'
-  const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg>'
-  const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>'
-  const codeBox = (lines, label) => `
-        <div class="code">
-          <pre><code>${lines.map(l => l.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')).join('\n')}</code></pre>
-          <button type="button" class="copy" data-copy="${esc(lines.join('\n'))}" aria-label="${esc(label)}">${copyIcon}<span>Copy</span></button>
+  const held = list.filter(t => t.held)
+  const heldTitles = joinAnd(held.map(t => t.title))
+  const icon = {
+    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>',
+  }
+  const words = cmd => cmd.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')
+  const seg = (label, cls) => `<div class="seg ${cls}" role="group" aria-label="${esc(label)}">
+          <button type="button" data-mode="light" aria-pressed="false">${icon.sun}<span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false">${icon.moon}<span>Night</span></button>
         </div>`
-  const modeSeg = (label, cls = 'seg') => `<div class="${cls}" role="group" aria-label="${esc(label)}">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light">${sun}<span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark">${moon}<span class="vh">Dark</span></button>
-          </div>`
+  const accentStyle = t => `--acc-d:${t.accent.dark};--acc-l:${t.accent.light}`
+  const pad = i => String(i + 1).padStart(2, '0')
 
-  const cards = list
+  const slides = list
     .map(
       (t, i) => `
-      <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}"${t.held ? ' data-held' : ''}>
-        <button type="button" class="thumb" aria-label="Open a live preview of ${esc(t.title)}">
-          <img src="thumbs/${esc(t.id)}-light.webp" width="640" height="360" ${i < 4 ? 'fetchpriority="low"' : 'loading="lazy"'} decoding="async" alt="${esc(t.title)}, light: ${esc(t.blurb)}">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${esc(t.title)}${t.held ? ' <span class="tag" title="Held still in the app by design">still</span>' : ''}</h3>
-          <p class="blurb">${esc(t.blurb)}</p>
-          <div class="row">
-          ${modeSeg(`${t.title}: light or dark`)}
-            <button type="button" class="cmd" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}"><code>/kage-themes ${esc(t.id)}</code>${copyIcon}</button>
+      <article class="slide" id="scene-${esc(t.id)}" data-id="${esc(t.id)}" data-index="${i}" tabindex="-1" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(t.title)}" style="${accentStyle(t)}">
+        <img class="rest" src="thumbs/${esc(t.id)}-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="${esc(t.title)}: ${esc(t.blurb)}">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>${pad(i)}</span> of ${n}${t.held ? ' <span class="still-mark">still picture</span>' : ''}</p>
+          <h3>${esc(t.title)}</h3>
+          <p class="slide-blurb">${esc(t.blurb)}</p>
+          <div class="slide-actions">
+            ${seg(`${t.title}: day or night`, 'slide-seg')}
+            <button type="button" class="cmd" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}"><code>/kage-themes ${esc(t.id)}</code>${icon.copy}</button>
           </div>
         </div>
+      </article>`,
+    )
+    .join('')
+
+  const ticks = list
+    .map(
+      (t, i) =>
+        `<button type="button" class="tick" data-goto="${esc(t.id)}" style="${accentStyle(t)}" aria-label="Show ${esc(t.title)}"><span></span></button>`,
+    )
+    .join('')
+
+  const tiles = list
+    .map(
+      t => `
+      <li style="${accentStyle(t)}">
+        <a class="tile" href="#scene-${esc(t.id)}" data-goto="${esc(t.id)}">
+          <img src="thumbs/${esc(t.id)}-dark.webp" data-id="${esc(t.id)}" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">${esc(t.title)}${t.held ? ' <span class="tile-still">still</span>' : ''}</span>
+          <span class="tile-id">${esc(t.id)}</span>
+        </a>
       </li>`,
     )
     .join('')
+
+  const data = JSON.stringify(list.map(({ id, title, held, accent }) => ({ id, title, held, accent }))).replace(/</g, '\\u003c')
+  const first = list[0]
 
   return `<!doctype html>
 <html lang="en">
@@ -269,9 +354,8 @@ function page(list) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kage-themes</title>
 <meta name="description" content="${n} animated backdrops for the Claude desktop app: a Claude Code plugin by Roi Yotvat.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#efe9dd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e0d0c">
 <meta property="og:title" content="kage-themes">
 <meta property="og:description" content="${n} animated backdrops for the Claude desktop app.">
 <meta property="og:type" content="website">
@@ -279,108 +363,128 @@ function page(list) {
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#gallery">Skip to the gallery</a>
+<a class="skip" href="#scenes">Skip to the scenes</a>
 
-<header class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <img class="hero-still" src="scenes/kage-sumi-dark-still.svg" alt="">
-    <img class="hero-live" data-src="scenes/kage-sumi-dark.svg" alt="" hidden>
-  </div>
-  <div class="hero-veil" aria-hidden="true"></div>
-  <nav class="hero-nav" aria-label="Site">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span>kage-themes</span></a>
+<header class="top">
+  <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span>kage-themes</span></a>
+  <div class="top-right">
+    ${seg('Page and scenes: day or night', 'global')}
     <a class="gh" href="${REPO_URL}">GitHub</a>
-  </nav>
-  <div class="hero-body">
-    <p class="eyebrow">A Claude Code plugin</p>
-    <h1>kage-themes</h1>
-    <p class="lede">${n} animated backdrops for the Claude desktop app.</p>
-    <div class="install">
-      <p class="install-label" id="install-h">Install in Claude Code</p>${codeBox([INSTALL], 'Copy the install command')}
-      <p class="install-label small">On a version before 2.1.275, add the marketplace first, then install:</p>${codeBox(FALLBACK, 'Copy the two fallback commands')}
-    </div>
-    <p class="hero-links"><a class="btn" href="#gallery">See all ${n}</a><a class="btn ghost" href="${REPO_URL}">Source on GitHub</a></p>
   </div>
-  <p class="hero-caption">Behind this text: <strong>Kage Sumi</strong>, a ninja's run through an ASCII forest.</p>
 </header>
 
 <main>
-  <section class="how wrap" aria-labelledby="how-h">
-    <h2 id="how-h"><span class="mark" aria-hidden="true"></span>How it works</h2>
-    <ol class="steps">
-      <li>
-        <h3>Install</h3>
-        <p>Run the install command above in Claude Code.</p>
-      </li>
-      <li>
-        <h3>Open the picker</h3>
-        <p>Type <code>/kage-themes</code> for a card with every theme: Apply, This session and Preview on each.</p>
-      </li>
-      <li>
-        <h3>Pick one per project</h3>
-        <p>Type <code>/kage-themes &lt;name&gt;</code> in a session of a project. Every later session of that project shows it.</p>
-      </li>
-    </ol>
-    <ul class="notes">
-      <li><strong>Once per project.</strong> A theme is picked once per project, not for all of them at once.</li>
-      <li><strong>Desktop app only.</strong> The backdrops draw in the Claude desktop app.</li>
-      <li><strong>One theme plugin.</strong> Keep one theme plugin enabled at a time.</li>
-    </ul>
+  <section class="hero" aria-labelledby="title" style="${accentStyle(first)}">
+    <h1 id="title" class="title">
+      <span class="vh">kage-themes</span>
+      <span class="glyphs" aria-hidden="true"><span class="gl-word">${glyphWord('kage-')}</span><span class="gl-word">${glyphWord('themes')}</span></span>
+    </h1>
+    <div class="hero-grid">
+      <p class="lede">${n} animated backdrops for the Claude desktop app.</p>
+      <div class="hero-copy">
+        <p class="sub">A Claude Code plugin. Pick a scene for a project and it plays behind the chat, by day and by night.</p>
+        <div class="cmd-big">
+          <code>${words(INSTALL)}</code>
+          <button type="button" class="copy" data-copy="${esc(INSTALL)}" aria-label="Copy the install command">${icon.copy}<span>Copy</span></button>
+        </div>
+        <p class="hero-links"><a href="#scenes">Browse the ${n} scenes</a><a href="#install">Install steps</a></p>
+      </div>
+      <figure class="stage">
+        <div class="win" aria-hidden="true">
+          <div class="win-bar"><i></i><i></i><i></i></div>
+          <div class="win-body">
+            <div class="win-side">
+              <b class="w-new"></b>
+              <b style="--w:78%"></b><b class="on" style="--w:64%"></b><b style="--w:84%"></b><b style="--w:52%"></b>
+              <b style="--w:70%"></b><b style="--w:46%"></b><b style="--w:74%"></b>
+            </div>
+            <div class="win-main">
+              <img class="layer on" src="thumbs/${esc(first.id)}-dark.webp" alt="">
+              <img class="layer" alt="">
+              <div class="chat">
+                <div class="msg me"><b style="--w:92%"></b><b style="--w:58%"></b></div>
+                <div class="msg"><b style="--w:96%"></b><b style="--w:88%"></b><b style="--w:93%"></b><b style="--w:61%"></b></div>
+                <div class="msg me"><b style="--w:70%"></b></div>
+                <div class="msg"><b style="--w:90%"></b><b style="--w:76%"></b></div>
+              </div>
+              <div class="composer"><b></b><i></i></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="chip">
+          <a href="#scene-${esc(first.id)}" class="chip-link"><span class="chip-dot" aria-hidden="true"></span><span class="chip-label">Now playing</span> <strong class="chip-title">${esc(first.title)}</strong></a>
+        </figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section class="gallery wrap" id="gallery" aria-labelledby="gallery-h">
-    <div class="gallery-head">
-      <div>
-        <h2 id="gallery-h"><span class="mark" aria-hidden="true"></span>All ${n} scenes</h2>
-        <p>Each scene draws a day and a night picture and follows the app's light or dark mode.${esc(heldLine)} Open one to watch it move.</p>
-      </div>
-      ${modeSeg('Show every scene in light or dark', 'seg global')}
+  <section class="film" id="scenes" aria-labelledby="film-h">
+    <div class="film-head wrap">
+      <h2 id="film-h">Every scene, full size</h2>
+      <p>Swipe, or use the arrows. Only the scene on screen moves.</p>
     </div>
-    <ul class="grid">${cards}
+    <div class="strip" role="region" aria-roledescription="carousel" aria-label="The ${n} scenes" tabindex="0">${slides}
+    </div>
+    <div class="film-nav wrap">
+      <button type="button" class="nav-btn prev" aria-label="Previous scene">${icon.prev}</button>
+      <div class="ticks" role="group" aria-label="Jump to a scene">${ticks}</div>
+      <button type="button" class="nav-btn next" aria-label="Next scene">${icon.next}</button>
+    </div>
+  </section>
+
+  <section class="index wrap" aria-labelledby="index-h">
+    <h2 id="index-h">All ${n} at a glance</h2>
+    <ol class="tiles">${tiles}
+    </ol>
+  </section>
+
+  <section class="install wrap" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <div class="cmd-big cmd-huge">
+      <code>${words(INSTALL)}</code>
+      <button type="button" class="copy" data-copy="${esc(INSTALL)}" aria-label="Copy the install command">${icon.copy}<span>Copy</span></button>
+    </div>
+    <p class="fallback-label">On Claude Code before 2.1.275, add the marketplace first:</p>
+    <div class="cmd-big cmd-small">
+      <code>${FALLBACK.map(words).join('\n')}</code>
+      <button type="button" class="copy" data-copy="${esc(FALLBACK.join('\n'))}" aria-label="Copy the two fallback commands">${icon.copy}<span>Copy</span></button>
+    </div>
+    <ol class="steps">
+      <li><h3>Install</h3><p>Run the command above in Claude Code.</p></li>
+      <li><h3>Open the picker</h3><p>Type <code>/kage-themes</code> for a card with every scene, each with Apply, This session and Preview.</p></li>
+      <li><h3>Pick one per project</h3><p>Type <code>/kage-themes &lt;name&gt;</code> in a session of a project. Every later session of that project shows it.</p></li>
+    </ol>
+    <ul class="notes">
+      <li>The backdrops draw in the Claude desktop app only.</li>
+      <li>A theme is picked once per project, not for every project at once.</li>
+      <li>${held.length === 1 ? `${heldTitles} is a still picture` : `${words2(held.length)} scenes are still pictures: ${heldTitles}`}, by design.</li>
+      <li>Keep one theme plugin enabled at a time.</li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-inner">
-    <p class="foot-brand"><span class="seal" aria-hidden="true">影</span> kage-themes by Roi Yotvat. <a href="${REPO_URL}">github.com/roiyot26/kage-themes</a></p>
+    <p class="foot-brand"><span class="seal" aria-hidden="true">影</span> kage-themes by Roi Yotvat <a href="${REPO_URL}">github.com/roiyot26/kage-themes</a></p>
     <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin.</p>
     <p>Not affiliated with or endorsed by Anthropic.</p>
   </div>
 </footer>
-
-<dialog class="preview" aria-labelledby="pv-title">
-  <div class="pv-frame">
-    <img class="pv-img" alt="">
-  </div>
-  <div class="pv-bar">
-    <div class="pv-text">
-      <h2 id="pv-title"></h2>
-      <p class="pv-blurb"></p>
-    </div>
-    <div class="pv-controls">
-      ${modeSeg('Preview in light or dark', 'seg pv-seg')}
-      <button type="button" class="cmd pv-cmd" data-copy=""><code></code>${copyIcon}</button>
-      <button type="button" class="icon-btn pv-prev" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-      <button type="button" class="icon-btn pv-next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-      <button type="button" class="icon-btn pv-close" aria-label="Close preview" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    </div>
-  </div>
-</dialog>
 <div class="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="scene-data">${data}</script>
 </body>
 </html>
 `
 }
 
-function words(k) {
-  return ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][k] ?? String(k)
+function words2(k) {
+  return ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][k] ?? String(k)
 }
 function joinAnd(a) {
   return a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`

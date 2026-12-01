@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kage-themes</title>
 <meta name="description" content="29 animated backdrops for the Claude desktop app: a Claude Code plugin by Roi Yotvat.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#efe9dd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e0d0c">
 <meta property="og:title" content="kage-themes">
 <meta property="og:description" content="29 animated backdrops for the Claude desktop app.">
 <meta property="og:type" content="website">
@@ -15,609 +14,835 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#gallery">Skip to the gallery</a>
+<a class="skip" href="#scenes">Skip to the scenes</a>
 
-<header class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <img class="hero-still" src="scenes/kage-sumi-dark-still.svg" alt="">
-    <img class="hero-live" data-src="scenes/kage-sumi-dark.svg" alt="" hidden>
-  </div>
-  <div class="hero-veil" aria-hidden="true"></div>
-  <nav class="hero-nav" aria-label="Site">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span>kage-themes</span></a>
+<header class="top">
+  <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span><span>kage-themes</span></a>
+  <div class="top-right">
+    <div class="seg global" role="group" aria-label="Page and scenes: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
     <a class="gh" href="https://github.com/roiyot26/kage-themes">GitHub</a>
-  </nav>
-  <div class="hero-body">
-    <p class="eyebrow">A Claude Code plugin</p>
-    <h1>kage-themes</h1>
-    <p class="lede">29 animated backdrops for the Claude desktop app.</p>
-    <div class="install">
-      <p class="install-label" id="install-h">Install in Claude Code</p>
-        <div class="code">
-          <pre><code><span>/plugin</span> <span>install</span> <span>kage-themes</span> <span>--marketplace</span> <span>roiyot26/kage-themes</span></code></pre>
-          <button type="button" class="copy" data-copy="/plugin install kage-themes --marketplace roiyot26/kage-themes" aria-label="Copy the install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><span>Copy</span></button>
-        </div>
-      <p class="install-label small">On a version before 2.1.275, add the marketplace first, then install:</p>
-        <div class="code">
-          <pre><code><span>/plugin</span> <span>marketplace</span> <span>add</span> <span>roiyot26/kage-themes</span>
-<span>/plugin</span> <span>install</span> <span>kage-themes@kage-themes</span></code></pre>
-          <button type="button" class="copy" data-copy="/plugin marketplace add roiyot26/kage-themes
-/plugin install kage-themes@kage-themes" aria-label="Copy the two fallback commands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><span>Copy</span></button>
-        </div>
-    </div>
-    <p class="hero-links"><a class="btn" href="#gallery">See all 29</a><a class="btn ghost" href="https://github.com/roiyot26/kage-themes">Source on GitHub</a></p>
   </div>
-  <p class="hero-caption">Behind this text: <strong>Kage Sumi</strong>, a ninja's run through an ASCII forest.</p>
 </header>
 
 <main>
-  <section class="how wrap" aria-labelledby="how-h">
-    <h2 id="how-h"><span class="mark" aria-hidden="true"></span>How it works</h2>
-    <ol class="steps">
-      <li>
-        <h3>Install</h3>
-        <p>Run the install command above in Claude Code.</p>
-      </li>
-      <li>
-        <h3>Open the picker</h3>
-        <p>Type <code>/kage-themes</code> for a card with every theme: Apply, This session and Preview on each.</p>
-      </li>
-      <li>
-        <h3>Pick one per project</h3>
-        <p>Type <code>/kage-themes &lt;name&gt;</code> in a session of a project. Every later session of that project shows it.</p>
-      </li>
-    </ol>
-    <ul class="notes">
-      <li><strong>Once per project.</strong> A theme is picked once per project, not for all of them at once.</li>
-      <li><strong>Desktop app only.</strong> The backdrops draw in the Claude desktop app.</li>
-      <li><strong>One theme plugin.</strong> Keep one theme plugin enabled at a time.</li>
-    </ul>
+  <section class="hero" aria-labelledby="title" style="--acc-d:#ff6a3d;--acc-l:#d0522f">
+    <h1 id="title" class="title">
+      <span class="vh">kage-themes</span>
+      <span class="glyphs" aria-hidden="true"><span class="gl-word">██                                              <span class="gl-dash">        </span>
+██                                              <span class="gl-dash">        </span>
+██    ██      ██████      ████████    ██████    <span class="gl-dash">        </span>
+██  ██              ██  ██      ██  ██      ██  <span class="gl-dash">        </span>
+████          ████████  ██      ██  ██████████  <span class="gl-dash">████████</span>
+██  ██      ██      ██    ████████  ██          <span class="gl-dash">        </span>
+██    ██      ████████          ██    ██████    <span class="gl-dash">        </span>
+                          ██████                <span class="gl-dash">        </span></span><span class="gl-word">  ██        ██                                                        
+  ██        ██                                                        
+████████    ██  ████      ██████    ████  ██      ██████      ████████
+  ██        ████    ██  ██      ██  ██  ██  ██  ██      ██  ██        
+  ██        ██      ██  ██████████  ██  ██  ██  ██████████    ██████  
+  ██        ██      ██  ██          ██  ██  ██  ██                  ██
+    ████    ██      ██    ██████    ██  ██  ██    ██████    ████████  
+                                                                      </span></span>
+    </h1>
+    <div class="hero-grid">
+      <p class="lede">29 animated backdrops for the Claude desktop app.</p>
+      <div class="hero-copy">
+        <p class="sub">A Claude Code plugin. Pick a scene for a project and it plays behind the chat, by day and by night.</p>
+        <div class="cmd-big">
+          <code><span>/plugin</span> <span>install</span> <span>kage-themes</span> <span>--marketplace</span> <span>roiyot26/kage-themes</span></code>
+          <button type="button" class="copy" data-copy="/plugin install kage-themes --marketplace roiyot26/kage-themes" aria-label="Copy the install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><span>Copy</span></button>
+        </div>
+        <p class="hero-links"><a href="#scenes">Browse the 29 scenes</a><a href="#install">Install steps</a></p>
+      </div>
+      <figure class="stage">
+        <div class="win" aria-hidden="true">
+          <div class="win-bar"><i></i><i></i><i></i></div>
+          <div class="win-body">
+            <div class="win-side">
+              <b class="w-new"></b>
+              <b style="--w:78%"></b><b class="on" style="--w:64%"></b><b style="--w:84%"></b><b style="--w:52%"></b>
+              <b style="--w:70%"></b><b style="--w:46%"></b><b style="--w:74%"></b>
+            </div>
+            <div class="win-main">
+              <img class="layer on" src="thumbs/kage-sumi-dark.webp" alt="">
+              <img class="layer" alt="">
+              <div class="chat">
+                <div class="msg me"><b style="--w:92%"></b><b style="--w:58%"></b></div>
+                <div class="msg"><b style="--w:96%"></b><b style="--w:88%"></b><b style="--w:93%"></b><b style="--w:61%"></b></div>
+                <div class="msg me"><b style="--w:70%"></b></div>
+                <div class="msg"><b style="--w:90%"></b><b style="--w:76%"></b></div>
+              </div>
+              <div class="composer"><b></b><i></i></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="chip">
+          <a href="#scene-kage-sumi" class="chip-link"><span class="chip-dot" aria-hidden="true"></span><span class="chip-label">Now playing</span> <strong class="chip-title">Kage Sumi</strong></a>
+        </figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section class="gallery wrap" id="gallery" aria-labelledby="gallery-h">
-    <div class="gallery-head">
-      <div>
-        <h2 id="gallery-h"><span class="mark" aria-hidden="true"></span>All 29 scenes</h2>
-        <p>Each scene draws a day and a night picture and follows the app's light or dark mode. Four are still by design: Isobar, Escapement, Orbit and Event Horizon. Open one to watch it move.</p>
-      </div>
-      <div class="seg global" role="group" aria-label="Show every scene in light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+  <section class="film" id="scenes" aria-labelledby="film-h">
+    <div class="film-head wrap">
+      <h2 id="film-h">Every scene, full size</h2>
+      <p>Swipe, or use the arrows. Only the scene on screen moves.</p>
     </div>
-    <ul class="grid">
-      <li class="card" id="theme-kage-sumi" data-id="kage-sumi" data-title="Kage Sumi" data-blurb="A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Kage Sumi">
-          <img src="thumbs/kage-sumi-light.webp" width="640" height="360" fetchpriority="low" decoding="async" alt="Kage Sumi, light: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">01</span> Kage Sumi</h3>
-          <p class="blurb">A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Kage Sumi: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+    <div class="strip" role="region" aria-roledescription="carousel" aria-label="The 29 scenes" tabindex="0">
+      <article class="slide" id="scene-kage-sumi" data-id="kage-sumi" data-index="0" tabindex="-1" role="group" aria-roledescription="slide" aria-label="1 of 29: Kage Sumi" style="--acc-d:#ff6a3d;--acc-l:#d0522f">
+        <img class="rest" src="thumbs/kage-sumi-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Kage Sumi: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>01</span> of 29</p>
+          <h3>Kage Sumi</h3>
+          <p class="slide-blurb">A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Kage Sumi: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes kage-sumi" aria-label="Copy /kage-themes kage-sumi"><code>/kage-themes kage-sumi</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-isobar" data-id="isobar" data-title="Isobar" data-blurb="A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night." data-held>
-        <button type="button" class="thumb" aria-label="Open a live preview of Isobar">
-          <img src="thumbs/isobar-light.webp" width="640" height="360" fetchpriority="low" decoding="async" alt="Isobar, light: A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">02</span> Isobar <span class="tag" title="Held still in the app by design">still</span></h3>
-          <p class="blurb">A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Isobar: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-isobar" data-id="isobar" data-index="1" tabindex="-1" role="group" aria-roledescription="slide" aria-label="2 of 29: Isobar" style="--acc-d:#e8786a;--acc-l:#c2392c">
+        <img class="rest" src="thumbs/isobar-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Isobar: A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>02</span> of 29 <span class="still-mark">still picture</span></p>
+          <h3>Isobar</h3>
+          <p class="slide-blurb">A living weather map: two storms, fronts, snow and thunder. A paper chart by day, a radar screen by night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Isobar: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes isobar" aria-label="Copy /kage-themes isobar"><code>/kage-themes isobar</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-weft" data-id="weft" data-title="Weft" data-blurb="A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Weft">
-          <img src="thumbs/weft-light.webp" width="640" height="360" fetchpriority="low" decoding="async" alt="Weft, light: A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">03</span> Weft</h3>
-          <p class="blurb">A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Weft: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-weft" data-id="weft" data-index="2" tabindex="-1" role="group" aria-roledescription="slide" aria-label="3 of 29: Weft" style="--acc-d:#c8473d;--acc-l:#d49327">
+        <img class="rest" src="thumbs/weft-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Weft: A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>03</span> of 29</p>
+          <h3>Weft</h3>
+          <p class="slide-blurb">A kilim on the loom, the shuttle laying a new row. Cream wool by day, indigo silk by night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Weft: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes weft" aria-label="Copy /kage-themes weft"><code>/kage-themes weft</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-trace" data-id="trace" data-title="Trace" data-blurb="A circuit board with data packets running its traces. Green board by day, glowing teal by night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Trace">
-          <img src="thumbs/trace-light.webp" width="640" height="360" fetchpriority="low" decoding="async" alt="Trace, light: A circuit board with data packets running its traces. Green board by day, glowing teal by night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">04</span> Trace</h3>
-          <p class="blurb">A circuit board with data packets running its traces. Green board by day, glowing teal by night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Trace: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-trace" data-id="trace" data-index="3" tabindex="-1" role="group" aria-roledescription="slide" aria-label="4 of 29: Trace" style="--acc-d:#5dffa6;--acc-l:#d98a12">
+        <img class="rest" src="thumbs/trace-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Trace: A circuit board with data packets running its traces. Green board by day, glowing teal by night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>04</span> of 29</p>
+          <h3>Trace</h3>
+          <p class="slide-blurb">A circuit board with data packets running its traces. Green board by day, glowing teal by night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Trace: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes trace" aria-label="Copy /kage-themes trace"><code>/kage-themes trace</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-lantern-rain" data-id="lantern-rain" data-title="Lantern Rain" data-blurb="A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Lantern Rain">
-          <img src="thumbs/lantern-rain-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Lantern Rain, light: A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">05</span> Lantern Rain</h3>
-          <p class="blurb">A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Lantern Rain: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-lantern-rain" data-id="lantern-rain" data-index="4" tabindex="-1" role="group" aria-roledescription="slide" aria-label="5 of 29: Lantern Rain" style="--acc-d:#ffb03c;--acc-l:#b83a1c">
+        <img class="rest" src="thumbs/lantern-rain-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Lantern Rain: A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>05</span> of 29</p>
+          <h3>Lantern Rain</h3>
+          <p class="slide-blurb">A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Lantern Rain: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes lantern-rain" aria-label="Copy /kage-themes lantern-rain"><code>/kage-themes lantern-rain</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-interchange" data-id="interchange" data-title="Interchange" data-blurb="An invented city&#39;s transit map, trains gliding between stations.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Interchange">
-          <img src="thumbs/interchange-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Interchange, light: An invented city&#39;s transit map, trains gliding between stations.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">06</span> Interchange</h3>
-          <p class="blurb">An invented city&#39;s transit map, trains gliding between stations.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Interchange: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-interchange" data-id="interchange" data-index="5" tabindex="-1" role="group" aria-roledescription="slide" aria-label="6 of 29: Interchange" style="--acc-d:#ff5b50;--acc-l:#ef8a06">
+        <img class="rest" src="thumbs/interchange-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Interchange: An invented city&#39;s transit map, trains gliding between stations.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>06</span> of 29</p>
+          <h3>Interchange</h3>
+          <p class="slide-blurb">An invented city&#39;s transit map, trains gliding between stations.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Interchange: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes interchange" aria-label="Copy /kage-themes interchange"><code>/kage-themes interchange</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-forge" data-id="forge" data-title="Forge" data-blurb="A blacksmith&#39;s hearth, anvil and sparks. At night the fire is the only light.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Forge">
-          <img src="thumbs/forge-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Forge, light: A blacksmith&#39;s hearth, anvil and sparks. At night the fire is the only light.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">07</span> Forge</h3>
-          <p class="blurb">A blacksmith&#39;s hearth, anvil and sparks. At night the fire is the only light.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Forge: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-forge" data-id="forge" data-index="6" tabindex="-1" role="group" aria-roledescription="slide" aria-label="7 of 29: Forge" style="--acc-d:#ff6a1a;--acc-l:#cf2f2a">
+        <img class="rest" src="thumbs/forge-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Forge: A blacksmith&#39;s hearth, anvil and sparks. At night the fire is the only light.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>07</span> of 29</p>
+          <h3>Forge</h3>
+          <p class="slide-blurb">A blacksmith&#39;s hearth, anvil and sparks. At night the fire is the only light.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Forge: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes forge" aria-label="Copy /kage-themes forge"><code>/kage-themes forge</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-hive" data-id="hive" data-title="Hive" data-blurb="Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Hive">
-          <img src="thumbs/hive-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hive, light: Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">08</span> Hive</h3>
-          <p class="blurb">Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Hive: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-hive" data-id="hive" data-index="7" tabindex="-1" role="group" aria-roledescription="slide" aria-label="8 of 29: Hive" style="--acc-d:#6fa0ff;--acc-l:#d38e24">
+        <img class="rest" src="thumbs/hive-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hive: Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>08</span> of 29</p>
+          <h3>Hive</h3>
+          <p class="slide-blurb">Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Hive: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes hive" aria-label="Copy /kage-themes hive"><code>/kage-themes hive</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-escapement" data-id="escapement" data-title="Escapement" data-blurb="Inside a watch: gears under engraved bridges, an escape wheel, a moon phase." data-held>
-        <button type="button" class="thumb" aria-label="Open a live preview of Escapement">
-          <img src="thumbs/escapement-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Escapement, light: Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">09</span> Escapement <span class="tag" title="Held still in the app by design">still</span></h3>
-          <p class="blurb">Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Escapement: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-escapement" data-id="escapement" data-index="8" tabindex="-1" role="group" aria-roledescription="slide" aria-label="9 of 29: Escapement" style="--acc-d:#ff4867;--acc-l:#ad1435">
+        <img class="rest" src="thumbs/escapement-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Escapement: Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>09</span> of 29 <span class="still-mark">still picture</span></p>
+          <h3>Escapement</h3>
+          <p class="slide-blurb">Inside a watch: gears under engraved bridges, an escape wheel, a moon phase.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Escapement: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes escapement" aria-label="Copy /kage-themes escapement"><code>/kage-themes escapement</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-the-wall" data-id="the-wall" data-title="The Wall" data-blurb="A colossal ice wall with watch fires and a dragon crossing the moon.">
-        <button type="button" class="thumb" aria-label="Open a live preview of The Wall">
-          <img src="thumbs/the-wall-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="The Wall, light: A colossal ice wall with watch fires and a dragon crossing the moon.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">10</span> The Wall</h3>
-          <p class="blurb">A colossal ice wall with watch fires and a dragon crossing the moon.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="The Wall: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-the-wall" data-id="the-wall" data-index="9" tabindex="-1" role="group" aria-roledescription="slide" aria-label="10 of 29: The Wall" style="--acc-d:#7fb4ff;--acc-l:#b83a1c">
+        <img class="rest" src="thumbs/the-wall-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="The Wall: A colossal ice wall with watch fires and a dragon crossing the moon.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>10</span> of 29</p>
+          <h3>The Wall</h3>
+          <p class="slide-blurb">A colossal ice wall with watch fires and a dragon crossing the moon.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="The Wall: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes the-wall" aria-label="Copy /kage-themes the-wall"><code>/kage-themes the-wall</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-hyperspace" data-id="hyperspace" data-title="Hyperspace" data-blurb="Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Hyperspace">
-          <img src="thumbs/hyperspace-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hyperspace, light: Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">11</span> Hyperspace</h3>
-          <p class="blurb">Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Hyperspace: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-hyperspace" data-id="hyperspace" data-index="10" tabindex="-1" role="group" aria-roledescription="slide" aria-label="11 of 29: Hyperspace" style="--acc-d:#58f0ff;--acc-l:#1d2c6a">
+        <img class="rest" src="thumbs/hyperspace-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hyperspace: Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>11</span> of 29</p>
+          <h3>Hyperspace</h3>
+          <p class="slide-blurb">Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Hyperspace: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes hyperspace" aria-label="Copy /kage-themes hyperspace"><code>/kage-themes hyperspace</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-gargoyle" data-id="gargoyle" data-title="Gargoyle" data-blurb="Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Gargoyle">
-          <img src="thumbs/gargoyle-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Gargoyle, light: Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">12</span> Gargoyle</h3>
-          <p class="blurb">Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Gargoyle: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-gargoyle" data-id="gargoyle" data-index="11" tabindex="-1" role="group" aria-roledescription="slide" aria-label="12 of 29: Gargoyle" style="--acc-d:#e3ab3c;--acc-l:#b83a1c">
+        <img class="rest" src="thumbs/gargoyle-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Gargoyle: Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>12</span> of 29</p>
+          <h3>Gargoyle</h3>
+          <p class="slide-blurb">Gothic rooftops in a storm, a searchlight sweeping the clouds, lightning.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Gargoyle: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes gargoyle" aria-label="Copy /kage-themes gargoyle"><code>/kage-themes gargoyle</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-glowfall" data-id="glowfall" data-title="Glowfall" data-blurb="Floating mountains pouring waterfalls; the forest below glows at night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Glowfall">
-          <img src="thumbs/glowfall-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Glowfall, light: Floating mountains pouring waterfalls; the forest below glows at night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">13</span> Glowfall</h3>
-          <p class="blurb">Floating mountains pouring waterfalls; the forest below glows at night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Glowfall: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-glowfall" data-id="glowfall" data-index="12" tabindex="-1" role="group" aria-roledescription="slide" aria-label="13 of 29: Glowfall" style="--acc-d:#b480ff;--acc-l:#2a6e4f">
+        <img class="rest" src="thumbs/glowfall-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Glowfall: Floating mountains pouring waterfalls; the forest below glows at night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>13</span> of 29</p>
+          <h3>Glowfall</h3>
+          <p class="slide-blurb">Floating mountains pouring waterfalls; the forest below glows at night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Glowfall: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes glowfall" aria-label="Copy /kage-themes glowfall"><code>/kage-themes glowfall</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-hidden-village" data-id="hidden-village" data-title="Hidden Village" data-blurb="A mountain village of lanterns, steam and wind-blown leaves.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Hidden Village">
-          <img src="thumbs/hidden-village-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hidden Village, light: A mountain village of lanterns, steam and wind-blown leaves.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">14</span> Hidden Village</h3>
-          <p class="blurb">A mountain village of lanterns, steam and wind-blown leaves.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Hidden Village: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-hidden-village" data-id="hidden-village" data-index="13" tabindex="-1" role="group" aria-roledescription="slide" aria-label="14 of 29: Hidden Village" style="--acc-d:#ff5a3a;--acc-l:#c8742c">
+        <img class="rest" src="thumbs/hidden-village-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Hidden Village: A mountain village of lanterns, steam and wind-blown leaves.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>14</span> of 29</p>
+          <h3>Hidden Village</h3>
+          <p class="slide-blurb">A mountain village of lanterns, steam and wind-blown leaves.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Hidden Village: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes hidden-village" aria-label="Copy /kage-themes hidden-village"><code>/kage-themes hidden-village</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-four-elements" data-id="four-elements" data-title="Four Elements" data-blurb="Water, earth, fire and air, each moving its own way.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Four Elements">
-          <img src="thumbs/four-elements-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Four Elements, light: Water, earth, fire and air, each moving its own way.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">15</span> Four Elements</h3>
-          <p class="blurb">Water, earth, fire and air, each moving its own way.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Four Elements: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-four-elements" data-id="four-elements" data-index="14" tabindex="-1" role="group" aria-roledescription="slide" aria-label="15 of 29: Four Elements" style="--acc-d:#8cc4f6;--acc-l:#c9361f">
+        <img class="rest" src="thumbs/four-elements-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Four Elements: Water, earth, fire and air, each moving its own way.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>15</span> of 29</p>
+          <h3>Four Elements</h3>
+          <p class="slide-blurb">Water, earth, fire and air, each moving its own way.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Four Elements: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes four-elements" aria-label="Copy /kage-themes four-elements"><code>/kage-themes four-elements</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-night-train" data-id="night-train" data-title="Night Train" data-blurb="The view from a moving carriage: fields, poles and a moon that keeps pace.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Night Train">
-          <img src="thumbs/night-train-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Night Train, light: The view from a moving carriage: fields, poles and a moon that keeps pace.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">16</span> Night Train</h3>
-          <p class="blurb">The view from a moving carriage: fields, poles and a moon that keeps pace.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Night Train: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-night-train" data-id="night-train" data-index="15" tabindex="-1" role="group" aria-roledescription="slide" aria-label="16 of 29: Night Train" style="--acc-d:#ff3b2a;--acc-l:#c0392b">
+        <img class="rest" src="thumbs/night-train-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Night Train: The view from a moving carriage: fields, poles and a moon that keeps pace.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>16</span> of 29</p>
+          <h3>Night Train</h3>
+          <p class="slide-blurb">The view from a moving carriage: fields, poles and a moon that keeps pace.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Night Train: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes night-train" aria-label="Copy /kage-themes night-train"><code>/kage-themes night-train</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-stacks" data-id="stacks" data-title="Stacks" data-blurb="An old library: towering shelves, a rolling ladder, dust in a beam of light.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Stacks">
-          <img src="thumbs/stacks-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Stacks, light: An old library: towering shelves, a rolling ladder, dust in a beam of light.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">17</span> Stacks</h3>
-          <p class="blurb">An old library: towering shelves, a rolling ladder, dust in a beam of light.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Stacks: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-stacks" data-id="stacks" data-index="16" tabindex="-1" role="group" aria-roledescription="slide" aria-label="17 of 29: Stacks" style="--acc-d:#eec46a;--acc-l:#932f25">
+        <img class="rest" src="thumbs/stacks-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Stacks: An old library: towering shelves, a rolling ladder, dust in a beam of light.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>17</span> of 29</p>
+          <h3>Stacks</h3>
+          <p class="slide-blurb">An old library: towering shelves, a rolling ladder, dust in a beam of light.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Stacks: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes stacks" aria-label="Copy /kage-themes stacks"><code>/kage-themes stacks</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-geode" data-id="geode" data-title="Geode" data-blurb="A crystal cave; at night the crystals glow from inside.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Geode">
-          <img src="thumbs/geode-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Geode, light: A crystal cave; at night the crystals glow from inside.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">18</span> Geode</h3>
-          <p class="blurb">A crystal cave; at night the crystals glow from inside.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Geode: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-geode" data-id="geode" data-index="17" tabindex="-1" role="group" aria-roledescription="slide" aria-label="18 of 29: Geode" style="--acc-d:#a777ff;--acc-l:#6a42a6">
+        <img class="rest" src="thumbs/geode-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Geode: A crystal cave; at night the crystals glow from inside.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>18</span> of 29</p>
+          <h3>Geode</h3>
+          <p class="slide-blurb">A crystal cave; at night the crystals glow from inside.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Geode: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes geode" aria-label="Copy /kage-themes geode"><code>/kage-themes geode</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-mainframe" data-id="mainframe" data-title="Mainframe" data-blurb="A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Mainframe">
-          <img src="thumbs/mainframe-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Mainframe, light: A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">19</span> Mainframe</h3>
-          <p class="blurb">A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Mainframe: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-mainframe" data-id="mainframe" data-index="18" tabindex="-1" role="group" aria-roledescription="slide" aria-label="19 of 29: Mainframe" style="--acc-d:#62f08e;--acc-l:#e08b1c">
+        <img class="rest" src="thumbs/mainframe-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Mainframe: A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>19</span> of 29</p>
+          <h3>Mainframe</h3>
+          <p class="slide-blurb">A 1960s machine room: tape reels, blinking lamp panels, a plotter at work.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Mainframe: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes mainframe" aria-label="Copy /kage-themes mainframe"><code>/kage-themes mainframe</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-savanna" data-id="savanna" data-title="Savanna" data-blurb="Acacias and a slow herd; giraffes cross a huge orange moon at night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Savanna">
-          <img src="thumbs/savanna-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Savanna, light: Acacias and a slow herd; giraffes cross a huge orange moon at night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">20</span> Savanna</h3>
-          <p class="blurb">Acacias and a slow herd; giraffes cross a huge orange moon at night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Savanna: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-savanna" data-id="savanna" data-index="19" tabindex="-1" role="group" aria-roledescription="slide" aria-label="20 of 29: Savanna" style="--acc-d:#ff9a4a;--acc-l:#b48a3a">
+        <img class="rest" src="thumbs/savanna-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Savanna: Acacias and a slow herd; giraffes cross a huge orange moon at night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>20</span> of 29</p>
+          <h3>Savanna</h3>
+          <p class="slide-blurb">Acacias and a slow herd; giraffes cross a huge orange moon at night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Savanna: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes savanna" aria-label="Copy /kage-themes savanna"><code>/kage-themes savanna</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-clipper" data-id="clipper" data-title="Clipper" data-blurb="A tall ship pitching on the swell; a lighthouse turns at night.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Clipper">
-          <img src="thumbs/clipper-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Clipper, light: A tall ship pitching on the swell; a lighthouse turns at night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">21</span> Clipper</h3>
-          <p class="blurb">A tall ship pitching on the swell; a lighthouse turns at night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Clipper: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-clipper" data-id="clipper" data-index="20" tabindex="-1" role="group" aria-roledescription="slide" aria-label="21 of 29: Clipper" style="--acc-d:#ffae3a;--acc-l:#174c80">
+        <img class="rest" src="thumbs/clipper-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Clipper: A tall ship pitching on the swell; a lighthouse turns at night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>21</span> of 29</p>
+          <h3>Clipper</h3>
+          <p class="slide-blurb">A tall ship pitching on the swell; a lighthouse turns at night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Clipper: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes clipper" aria-label="Copy /kage-themes clipper"><code>/kage-themes clipper</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-ascent" data-id="ascent" data-title="Ascent" data-blurb="Hot air balloons rising over a misty valley, burners flaring.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Ascent">
-          <img src="thumbs/ascent-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Ascent, light: Hot air balloons rising over a misty valley, burners flaring.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">22</span> Ascent</h3>
-          <p class="blurb">Hot air balloons rising over a misty valley, burners flaring.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Ascent: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-ascent" data-id="ascent" data-index="21" tabindex="-1" role="group" aria-roledescription="slide" aria-label="22 of 29: Ascent" style="--acc-d:#ffbf5e;--acc-l:#2f6fb3">
+        <img class="rest" src="thumbs/ascent-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Ascent: Hot air balloons rising over a misty valley, burners flaring.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>22</span> of 29</p>
+          <h3>Ascent</h3>
+          <p class="slide-blurb">Hot air balloons rising over a misty valley, burners flaring.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Ascent: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes ascent" aria-label="Copy /kage-themes ascent"><code>/kage-themes ascent</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-neon-grid" data-id="neon-grid" data-title="Neon Grid" data-blurb="A synthwave horizon: striped sun, wireframe mountains, an endless grid.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Neon Grid">
-          <img src="thumbs/neon-grid-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Neon Grid, light: A synthwave horizon: striped sun, wireframe mountains, an endless grid.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">23</span> Neon Grid</h3>
-          <p class="blurb">A synthwave horizon: striped sun, wireframe mountains, an endless grid.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Neon Grid: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-neon-grid" data-id="neon-grid" data-index="22" tabindex="-1" role="group" aria-roledescription="slide" aria-label="23 of 29: Neon Grid" style="--acc-d:#ff8a3a;--acc-l:#b83a1c">
+        <img class="rest" src="thumbs/neon-grid-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Neon Grid: A synthwave horizon: striped sun, wireframe mountains, an endless grid.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>23</span> of 29</p>
+          <h3>Neon Grid</h3>
+          <p class="slide-blurb">A synthwave horizon: striped sun, wireframe mountains, an endless grid.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Neon Grid: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes neon-grid" aria-label="Copy /kage-themes neon-grid"><code>/kage-themes neon-grid</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-city-pop" data-id="city-pop" data-title="City Pop" data-blurb="An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.">
-        <button type="button" class="thumb" aria-label="Open a live preview of City Pop">
-          <img src="thumbs/city-pop-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="City Pop, light: An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">24</span> City Pop</h3>
-          <p class="blurb">An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="City Pop: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-city-pop" data-id="city-pop" data-index="23" tabindex="-1" role="group" aria-roledescription="slide" aria-label="24 of 29: City Pop" style="--acc-d:#ff3b5c;--acc-l:#6b3a8e">
+        <img class="rest" src="thumbs/city-pop-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="City Pop: An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>24</span> of 29</p>
+          <h3>City Pop</h3>
+          <p class="slide-blurb">An 80s neon city from a rooftop: signs, a train on the viaduct, light trails.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="City Pop: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes city-pop" aria-label="Copy /kage-themes city-pop"><code>/kage-themes city-pop</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-cybertech" data-id="cybertech" data-title="Cybertech" data-blurb="A future megacity from a command deck: holograms, maglevs, a space tether.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Cybertech">
-          <img src="thumbs/cybertech-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Cybertech, light: A future megacity from a command deck: holograms, maglevs, a space tether.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">25</span> Cybertech</h3>
-          <p class="blurb">A future megacity from a command deck: holograms, maglevs, a space tether.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Cybertech: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-cybertech" data-id="cybertech" data-index="24" tabindex="-1" role="group" aria-roledescription="slide" aria-label="25 of 29: Cybertech" style="--acc-d:#4fe3ff;--acc-l:#0b97b0">
+        <img class="rest" src="thumbs/cybertech-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Cybertech: A future megacity from a command deck: holograms, maglevs, a space tether.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>25</span> of 29</p>
+          <h3>Cybertech</h3>
+          <p class="slide-blurb">A future megacity from a command deck: holograms, maglevs, a space tether.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Cybertech: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes cybertech" aria-label="Copy /kage-themes cybertech"><code>/kage-themes cybertech</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-underworld" data-id="underworld" data-title="Underworld" data-blurb="A city carved into a vast cavern, lit by its own small sun.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Underworld">
-          <img src="thumbs/underworld-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Underworld, light: A city carved into a vast cavern, lit by its own small sun.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">26</span> Underworld</h3>
-          <p class="blurb">A city carved into a vast cavern, lit by its own small sun.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Underworld: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-underworld" data-id="underworld" data-index="25" tabindex="-1" role="group" aria-roledescription="slide" aria-label="26 of 29: Underworld" style="--acc-d:#ffb347;--acc-l:#b3a531">
+        <img class="rest" src="thumbs/underworld-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Underworld: A city carved into a vast cavern, lit by its own small sun.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>26</span> of 29</p>
+          <h3>Underworld</h3>
+          <p class="slide-blurb">A city carved into a vast cavern, lit by its own small sun.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Underworld: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes underworld" aria-label="Copy /kage-themes underworld"><code>/kage-themes underworld</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-orbit" data-id="orbit" data-title="Orbit" data-blurb="A blue planet below a space station; city lights and aurora at night." data-held>
-        <button type="button" class="thumb" aria-label="Open a live preview of Orbit">
-          <img src="thumbs/orbit-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Orbit, light: A blue planet below a space station; city lights and aurora at night.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">27</span> Orbit <span class="tag" title="Held still in the app by design">still</span></h3>
-          <p class="blurb">A blue planet below a space station; city lights and aurora at night.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Orbit: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-orbit" data-id="orbit" data-index="26" tabindex="-1" role="group" aria-roledescription="slide" aria-label="27 of 29: Orbit" style="--acc-d:#ffb65c;--acc-l:#2fb36a">
+        <img class="rest" src="thumbs/orbit-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Orbit: A blue planet below a space station; city lights and aurora at night.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>27</span> of 29 <span class="still-mark">still picture</span></p>
+          <h3>Orbit</h3>
+          <p class="slide-blurb">A blue planet below a space station; city lights and aurora at night.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Orbit: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes orbit" aria-label="Copy /kage-themes orbit"><code>/kage-themes orbit</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-event-horizon" data-id="event-horizon" data-title="Event Horizon" data-blurb="A black hole bending its own blazing disk; an astronomer&#39;s plate by day." data-held>
-        <button type="button" class="thumb" aria-label="Open a live preview of Event Horizon">
-          <img src="thumbs/event-horizon-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Event Horizon, light: A black hole bending its own blazing disk; an astronomer&#39;s plate by day.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">28</span> Event Horizon <span class="tag" title="Held still in the app by design">still</span></h3>
-          <p class="blurb">A black hole bending its own blazing disk; an astronomer&#39;s plate by day.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Event Horizon: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-event-horizon" data-id="event-horizon" data-index="27" tabindex="-1" role="group" aria-roledescription="slide" aria-label="28 of 29: Event Horizon" style="--acc-d:#ffd486;--acc-l:#b8241a">
+        <img class="rest" src="thumbs/event-horizon-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Event Horizon: A black hole bending its own blazing disk; an astronomer&#39;s plate by day.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>28</span> of 29 <span class="still-mark">still picture</span></p>
+          <h3>Event Horizon</h3>
+          <p class="slide-blurb">A black hole bending its own blazing disk; an astronomer&#39;s plate by day.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Event Horizon: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes event-horizon" aria-label="Copy /kage-themes event-horizon"><code>/kage-themes event-horizon</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
-      </li>
-      <li class="card" id="theme-christmas-eve" data-id="christmas-eve" data-title="Christmas Eve" data-blurb="Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts.">
-        <button type="button" class="thumb" aria-label="Open a live preview of Christmas Eve">
-          <img src="thumbs/christmas-eve-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Christmas Eve, light: Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts.">
-          <span class="open-hint" aria-hidden="true">Preview</span>
-        </button>
-        <div class="meta">
-          <h3><span class="num" aria-hidden="true">29</span> Christmas Eve</h3>
-          <p class="blurb">Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts.</p>
-          <div class="row">
-          <div class="seg" role="group" aria-label="Christmas Eve: light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
+      </article>
+      <article class="slide" id="scene-christmas-eve" data-id="christmas-eve" data-index="28" tabindex="-1" role="group" aria-roledescription="slide" aria-label="29 of 29: Christmas Eve" style="--acc-d:#ffd84a;--acc-l:#b8453a">
+        <img class="rest" src="thumbs/christmas-eve-dark.webp" width="640" height="360" loading="lazy" decoding="async" alt="Christmas Eve: Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts.">
+        <img class="live" alt="" aria-hidden="true">
+        <div class="slide-veil" aria-hidden="true"></div>
+        <div class="slide-copy">
+          <p class="slide-num"><span>29</span> of 29</p>
+          <h3>Christmas Eve</h3>
+          <p class="slide-blurb">Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts.</p>
+          <div class="slide-actions">
+            <div class="seg slide-seg" role="group" aria-label="Christmas Eve: day or night">
+          <button type="button" data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Day</span></button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span>Night</span></button>
+        </div>
             <button type="button" class="cmd" data-copy="/kage-themes christmas-eve" aria-label="Copy /kage-themes christmas-eve"><code>/kage-themes christmas-eve</code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
           </div>
         </div>
+      </article>
+    </div>
+    <div class="film-nav wrap">
+      <button type="button" class="nav-btn prev" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+      <div class="ticks" role="group" aria-label="Jump to a scene"><button type="button" class="tick" data-goto="kage-sumi" style="--acc-d:#ff6a3d;--acc-l:#d0522f" aria-label="Show Kage Sumi"><span></span></button><button type="button" class="tick" data-goto="isobar" style="--acc-d:#e8786a;--acc-l:#c2392c" aria-label="Show Isobar"><span></span></button><button type="button" class="tick" data-goto="weft" style="--acc-d:#c8473d;--acc-l:#d49327" aria-label="Show Weft"><span></span></button><button type="button" class="tick" data-goto="trace" style="--acc-d:#5dffa6;--acc-l:#d98a12" aria-label="Show Trace"><span></span></button><button type="button" class="tick" data-goto="lantern-rain" style="--acc-d:#ffb03c;--acc-l:#b83a1c" aria-label="Show Lantern Rain"><span></span></button><button type="button" class="tick" data-goto="interchange" style="--acc-d:#ff5b50;--acc-l:#ef8a06" aria-label="Show Interchange"><span></span></button><button type="button" class="tick" data-goto="forge" style="--acc-d:#ff6a1a;--acc-l:#cf2f2a" aria-label="Show Forge"><span></span></button><button type="button" class="tick" data-goto="hive" style="--acc-d:#6fa0ff;--acc-l:#d38e24" aria-label="Show Hive"><span></span></button><button type="button" class="tick" data-goto="escapement" style="--acc-d:#ff4867;--acc-l:#ad1435" aria-label="Show Escapement"><span></span></button><button type="button" class="tick" data-goto="the-wall" style="--acc-d:#7fb4ff;--acc-l:#b83a1c" aria-label="Show The Wall"><span></span></button><button type="button" class="tick" data-goto="hyperspace" style="--acc-d:#58f0ff;--acc-l:#1d2c6a" aria-label="Show Hyperspace"><span></span></button><button type="button" class="tick" data-goto="gargoyle" style="--acc-d:#e3ab3c;--acc-l:#b83a1c" aria-label="Show Gargoyle"><span></span></button><button type="button" class="tick" data-goto="glowfall" style="--acc-d:#b480ff;--acc-l:#2a6e4f" aria-label="Show Glowfall"><span></span></button><button type="button" class="tick" data-goto="hidden-village" style="--acc-d:#ff5a3a;--acc-l:#c8742c" aria-label="Show Hidden Village"><span></span></button><button type="button" class="tick" data-goto="four-elements" style="--acc-d:#8cc4f6;--acc-l:#c9361f" aria-label="Show Four Elements"><span></span></button><button type="button" class="tick" data-goto="night-train" style="--acc-d:#ff3b2a;--acc-l:#c0392b" aria-label="Show Night Train"><span></span></button><button type="button" class="tick" data-goto="stacks" style="--acc-d:#eec46a;--acc-l:#932f25" aria-label="Show Stacks"><span></span></button><button type="button" class="tick" data-goto="geode" style="--acc-d:#a777ff;--acc-l:#6a42a6" aria-label="Show Geode"><span></span></button><button type="button" class="tick" data-goto="mainframe" style="--acc-d:#62f08e;--acc-l:#e08b1c" aria-label="Show Mainframe"><span></span></button><button type="button" class="tick" data-goto="savanna" style="--acc-d:#ff9a4a;--acc-l:#b48a3a" aria-label="Show Savanna"><span></span></button><button type="button" class="tick" data-goto="clipper" style="--acc-d:#ffae3a;--acc-l:#174c80" aria-label="Show Clipper"><span></span></button><button type="button" class="tick" data-goto="ascent" style="--acc-d:#ffbf5e;--acc-l:#2f6fb3" aria-label="Show Ascent"><span></span></button><button type="button" class="tick" data-goto="neon-grid" style="--acc-d:#ff8a3a;--acc-l:#b83a1c" aria-label="Show Neon Grid"><span></span></button><button type="button" class="tick" data-goto="city-pop" style="--acc-d:#ff3b5c;--acc-l:#6b3a8e" aria-label="Show City Pop"><span></span></button><button type="button" class="tick" data-goto="cybertech" style="--acc-d:#4fe3ff;--acc-l:#0b97b0" aria-label="Show Cybertech"><span></span></button><button type="button" class="tick" data-goto="underworld" style="--acc-d:#ffb347;--acc-l:#b3a531" aria-label="Show Underworld"><span></span></button><button type="button" class="tick" data-goto="orbit" style="--acc-d:#ffb65c;--acc-l:#2fb36a" aria-label="Show Orbit"><span></span></button><button type="button" class="tick" data-goto="event-horizon" style="--acc-d:#ffd486;--acc-l:#b8241a" aria-label="Show Event Horizon"><span></span></button><button type="button" class="tick" data-goto="christmas-eve" style="--acc-d:#ffd84a;--acc-l:#b8453a" aria-label="Show Christmas Eve"><span></span></button></div>
+      <button type="button" class="nav-btn next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <section class="index wrap" aria-labelledby="index-h">
+    <h2 id="index-h">All 29 at a glance</h2>
+    <ol class="tiles">
+      <li style="--acc-d:#ff6a3d;--acc-l:#d0522f">
+        <a class="tile" href="#scene-kage-sumi" data-goto="kage-sumi">
+          <img src="thumbs/kage-sumi-dark.webp" data-id="kage-sumi" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Kage Sumi</span>
+          <span class="tile-id">kage-sumi</span>
+        </a>
       </li>
+      <li style="--acc-d:#e8786a;--acc-l:#c2392c">
+        <a class="tile" href="#scene-isobar" data-goto="isobar">
+          <img src="thumbs/isobar-dark.webp" data-id="isobar" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Isobar <span class="tile-still">still</span></span>
+          <span class="tile-id">isobar</span>
+        </a>
+      </li>
+      <li style="--acc-d:#c8473d;--acc-l:#d49327">
+        <a class="tile" href="#scene-weft" data-goto="weft">
+          <img src="thumbs/weft-dark.webp" data-id="weft" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Weft</span>
+          <span class="tile-id">weft</span>
+        </a>
+      </li>
+      <li style="--acc-d:#5dffa6;--acc-l:#d98a12">
+        <a class="tile" href="#scene-trace" data-goto="trace">
+          <img src="thumbs/trace-dark.webp" data-id="trace" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Trace</span>
+          <span class="tile-id">trace</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffb03c;--acc-l:#b83a1c">
+        <a class="tile" href="#scene-lantern-rain" data-goto="lantern-rain">
+          <img src="thumbs/lantern-rain-dark.webp" data-id="lantern-rain" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Lantern Rain</span>
+          <span class="tile-id">lantern-rain</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff5b50;--acc-l:#ef8a06">
+        <a class="tile" href="#scene-interchange" data-goto="interchange">
+          <img src="thumbs/interchange-dark.webp" data-id="interchange" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Interchange</span>
+          <span class="tile-id">interchange</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff6a1a;--acc-l:#cf2f2a">
+        <a class="tile" href="#scene-forge" data-goto="forge">
+          <img src="thumbs/forge-dark.webp" data-id="forge" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Forge</span>
+          <span class="tile-id">forge</span>
+        </a>
+      </li>
+      <li style="--acc-d:#6fa0ff;--acc-l:#d38e24">
+        <a class="tile" href="#scene-hive" data-goto="hive">
+          <img src="thumbs/hive-dark.webp" data-id="hive" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Hive</span>
+          <span class="tile-id">hive</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff4867;--acc-l:#ad1435">
+        <a class="tile" href="#scene-escapement" data-goto="escapement">
+          <img src="thumbs/escapement-dark.webp" data-id="escapement" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Escapement <span class="tile-still">still</span></span>
+          <span class="tile-id">escapement</span>
+        </a>
+      </li>
+      <li style="--acc-d:#7fb4ff;--acc-l:#b83a1c">
+        <a class="tile" href="#scene-the-wall" data-goto="the-wall">
+          <img src="thumbs/the-wall-dark.webp" data-id="the-wall" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">The Wall</span>
+          <span class="tile-id">the-wall</span>
+        </a>
+      </li>
+      <li style="--acc-d:#58f0ff;--acc-l:#1d2c6a">
+        <a class="tile" href="#scene-hyperspace" data-goto="hyperspace">
+          <img src="thumbs/hyperspace-dark.webp" data-id="hyperspace" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Hyperspace</span>
+          <span class="tile-id">hyperspace</span>
+        </a>
+      </li>
+      <li style="--acc-d:#e3ab3c;--acc-l:#b83a1c">
+        <a class="tile" href="#scene-gargoyle" data-goto="gargoyle">
+          <img src="thumbs/gargoyle-dark.webp" data-id="gargoyle" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Gargoyle</span>
+          <span class="tile-id">gargoyle</span>
+        </a>
+      </li>
+      <li style="--acc-d:#b480ff;--acc-l:#2a6e4f">
+        <a class="tile" href="#scene-glowfall" data-goto="glowfall">
+          <img src="thumbs/glowfall-dark.webp" data-id="glowfall" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Glowfall</span>
+          <span class="tile-id">glowfall</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff5a3a;--acc-l:#c8742c">
+        <a class="tile" href="#scene-hidden-village" data-goto="hidden-village">
+          <img src="thumbs/hidden-village-dark.webp" data-id="hidden-village" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Hidden Village</span>
+          <span class="tile-id">hidden-village</span>
+        </a>
+      </li>
+      <li style="--acc-d:#8cc4f6;--acc-l:#c9361f">
+        <a class="tile" href="#scene-four-elements" data-goto="four-elements">
+          <img src="thumbs/four-elements-dark.webp" data-id="four-elements" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Four Elements</span>
+          <span class="tile-id">four-elements</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff3b2a;--acc-l:#c0392b">
+        <a class="tile" href="#scene-night-train" data-goto="night-train">
+          <img src="thumbs/night-train-dark.webp" data-id="night-train" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Night Train</span>
+          <span class="tile-id">night-train</span>
+        </a>
+      </li>
+      <li style="--acc-d:#eec46a;--acc-l:#932f25">
+        <a class="tile" href="#scene-stacks" data-goto="stacks">
+          <img src="thumbs/stacks-dark.webp" data-id="stacks" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Stacks</span>
+          <span class="tile-id">stacks</span>
+        </a>
+      </li>
+      <li style="--acc-d:#a777ff;--acc-l:#6a42a6">
+        <a class="tile" href="#scene-geode" data-goto="geode">
+          <img src="thumbs/geode-dark.webp" data-id="geode" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Geode</span>
+          <span class="tile-id">geode</span>
+        </a>
+      </li>
+      <li style="--acc-d:#62f08e;--acc-l:#e08b1c">
+        <a class="tile" href="#scene-mainframe" data-goto="mainframe">
+          <img src="thumbs/mainframe-dark.webp" data-id="mainframe" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Mainframe</span>
+          <span class="tile-id">mainframe</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff9a4a;--acc-l:#b48a3a">
+        <a class="tile" href="#scene-savanna" data-goto="savanna">
+          <img src="thumbs/savanna-dark.webp" data-id="savanna" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Savanna</span>
+          <span class="tile-id">savanna</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffae3a;--acc-l:#174c80">
+        <a class="tile" href="#scene-clipper" data-goto="clipper">
+          <img src="thumbs/clipper-dark.webp" data-id="clipper" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Clipper</span>
+          <span class="tile-id">clipper</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffbf5e;--acc-l:#2f6fb3">
+        <a class="tile" href="#scene-ascent" data-goto="ascent">
+          <img src="thumbs/ascent-dark.webp" data-id="ascent" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Ascent</span>
+          <span class="tile-id">ascent</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff8a3a;--acc-l:#b83a1c">
+        <a class="tile" href="#scene-neon-grid" data-goto="neon-grid">
+          <img src="thumbs/neon-grid-dark.webp" data-id="neon-grid" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Neon Grid</span>
+          <span class="tile-id">neon-grid</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ff3b5c;--acc-l:#6b3a8e">
+        <a class="tile" href="#scene-city-pop" data-goto="city-pop">
+          <img src="thumbs/city-pop-dark.webp" data-id="city-pop" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">City Pop</span>
+          <span class="tile-id">city-pop</span>
+        </a>
+      </li>
+      <li style="--acc-d:#4fe3ff;--acc-l:#0b97b0">
+        <a class="tile" href="#scene-cybertech" data-goto="cybertech">
+          <img src="thumbs/cybertech-dark.webp" data-id="cybertech" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Cybertech</span>
+          <span class="tile-id">cybertech</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffb347;--acc-l:#b3a531">
+        <a class="tile" href="#scene-underworld" data-goto="underworld">
+          <img src="thumbs/underworld-dark.webp" data-id="underworld" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Underworld</span>
+          <span class="tile-id">underworld</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffb65c;--acc-l:#2fb36a">
+        <a class="tile" href="#scene-orbit" data-goto="orbit">
+          <img src="thumbs/orbit-dark.webp" data-id="orbit" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Orbit <span class="tile-still">still</span></span>
+          <span class="tile-id">orbit</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffd486;--acc-l:#b8241a">
+        <a class="tile" href="#scene-event-horizon" data-goto="event-horizon">
+          <img src="thumbs/event-horizon-dark.webp" data-id="event-horizon" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Event Horizon <span class="tile-still">still</span></span>
+          <span class="tile-id">event-horizon</span>
+        </a>
+      </li>
+      <li style="--acc-d:#ffd84a;--acc-l:#b8453a">
+        <a class="tile" href="#scene-christmas-eve" data-goto="christmas-eve">
+          <img src="thumbs/christmas-eve-dark.webp" data-id="christmas-eve" width="640" height="360" loading="lazy" decoding="async" alt="">
+          <span class="tile-title">Christmas Eve</span>
+          <span class="tile-id">christmas-eve</span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section class="install wrap" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <div class="cmd-big cmd-huge">
+      <code><span>/plugin</span> <span>install</span> <span>kage-themes</span> <span>--marketplace</span> <span>roiyot26/kage-themes</span></code>
+      <button type="button" class="copy" data-copy="/plugin install kage-themes --marketplace roiyot26/kage-themes" aria-label="Copy the install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><span>Copy</span></button>
+    </div>
+    <p class="fallback-label">On Claude Code before 2.1.275, add the marketplace first:</p>
+    <div class="cmd-big cmd-small">
+      <code><span>/plugin</span> <span>marketplace</span> <span>add</span> <span>roiyot26/kage-themes</span>
+<span>/plugin</span> <span>install</span> <span>kage-themes@kage-themes</span></code>
+      <button type="button" class="copy" data-copy="/plugin marketplace add roiyot26/kage-themes
+/plugin install kage-themes@kage-themes" aria-label="Copy the two fallback commands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><span>Copy</span></button>
+    </div>
+    <ol class="steps">
+      <li><h3>Install</h3><p>Run the command above in Claude Code.</p></li>
+      <li><h3>Open the picker</h3><p>Type <code>/kage-themes</code> for a card with every scene, each with Apply, This session and Preview.</p></li>
+      <li><h3>Pick one per project</h3><p>Type <code>/kage-themes &lt;name&gt;</code> in a session of a project. Every later session of that project shows it.</p></li>
+    </ol>
+    <ul class="notes">
+      <li>The backdrops draw in the Claude desktop app only.</li>
+      <li>A theme is picked once per project, not for every project at once.</li>
+      <li>Four scenes are still pictures: Isobar, Escapement, Orbit and Event Horizon, by design.</li>
+      <li>Keep one theme plugin enabled at a time.</li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-inner">
-    <p class="foot-brand"><span class="seal" aria-hidden="true">影</span> kage-themes by Roi Yotvat. <a href="https://github.com/roiyot26/kage-themes">github.com/roiyot26/kage-themes</a></p>
+    <p class="foot-brand"><span class="seal" aria-hidden="true">影</span> kage-themes by Roi Yotvat <a href="https://github.com/roiyot26/kage-themes">github.com/roiyot26/kage-themes</a></p>
     <p><a href="https://github.com/roiyot26/kage-themes/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin.</p>
     <p>Not affiliated with or endorsed by Anthropic.</p>
   </div>
 </footer>
-
-<dialog class="preview" aria-labelledby="pv-title">
-  <div class="pv-frame">
-    <img class="pv-img" alt="">
-  </div>
-  <div class="pv-bar">
-    <div class="pv-text">
-      <h2 id="pv-title"></h2>
-      <p class="pv-blurb"></p>
-    </div>
-    <div class="pv-controls">
-      <div class="seg pv-seg" role="group" aria-label="Preview in light or dark">
-            <button type="button" data-mode="light" aria-pressed="false" title="Light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="vh">Light</span></button>
-            <button type="button" data-mode="dark" aria-pressed="false" title="Dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Dark</span></button>
-          </div>
-      <button type="button" class="cmd pv-cmd" data-copy=""><code></code><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
-      <button type="button" class="icon-btn pv-prev" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-      <button type="button" class="icon-btn pv-next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-      <button type="button" class="icon-btn pv-close" aria-label="Close preview" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    </div>
-  </div>
-</dialog>
 <div class="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="scene-data">[{"id":"kage-sumi","title":"Kage Sumi","held":false,"accent":{"dark":"#ff6a3d","light":"#d0522f"}},{"id":"isobar","title":"Isobar","held":true,"accent":{"dark":"#e8786a","light":"#c2392c"}},{"id":"weft","title":"Weft","held":false,"accent":{"dark":"#c8473d","light":"#d49327"}},{"id":"trace","title":"Trace","held":false,"accent":{"dark":"#5dffa6","light":"#d98a12"}},{"id":"lantern-rain","title":"Lantern Rain","held":false,"accent":{"dark":"#ffb03c","light":"#b83a1c"}},{"id":"interchange","title":"Interchange","held":false,"accent":{"dark":"#ff5b50","light":"#ef8a06"}},{"id":"forge","title":"Forge","held":false,"accent":{"dark":"#ff6a1a","light":"#cf2f2a"}},{"id":"hive","title":"Hive","held":false,"accent":{"dark":"#6fa0ff","light":"#d38e24"}},{"id":"escapement","title":"Escapement","held":true,"accent":{"dark":"#ff4867","light":"#ad1435"}},{"id":"the-wall","title":"The Wall","held":false,"accent":{"dark":"#7fb4ff","light":"#b83a1c"}},{"id":"hyperspace","title":"Hyperspace","held":false,"accent":{"dark":"#58f0ff","light":"#1d2c6a"}},{"id":"gargoyle","title":"Gargoyle","held":false,"accent":{"dark":"#e3ab3c","light":"#b83a1c"}},{"id":"glowfall","title":"Glowfall","held":false,"accent":{"dark":"#b480ff","light":"#2a6e4f"}},{"id":"hidden-village","title":"Hidden Village","held":false,"accent":{"dark":"#ff5a3a","light":"#c8742c"}},{"id":"four-elements","title":"Four Elements","held":false,"accent":{"dark":"#8cc4f6","light":"#c9361f"}},{"id":"night-train","title":"Night Train","held":false,"accent":{"dark":"#ff3b2a","light":"#c0392b"}},{"id":"stacks","title":"Stacks","held":false,"accent":{"dark":"#eec46a","light":"#932f25"}},{"id":"geode","title":"Geode","held":false,"accent":{"dark":"#a777ff","light":"#6a42a6"}},{"id":"mainframe","title":"Mainframe","held":false,"accent":{"dark":"#62f08e","light":"#e08b1c"}},{"id":"savanna","title":"Savanna","held":false,"accent":{"dark":"#ff9a4a","light":"#b48a3a"}},{"id":"clipper","title":"Clipper","held":false,"accent":{"dark":"#ffae3a","light":"#174c80"}},{"id":"ascent","title":"Ascent","held":false,"accent":{"dark":"#ffbf5e","light":"#2f6fb3"}},{"id":"neon-grid","title":"Neon Grid","held":false,"accent":{"dark":"#ff8a3a","light":"#b83a1c"}},{"id":"city-pop","title":"City Pop","held":false,"accent":{"dark":"#ff3b5c","light":"#6b3a8e"}},{"id":"cybertech","title":"Cybertech","held":false,"accent":{"dark":"#4fe3ff","light":"#0b97b0"}},{"id":"underworld","title":"Underworld","held":false,"accent":{"dark":"#ffb347","light":"#b3a531"}},{"id":"orbit","title":"Orbit","held":true,"accent":{"dark":"#ffb65c","light":"#2fb36a"}},{"id":"event-horizon","title":"Event Horizon","held":true,"accent":{"dark":"#ffd486","light":"#b8241a"}},{"id":"christmas-eve","title":"Christmas Eve","held":false,"accent":{"dark":"#ffd84a","light":"#b8453a"}}]</script>
 </body>
 </html>
