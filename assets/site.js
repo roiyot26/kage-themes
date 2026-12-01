@@ -1,6 +1,6 @@
 // kage-themes: cards, search, filters, and one dialog that previews a theme live or shows how to install it.
-// Cards show stills; the forest beside Roi's note plays while it is on screen, and the dialog plays the theme it
-// shows while the note rests, so no more than two scenes ever move at once (in practice one).
+// Cards show stills; the sampler near the top plays its one scene while it is on screen, and the dialog plays the
+// theme it shows while the sampler rests, so no more than two scenes ever move at once (in practice one).
 ;(() => {
   const $ = (sel, root = document) => root.querySelector(sel)
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
@@ -91,7 +91,9 @@
   function setAll(mode) {
     for (const c of cards) setCard(c, mode)
     press($('.dn.global'), mode)
-    noteSync(true)
+    smMode = mode
+    press(smDn, mode)
+    smSync(true)
   }
   for (const c of cards) {
     $('.dn', c).addEventListener('click', e => {
@@ -146,36 +148,65 @@
     q.focus()
   })
 
-  // ---------------------------------------------------------------- the first one, live beside the note
+  // ---------------------------------------------------------------- the sampler: one scene, live while seen
 
-  const note = $('.note-scene')
-  const noteLive = $('.note-live')
-  const noteStill = $('.note-still')
-  let noteSeen = true
+  const sampler = $('.sampler')
+  const smStill = $('.sm-still')
+  const smLive = $('.sm-live')
+  const smDn = $('.sm-dn')
+  const smCmd = $('.sm-cmd')
+  let smTab = $('.sm-tab[aria-pressed="true"]')
+  let smMode = pageMode()
+  let smSeen = true
   let dialogOpen = false
-  let noteTicket = 0
-  async function noteSync(force = false) {
-    const mode = pageMode()
-    if (noteStill.getAttribute('src') !== thumb('kage-sumi', mode)) noteStill.src = thumb('kage-sumi', mode)
-    const want = noteSeen && !dialogOpen && !document.hidden
-    const mine = ++noteTicket
-    if (want && (force || !noteLive.getAttribute('src'))) {
-      const src = await sceneUrl('kage-sumi', mode)
-      if (mine !== noteTicket) return
-      noteLive.onload = () => { noteLive.hidden = false }
-      noteLive.src = src
-    } else if (!want && noteLive.getAttribute('src')) {
-      noteLive.hidden = true
-      noteLive.removeAttribute('src')
+  let smTicket = 0
+  async function smSync(force = false) {
+    const id = smTab.dataset.id
+    const still = thumb(id, smMode)
+    if (smStill.getAttribute('src') !== still) {
+      smStill.src = still
+      smStill.alt = `${smTab.dataset.title}, ${byDay(smMode)}: ${smTab.dataset.blurb}`
+    }
+    const want = smSeen && !dialogOpen && !document.hidden
+    const mine = ++smTicket
+    if (want && (force || !smLive.getAttribute('src'))) {
+      smLive.hidden = true
+      const src = await sceneUrl(id, smMode)
+      if (mine !== smTicket) return
+      smLive.onload = () => { if (mine === smTicket) smLive.hidden = false }
+      smLive.src = src
+    } else if (!want && smLive.getAttribute('src')) {
+      smLive.hidden = true
+      smLive.removeAttribute('src')
     }
   }
+  function smShow(tab) {
+    smTab = tab
+    for (const t of $$('.sm-tab')) t.setAttribute('aria-pressed', String(t === tab))
+    $('code', smCmd).textContent = `/kage-themes ${tab.dataset.id}`
+    const copyBtn = $('[data-copy]', smCmd)
+    copyBtn.dataset.copy = `/kage-themes ${tab.dataset.id}`
+    copyBtn.setAttribute('aria-label', `Copy /kage-themes ${tab.dataset.id}`)
+    smSync(true)
+  }
+  $('.sm-tabs').addEventListener('click', e => {
+    const t = e.target.closest('.sm-tab')
+    if (t && t !== smTab) smShow(t)
+  })
+  smDn.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]')
+    if (!b || b.dataset.mode === smMode) return
+    smMode = b.dataset.mode
+    press(smDn, smMode)
+    smSync(true)
+  })
+  press(smDn, smMode)
   new IntersectionObserver(entries => {
-    noteSeen = entries[0].isIntersecting
-    noteSync()
-  }).observe(note)
-  note.addEventListener('click', () => open(cardOf('kage-sumi'), 'preview'))
-  reduce.addEventListener('change', () => noteSync(true))
-  document.addEventListener('visibilitychange', () => noteSync())
+    smSeen = entries[0].intersectionRatio > 0.2
+    smSync()
+  }, { threshold: [0, 0.2, 0.5] }).observe($('.sm-frame', sampler))
+  reduce.addEventListener('change', () => smSync(true))
+  document.addEventListener('visibilitychange', () => smSync())
 
   // ---------------------------------------------------------------- the dialog
 
@@ -215,7 +246,7 @@
     if (!dlg.open) {
       dlg.showModal()
       dialogOpen = true
-      noteSync()
+      smSync()
     }
     fill(card)
     if (kind === 'preview') history.replaceState(null, '', `#preview=${card.dataset.id}`)
@@ -247,7 +278,7 @@
     dTicket++
     dImg.removeAttribute('src')
     dialogOpen = false
-    noteSync()
+    smSync()
     if (opener && opener.isConnected) opener.focus({ preventScroll: true })
     if (location.hash.startsWith('#preview=')) history.replaceState(null, '', location.pathname + location.search)
   })

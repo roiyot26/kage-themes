@@ -41,8 +41,15 @@ const FAMILIES = ['blocks', 'box', 'ascii', 'braille', 'other']
 // a chip would show them in a fallback font, so they are left out of the chips.
 const NOT_IN_MONO = new Set('◯∼◠∿◆≡●')
 
-const FOREWORD =
-  'i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat.'
+// The sampler near the top: the scenes it offers, in this order. Ids not in themes.ts are skipped.
+const SAMPLER = ['kage-sumi', 'lantern-rain', 'city-pop', 'neon-grid', 'the-wall', 'christmas-eve', 'hive', 'night-train']
+
+// The log above the footer: dated lines in Roi's words, true facts only, newest last.
+const LOG = [
+  ['2026-11-25', 'nov 25', 'made a ninja forest for my own claude app'],
+  ['2026-11-30', 'nov 30', '14 more, packed into one plugin with a picker'],
+  ['2026-12-01', 'dec 1', '29 themes, public on github'],
+]
 
 
 // The plugin imports its scenes without an extension ('./scenes/weft/still'); let Node find the .ts.
@@ -296,6 +303,8 @@ function ninjaCloseUp() {
 
 function page(list) {
   const n = list.length
+  const sample = SAMPLER.map(id => list.find(t => t.id === id)).filter(Boolean)
+  if (sample.length === 0) throw new Error('the sampler names no theme in themes.ts')
   const closeUp = ninjaCloseUp()
   const held = list.filter(t => t.held)
   const mono = existsSync(join(SITE, MONO_LOCAL)) ? MONO_LOCAL : MONO_CDN
@@ -388,16 +397,20 @@ function page(list) {
   <section class="intro" aria-labelledby="title">
     <h1 id="title">kage-themes</h1>
     <p class="lead">${n} animated backdrops for the Claude desktop app, each one drawn in text characters. Pick one for a project and it plays behind the chat, by day or by night.</p>
-    <figure class="note">
-      <button type="button" class="note-scene" data-open="kage-sumi" aria-label="Preview Kage Sumi, the first one, moving">
-        <img class="note-still" src="thumbs/kage-sumi-light.webp" width="1280" height="720" alt="">
-        <img class="note-live" alt="" hidden>
-      </button>
-      <blockquote class="note-text">
-        <p>${esc(FOREWORD)}</p>
-        <footer><span class="avatar" aria-hidden="true">R</span>Roi Yotvat, who made these</footer>
-      </blockquote>
-    </figure>
+  </section>
+
+  <section class="sampler" aria-labelledby="sampler-h">
+    <h2 id="sampler-h" class="vh">Try one</h2>
+    <div class="sm-frame">
+      <img class="sm-still" src="thumbs/${esc(sample[0].id)}-light.webp" width="1280" height="720" alt="${esc(sample[0].title)}, by day: ${esc(sample[0].blurb)}">
+      <img class="sm-live" alt="" aria-hidden="true" hidden>
+    </div>
+    <div class="sm-bar">
+      <div class="sm-tabs" role="group" aria-label="Show a scene">${sample.map((t, k) => `<button type="button" class="sm-tab" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" aria-pressed="${k === 0}">${esc(t.id)}</button>`).join('')}</div>
+      ${dn('The sample by day or by night', 'sm-dn')}
+    </div>
+    <div class="cmd-row sm-cmd"><code>/kage-themes ${esc(sample[0].id)}</code><button type="button" class="icon-btn" data-copy="/kage-themes ${esc(sample[0].id)}" aria-label="Copy /kage-themes ${esc(sample[0].id)}">${icon.copy}</button></div>
+    <p class="sm-note">Type this in a session of a project, after the one-time <a href="#install">install</a>.</p>
   </section>
 
   <section class="themes" id="themes" aria-label="Themes">
@@ -442,6 +455,11 @@ function page(list) {
     </ul>
   </section>
 </main>
+
+  <section class="log wrap" aria-labelledby="log-h">
+    <h2 id="log-h">log</h2>
+    <ol class="log-list">${LOG.map(([iso, day, text]) => `<li><time datetime="${iso}">${esc(day)}</time> - ${esc(text)}</li>`).join('')}</ol>
+  </section>
 
 <footer class="foot">
   <div class="wrap foot-in">
