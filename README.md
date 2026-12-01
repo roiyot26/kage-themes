@@ -4,12 +4,10 @@ Twenty-nine animated backdrops behind your Claude desktop chat, from an ASCII ni
 
 **See all 29, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
 
-<p>
-<img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp" width="49%" alt="Kage Sumi: an ASCII ninja in a moonlit forest">
-<img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp" width="49%" alt="Lantern Rain: a neon alley in the rain">
-<img src="https://roiyot26.github.io/kage-themes/thumbs/event-horizon-dark.webp" width="49%" alt="Event Horizon: a black hole bending its disk">
-<img src="https://roiyot26.github.io/kage-themes/thumbs/city-pop-light.webp" width="49%" alt="City Pop: a pastel 80s city at sunset">
-</p>
+| | |
+|---|---|
+| <img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp?v=2" alt="Kage Sumi: an ASCII ninja in a moonlit forest"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp?v=2" alt="Lantern Rain: a neon alley in the rain"> |
+| <img src="https://roiyot26.github.io/kage-themes/thumbs/event-horizon-dark.webp?v=2" alt="Event Horizon: a black hole bending its disk"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/city-pop-light.webp?v=2" alt="City Pop: a pastel 80s city at sunset"> |
 
 > i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat. - Roi
 
