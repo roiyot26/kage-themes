@@ -1,0 +1,26 @@
+{
+  "workbench.colorCustomizations": {
+    "terminal.background": "#f6f2e7",
+    "terminal.foreground": "#1c2f5c",
+    "terminalCursor.foreground": "#c2392c",
+    "terminalCursor.background": "#fbf8f0",
+    "terminal.selectionBackground": "#d9d0b8",
+    "terminal.selectionForeground": "#1c2f5c",
+    "terminal.ansiBlack": "#2b2f3a",
+    "terminal.ansiRed": "#b0302a",
+    "terminal.ansiGreen": "#2f7446",
+    "terminal.ansiYellow": "#8a6512",
+    "terminal.ansiBlue": "#2a5fb8",
+    "terminal.ansiMagenta": "#7d3f8f",
+    "terminal.ansiCyan": "#1f6f7a",
+    "terminal.ansiWhite": "#e2d9c3",
+    "terminal.ansiBrightBlack": "#5e5a4c",
+    "terminal.ansiBrightRed": "#c1402c",
+    "terminal.ansiBrightGreen": "#39773d",
+    "terminal.ansiBrightYellow": "#9a5a00",
+    "terminal.ansiBrightBlue": "#3f4fa8",
+    "terminal.ansiBrightMagenta": "#8f3f78",
+    "terminal.ansiBrightCyan": "#146a8a",
+    "terminal.ansiBrightWhite": "#f6f2e7"
+  }
+}

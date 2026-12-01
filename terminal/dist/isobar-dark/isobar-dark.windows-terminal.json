@@ -1,0 +1,23 @@
+{
+  "name": "isobar-dark",
+  "background": "#0b1626",
+  "foreground": "#c4f2f7",
+  "cursorColor": "#7ff0d8",
+  "selectionBackground": "#1f3a4c",
+  "black": "#1a2c40",
+  "red": "#f68771",
+  "green": "#2f9859",
+  "yellow": "#d8a43a",
+  "blue": "#7ea6e6",
+  "purple": "#a07ab8",
+  "cyan": "#6fb8c8",
+  "white": "#b8d8e0",
+  "brightBlack": "#7f93a6",
+  "brightRed": "#ff9887",
+  "brightGreen": "#50cb9e",
+  "brightYellow": "#ffd25a",
+  "brightBlue": "#a9c6ff",
+  "brightPurple": "#c9a6e0",
+  "brightCyan": "#9fe0ea",
+  "brightWhite": "#e4fbff"
+}

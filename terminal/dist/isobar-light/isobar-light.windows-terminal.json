@@ -1,0 +1,23 @@
+{
+  "name": "isobar-light",
+  "background": "#f6f2e7",
+  "foreground": "#1c2f5c",
+  "cursorColor": "#c2392c",
+  "selectionBackground": "#d9d0b8",
+  "black": "#2b2f3a",
+  "red": "#b0302a",
+  "green": "#2f7446",
+  "yellow": "#8a6512",
+  "blue": "#2a5fb8",
+  "purple": "#7d3f8f",
+  "cyan": "#1f6f7a",
+  "white": "#e2d9c3",
+  "brightBlack": "#5e5a4c",
+  "brightRed": "#c1402c",
+  "brightGreen": "#39773d",
+  "brightYellow": "#9a5a00",
+  "brightBlue": "#3f4fa8",
+  "brightPurple": "#8f3f78",
+  "brightCyan": "#146a8a",
+  "brightWhite": "#f6f2e7"
+}

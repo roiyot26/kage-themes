@@ -1,0 +1,23 @@
+{
+  "name": "city-pop-dark",
+  "background": "#170c30",
+  "foreground": "#fbeedd",
+  "cursorColor": "#ff4fb4",
+  "selectionBackground": "#3a2c70",
+  "black": "#2a2458",
+  "red": "#ff3b5c",
+  "green": "#a6f06a",
+  "yellow": "#ffbd4a",
+  "blue": "#8a8cff",
+  "purple": "#ff4fb4",
+  "cyan": "#46f0e0",
+  "white": "#d8cfe8",
+  "brightBlack": "#8a80b8",
+  "brightRed": "#ff7a8e",
+  "brightGreen": "#c4ff9a",
+  "brightYellow": "#ffe3a2",
+  "brightBlue": "#b4b8ff",
+  "brightPurple": "#ff8ad8",
+  "brightCyan": "#a0fff4",
+  "brightWhite": "#ffffff"
+}
