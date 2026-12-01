@@ -1,20 +1,20 @@
-// kage-themes: the catalogue. The only motion is the plates, and only the two most in view play at once; every
-// other plate shows its printed still.
+// kage-themes: the gallery. Text links for day, night and copy; the hero forest plays while it is on screen; a print
+// opens as one live preview, and the hero rests while it is open. At most two scenes ever move at once.
 ;(() => {
   const $ = (sel, root = document) => root.querySelector(sel)
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
   const root = document.documentElement
   const KEY = 'kage-themes-mode'
-  const MAX_LIVE = 2
   const systemDark = matchMedia('(prefers-color-scheme: dark)')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const works = $$('.work')
   const announce = $('#announce')
-  const plates = $$('.plate')
   const thumb = (id, mode) => `thumbs/${id}-${mode}.webp`
+  const byDay = mode => (mode === 'dark' ? 'by night' : 'by day')
 
   const pageMode = () => root.dataset.theme || (systemDark.matches ? 'dark' : 'light')
 
-  // Chrome does not reliably pass reduced motion into an SVG shown as an image, so under it a plate is fetched and
+  // Chrome does not reliably pass reduced motion into an SVG shown as an image, so under it a scene is fetched and
   // shown as a copy with every animation switched off.
   const stills = new Map()
   function sceneUrl(id, mode) {
@@ -58,103 +58,166 @@
   }
   document.addEventListener('click', async e => {
     const btn = e.target.closest('[data-copy]')
-    if (!btn) return
+    if (!btn || !btn.dataset.copy) return
+    e.stopPropagation()
     const ok = await copy(btn.dataset.copy)
-    const was = btn.dataset.label || (btn.dataset.label = btn.textContent)
-    btn.textContent = ok ? 'copied' : 'select it'
+    const label = $('.cl', btn)
+    const was = btn.dataset.was || (btn.dataset.was = label.textContent)
+    label.textContent = ok ? 'copied' : 'select it'
     btn.classList.add('done')
     announce.textContent = ok ? `Copied ${btn.dataset.copy.split('\n').join(' and ')}` : 'Copy is blocked here; select the text instead'
     setTimeout(() => {
-      btn.textContent = was
+      label.textContent = was
       btn.classList.remove('done')
     }, 1600)
   })
 
-  // ---------------------------------------------------------------- plates: day or night, live or still
-
-  const seen = new Map() // plate -> visible ratio
-  const playing = new Set()
+  // ---------------------------------------------------------------- day and night
 
   function press(group, mode) {
     for (const b of $$('button[data-mode]', group)) b.setAttribute('aria-pressed', String(b.dataset.mode === mode))
   }
 
-  function setPlate(plate, mode) {
-    plate.dataset.mode = mode
-    const rest = $('.rest', plate)
-    rest.src = thumb(plate.dataset.id, mode)
-    rest.alt = rest.alt.replace(/(, (by day|by night))?:/, `, ${mode === 'dark' ? 'by night' : 'by day'}:`)
-    press($('.cap-modes', plate), mode)
-    if (playing.has(plate)) play(plate, true)
+  function setWork(work, mode) {
+    work.dataset.mode = mode
+    const img = $('.frame img', work)
+    const src = thumb(work.dataset.id, mode)
+    // The <source> answers the system mode before any script runs; both follow the choice from here on.
+    $('.frame source', work).srcset = src
+    if (img.getAttribute('src') !== src) img.src = src
+    img.alt = `${work.dataset.title}, ${byDay(mode)}: ${work.dataset.blurb}`
+    press($('.modes', work), mode)
   }
 
-  async function play(plate, reload = false) {
-    if (playing.has(plate) && !reload) return
-    playing.add(plate)
-    const live = $('.live', plate)
-    const src = await sceneUrl(plate.dataset.id, plate.dataset.mode)
-    if (!playing.has(plate)) return
-    live.onload = () => live.classList.add('on')
-    live.src = src
-  }
-  function rest(plate) {
-    if (!playing.delete(plate)) return
-    const live = $('.live', plate)
-    live.onload = null
-    live.classList.remove('on')
-    live.removeAttribute('src')
+  function setAll(mode) {
+    for (const w of works) setWork(w, mode)
+    press($('.modes.global'), mode)
   }
 
-  // The two plates most in view play; a plate must be at least a third on screen.
-  function sync() {
-    const want = new Set(
-      document.hidden
-        ? []
-        : [...seen]
-            .filter(([, r]) => r >= 0.33)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, MAX_LIVE)
-            .map(([p]) => p),
-    )
-    for (const p of [...playing]) if (!want.has(p)) rest(p)
-    for (const p of want) play(p)
-  }
-
-  const observer = new IntersectionObserver(
-    entries => {
-      for (const e of entries) {
-        const plate = e.target.closest('.plate')
-        if (e.intersectionRatio > 0) seen.set(plate, e.intersectionRatio)
-        else seen.delete(plate)
-      }
-      sync()
-    },
-    { threshold: [0, 0.15, 0.33, 0.5, 0.66, 0.85, 1] },
-  )
-  for (const plate of plates) {
-    observer.observe($('.print', plate))
-    $('.cap-modes', plate).addEventListener('click', e => {
+  for (const w of works) {
+    $('.modes', w).addEventListener('click', e => {
       const b = e.target.closest('button[data-mode]')
-      if (b) setPlate(plate, b.dataset.mode)
+      if (b) setWork(w, b.dataset.mode)
     })
   }
-
-  // ---------------------------------------------------------------- the whole book by day or by night
-
-  function applyMode(mode) {
-    press($('.tp-modes'), mode)
-    for (const p of plates) setPlate(p, mode)
-  }
-  $('.tp-modes').addEventListener('click', e => {
+  $('.modes.global').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]')
     if (!b) return
     root.dataset.theme = b.dataset.mode
     try { localStorage.setItem(KEY, b.dataset.mode) } catch {}
-    applyMode(b.dataset.mode)
+    setAll(b.dataset.mode)
   })
-  systemDark.addEventListener('change', () => { if (!root.dataset.theme) applyMode(pageMode()) })
-  reduce.addEventListener('change', () => { for (const p of playing) play(p, true) })
-  document.addEventListener('visibilitychange', sync)
+  systemDark.addEventListener('change', () => { if (!root.dataset.theme) setAll(pageMode()) })
+  setAll(pageMode())
 
-  applyMode(pageMode())
+  // ---------------------------------------------------------------- the hero forest: live only while seen
+
+  const hero = $('.hero')
+  const live = $('.hero-live')
+  let heroSeen = true
+  let previewOpen = false
+  let heroTicket = 0
+
+  async function syncHero() {
+    const want = heroSeen && !previewOpen && !document.hidden
+    const mine = ++heroTicket
+    if (want && !live.getAttribute('src')) {
+      const src = await sceneUrl('kage-sumi', 'dark')
+      if (mine !== heroTicket) return
+      live.onload = () => { live.hidden = false }
+      live.src = src
+    } else if (!want && live.getAttribute('src')) {
+      live.hidden = true
+      live.removeAttribute('src')
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      heroSeen = entries[0].isIntersecting
+      syncHero()
+    }).observe(hero)
+  }
+  reduce.addEventListener('change', () => {
+    live.removeAttribute('src')
+    syncHero()
+  })
+  document.addEventListener('visibilitychange', syncHero)
+  syncHero()
+
+  // ---------------------------------------------------------------- the preview: the one print that moves
+
+  const dialog = $('.preview')
+  const pvImg = $('.pv-img', dialog)
+  const pvModes = $('.pv-modes', dialog)
+  const pvCmd = $('.pv-cmd', dialog)
+  let current = null
+  let pvTicket = 0
+
+  function show(work, mode) {
+    current = work
+    const { id, title, blurb, no } = work.dataset
+    $('.pv-no', dialog).textContent = `No. ${no}`
+    $('#pv-title').textContent = title
+    $('.pv-blurb', dialog).textContent = work.hasAttribute('data-held') ? `${blurb} Still, by design.` : blurb
+    pvCmd.dataset.copy = `/kage-themes ${id}`
+    pvCmd.setAttribute('aria-label', `Copy /kage-themes ${id}`)
+    $('code', pvCmd).textContent = `/kage-themes ${id}`
+    setPreviewMode(mode)
+  }
+
+  async function setPreviewMode(mode) {
+    const { id, title, blurb } = current.dataset
+    const mine = ++pvTicket
+    press(pvModes, mode)
+    pvImg.dataset.mode = mode
+    pvImg.alt = `${title}, ${byDay(mode)}, ${current.hasAttribute('data-held') ? 'still' : 'moving'}: ${blurb}`
+    const src = await sceneUrl(id, mode)
+    if (mine === pvTicket && dialog.open) pvImg.src = src
+    if (location.hash !== `#preview=${id}`) history.replaceState(null, '', `#preview=${id}`)
+  }
+
+  function open(work) {
+    if (!dialog.open) {
+      dialog.showModal()
+      previewOpen = true
+      syncHero()
+    }
+    show(work, work.dataset.mode || pageMode())
+  }
+
+  function step(delta) {
+    const i = works.indexOf(current)
+    show(works[(i + delta + works.length) % works.length], pvImg.dataset.mode)
+  }
+
+  for (const w of works) $('.frame', w).addEventListener('click', () => open(w))
+  pvModes.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]')
+    if (b && current) setPreviewMode(b.dataset.mode)
+  })
+  $('.pv-prev', dialog).addEventListener('click', () => step(-1))
+  $('.pv-next', dialog).addEventListener('click', () => step(1))
+  $('.pv-close', dialog).addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') step(1)
+    else if (e.key === 'ArrowLeft') step(-1)
+  })
+  dialog.addEventListener('close', () => {
+    pvTicket++
+    pvImg.removeAttribute('src')
+    previewOpen = false
+    syncHero()
+    if (current) $('.frame', current).focus({ preventScroll: true })
+    if (location.hash.startsWith('#preview=')) history.replaceState(null, '', location.pathname + location.search)
+  })
+
+  // A link straight to one print: #preview=<id>
+  function fromHash() {
+    const m = location.hash.match(/^#preview=([a-z0-9-]+)$/)
+    const work = m && document.getElementById(`theme-${m[1]}`)
+    if (work) open(work)
+  }
+  window.addEventListener('hashchange', fromHash)
+  fromHash()
 })()

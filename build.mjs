@@ -6,7 +6,7 @@
 // Reads hooks/themes.ts (ids, titles, blurbs, order, which rows are held still)
 // and every scene it imports, then writes, next to this file:
 //   scenes/<id>-light.svg, scenes/<id>-dark.svg   the live scenes, one per mode
-//   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 640x360 stills for the grid (WebP, quality 80)
+//   thumbs/<id>-light.webp, thumbs/<id>-dark.webp 1280x720 stills for the grid (WebP, quality 80)
 //   index.html                                    the page
 // assets/ (css, js, icon) is hand-written and left alone. Adding a theme to the
 // plugin is: re-run this. Thumbnails need Google Chrome (set CHROME to its path
@@ -35,15 +35,6 @@ const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin insta
 const FOREWORD =
   'i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat.'
 
-// The plates run in a repeating rhythm, as an art book would set them: one across the page, a spread of two, one
-// with its caption beside it on the right, another spread, one with its caption on the left.
-const RHYTHM = [
-  ['full', 1],
-  ['pair', 2],
-  ['side-r', 1],
-  ['pair', 2],
-  ['side-l', 1],
-]
 
 // The plugin imports its scenes without an extension ('./scenes/weft/still'); let Node find the .ts.
 registerHooks({
@@ -176,7 +167,7 @@ async function renderThumbs(list) {
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
     const s = (method, params) => cdp.send(method, params, sessionId)
     await s('Page.enable')
-    await s('Emulation.setDeviceMetricsOverride', { width: 640, height: 360, deviceScaleFactor: 1, mobile: false })
+    await s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
     for (const { src, out } of list) {
       const loaded = cdp.once('Page.loadEventFired', sessionId)
       await s('Page.navigate', { url: pathToFileURL(src).href })
@@ -232,48 +223,33 @@ function connect(url) {
   })
 }
 
-// ------------------------------------------------------------------ the book
+// ------------------------------------------------------------------ the page
 
 function page(list) {
   const n = list.length
-  const year = 2026
   const held = list.filter(t => t.held)
+  const heldTitles = joinAnd(held.map(t => t.title))
+  const modes = (label, cls = 'modes') =>
+    `<span class="${cls}" role="group" aria-label="${esc(label)}"><button type="button" class="tl" data-mode="light" aria-pressed="false">day</button> / <button type="button" class="tl" data-mode="dark" aria-pressed="false">night</button></span>`
+  const copyBtn = (cmd, label, text = 'copy') =>
+    `<button type="button" class="tl copy" data-copy="${esc(cmd)}" aria-label="${esc(label)}"><span class="cl">${text}</span></button>`
 
-  const caption = (t, i) => `
-          <figcaption class="cap">
-            <p class="cap-no">Pl. ${i + 1}</p>
-            <h3 class="cap-title">${esc(t.title)}</h3>
-            <p class="cap-text">${esc(t.blurb)}${t.held ? ' <em>Still, by design.</em>' : ''}</p>
-            <p class="cap-modes" role="group" aria-label="${esc(t.title)}: show by day or by night"><button type="button" class="tl" data-mode="light" aria-pressed="false">day</button> / <button type="button" class="tl" data-mode="dark" aria-pressed="false">night</button></p>
-            <p class="cap-cmd"><code>/kage-themes ${esc(t.id)}</code> <button type="button" class="tl copy" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}">copy</button></p>
-          </figcaption>`
-  const plate = (t, i, cls) => `
-        <figure class="plate ${cls}" id="pl-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}">
-          <div class="print">
-            <img class="rest" src="thumbs/${esc(t.id)}-light.webp" width="640" height="360" loading="lazy" decoding="async" alt="Plate ${i + 1}, ${esc(t.title)}: ${esc(t.blurb)}">
-            <img class="live" alt="" aria-hidden="true">
-          </div>${caption(t, i)}
-        </figure>`
-
-  const groups = []
-  for (let i = 0, r = 0; i < n; r++) {
-    let [kind, size] = RHYTHM[r % RHYTHM.length]
-    if (i + size > n) [kind, size] = ['full', 1]
-    const items = list.slice(i, i + size).map((t, k) => plate(t, i + k, kind === 'pair' ? (k ? 'pair-b' : 'pair-a') : kind))
-    groups.push(`\n      <div class="group g-${kind}">${items.join('')}\n      </div>`)
-    i += size
-  }
-
-  // An index sorts "The Wall" under W, as "Wall, The".
-  const sortKey = title => title.replace(/^The\s+(.*)$/, '$1, The')
-  const index = list
-    .map((t, i) => ({ t, no: i + 1, key: sortKey(t.title) }))
-    .sort((a, b) => a.key.localeCompare(b.key))
-    .map(({ t, no, key }) => `\n        <li><a href="#pl-${esc(t.id)}"><span class="ix-name">${esc(key)}</span><span class="ix-lead" aria-hidden="true"></span><span class="ix-no"><span class="vh">plate </span>${no}</span></a></li>`)
+  const cards = list
+    .map(
+      (t, i) => `
+      <li class="work" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}"${t.held ? ' data-held' : ''}>
+        <button type="button" class="frame" aria-label="Open a live preview of ${esc(t.title)}">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="thumbs/${esc(t.id)}-dark.webp"><img src="thumbs/${esc(t.id)}-light.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}: ${esc(t.blurb)}"></picture>
+        </button>
+        <div class="label">
+          <p class="no">No. ${i + 1}</p>
+          <h3>${esc(t.title)}</h3>
+          <p class="blurb">${esc(t.blurb)}${t.held ? ' <em>Still, by design.</em>' : ''}</p>
+          <p class="acts">${modes(`${t.title}: day or night`)}<span class="sep" aria-hidden="true"></span><button type="button" class="tl copy" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}"><span class="cl">copy</span> <code>/kage-themes ${esc(t.id)}</code></button></p>
+        </div>
+      </li>`,
+    )
     .join('')
-
-  const copyLine = (cmd, label) =>
-    `${cmdHtml(cmd)} <button type="button" class="tl copy" data-copy="${esc(cmd)}" aria-label="${esc(label)}">copy</button>`
 
   return `<!doctype html>
 <html lang="en">
@@ -281,86 +257,91 @@ function page(list) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kage-themes</title>
-<meta name="description" content="${cap(numberWords(n))} backdrops for the Claude desktop app, drawn in text characters. A Claude Code plugin by Roi Yotvat.">
+<meta name="description" content="${n} animated backdrops for the Claude desktop app, drawn in text characters. A Claude Code plugin by Roi Yotvat.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="kage-themes">
-<meta property="og:description" content="${cap(numberWords(n))} backdrops for the Claude desktop app, drawn in text characters.">
+<meta property="og:description" content="${n} animated backdrops for the Claude desktop app.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-light.webp">
+<meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#plates">Skip to the plates</a>
+<a class="skip" href="#gallery">Skip to the gallery</a>
 
-<header class="titlepage">
-  <p class="tp-top"><span class="sc">A catalogue in ${numberWords(n)} plates</span><span class="tp-modes" role="group" aria-label="Read the book by day or by night"><button type="button" class="tl" data-mode="light" aria-pressed="false">day</button> / <button type="button" class="tl" data-mode="dark" aria-pressed="false">night</button></span></p>
-  <h1 class="tp-title">kage-themes</h1>
-  <p class="tp-sub">${cap(numberWords(n))} backdrops for the Claude desktop app, drawn in text characters</p>
-  <div class="tp-foot">
-    <span class="seal" aria-hidden="true">影</span>
-    <p class="tp-author"><span class="sc">Roi Yotvat</span><br><span class="tp-year">${year}</span></p>
+<header class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <img class="hero-still" src="thumbs/kage-sumi-dark.webp" alt="">
+    <img class="hero-live" data-src="scenes/kage-sumi-dark.svg" alt="" hidden>
   </div>
+  <nav class="hero-top sheet" aria-label="Site">
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span>kage-themes</a>
+    <a href="${REPO_URL}">GitHub</a>
+  </nav>
+  <div class="hero-text sheet">
+    <div class="hero-col">
+      <h1>kage-themes</h1>
+      <p class="lede">${n} animated backdrops for the Claude desktop app.</p>
+      <p class="cmd-line">${cmdHtml(INSTALL)} ${copyBtn(INSTALL, 'Copy the install command')}</p>
+      <p class="cmd-old">Before Claude Code 2.1.275, add the marketplace first: ${cmdHtml(FALLBACK[0])}, then ${cmdHtml(FALLBACK[1])} ${copyBtn(FALLBACK.join('\n'), 'Copy both commands', 'copy both')}</p>
+    </div>
+  </div>
+  <p class="hero-credit sheet">Behind this text: <a href="#theme-kage-sumi">No. 1, Kage Sumi</a>, playing live.</p>
 </header>
 
-<nav class="contents" aria-labelledby="contents-h">
-  <h2 id="contents-h" class="sc-head">Contents</h2>
-  <ol>
-    <li><a href="#foreword"><span>Foreword</span></a></li>
-    <li><a href="#plates"><span>Plates</span><span class="ix-lead" aria-hidden="true"></span><span class="ct-no">1 to ${n}</span></a></li>
-    <li><a href="#index"><span>Index</span></a></li>
-    <li><a href="#colophon"><span>Colophon</span></a></li>
-  </ol>
-  <p class="imprint">To install, in Claude Code: ${copyLine(INSTALL, 'Copy the install command')}</p>
-</nav>
-
 <main>
-  <section class="foreword" id="foreword" aria-labelledby="foreword-h">
-    <h2 id="foreword-h" class="sc-head">Foreword</h2>
-    <p class="fw-text">${esc(FOREWORD)}</p>
-    <p class="fw-sign"><em>Roi Yotvat</em>, ${year}</p>
+  <section class="foreword sheet" aria-label="Foreword">
+    <p class="fw">${esc(FOREWORD)}</p>
+    <p class="fw-sign">- Roi Yotvat</p>
   </section>
 
-  <section class="plates" id="plates" aria-labelledby="plates-h">
-    <h2 id="plates-h" class="half-title">Plates</h2>${groups.join('')}
+  <section class="how sheet" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="steps">
+      <li><h3>Install</h3><p>Run the install command above in Claude Code.</p></li>
+      <li><h3>Open the picker</h3><p>Type <code>/kage-themes</code> for a card with every theme, each with Apply, This session and Preview.</p></li>
+      <li><h3>Pick one per project</h3><p>Type <code>/kage-themes &lt;name&gt;</code> in a session of a project. Every later session of that project shows it.</p></li>
+    </ol>
+    <ul class="notes">
+      <li>A theme is picked once per project, not for all projects at once.</li>
+      <li>The backdrops draw in the Claude desktop app only.</li>
+      <li>Keep one theme plugin enabled at a time.</li>
+      <li>${held.length === 1 ? `${heldTitles} is a still picture` : `${cap(numberWords(held.length))} are still pictures: ${heldTitles}`}, by design. The app does not animate text laid on curves.</li>
+    </ul>
   </section>
 
-  <section class="index" id="index" aria-labelledby="index-h">
-    <h2 id="index-h" class="sc-head">Index</h2>
-    <ol class="ix">${index}
+  <section class="gallery sheet" id="gallery" aria-labelledby="gallery-h">
+    <div class="gallery-head">
+      <h2 id="gallery-h">The ${numberWords(n)}</h2>
+      <p class="gallery-note">Each one draws a day and a night picture and follows the app's mode. Choose a print to see it move.</p>
+      <p class="gallery-modes">Show every print by ${modes('Show every print by day or by night', 'modes global')}</p>
+    </div>
+    <ol class="wall">${cards}
     </ol>
   </section>
-
-  <section class="colophon" id="colophon" aria-labelledby="colophon-h">
-    <h2 id="colophon-h" class="sc-head">Colophon</h2>
-    <div class="col-grid">
-      <div>
-        <h3>How it is made</h3>
-        <p>Every plate is one SVG drawn in text characters and set moving with CSS. Each draws a day picture and a night picture and shows the one that matches the app's light or dark mode.</p>
-        <p>${cap(numberWords(held.length))} plates are still: ${joinAnd(held.map(t => `<a href="#pl-${esc(t.id)}">${esc(t.title)}</a>`))}. Their text is laid along curves, and the app does not animate text on curves, so they hold still there and here.</p>
-        <p>Set in EB Garamond, with commands in the system monospace.</p>
-      </div>
-      <div>
-        <h3>To install</h3>
-        <p>In Claude Code 2.1.275 or later:<br>${copyLine(INSTALL, 'Copy the install command')}</p>
-        <p>On an earlier version, add the marketplace first, then install:<br>${cmdHtml(FALLBACK[0])}<br>${cmdHtml(FALLBACK[1])} <button type="button" class="tl copy" data-copy="${esc(FALLBACK.join('\n'))}" aria-label="Copy both fallback commands">copy both</button></p>
-        <p>Then type <code>/kage-themes</code> for the picker, or <code>/kage-themes &lt;name&gt;</code> to set one.</p>
-      </div>
-      <div>
-        <h3>Notes</h3>
-        <p>The backdrops draw in the Claude desktop app only. A theme is picked once per project, and every later session of that project shows it. Keep one theme plugin enabled at a time.</p>
-        <p>Apache-2.0, <a href="${REPO_URL}/blob/main/LICENSE">see the licence</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
-        <p>By Roi Yotvat. Source on <a href="${REPO_URL}">GitHub</a>.</p>
-      </div>
-    </div>
-    <p class="finis"><span class="seal small" aria-hidden="true">影</span></p>
-  </section>
 </main>
+
+<footer class="foot sheet">
+  <p class="foot-brand"><span class="seal small" aria-hidden="true">影</span>kage-themes, by Roi Yotvat. Source on <a href="${REPO_URL}">GitHub</a>.</p>
+  <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+  <p>Every scene is text characters in one SVG, set moving with CSS. Set in EB Garamond, commands in the system monospace.</p>
+</footer>
+
+<dialog class="preview" aria-labelledby="pv-title">
+  <div class="pv-print"><img class="pv-img" alt=""></div>
+  <div class="pv-label">
+    <p class="no pv-no"></p>
+    <h2 id="pv-title"></h2>
+    <p class="blurb pv-blurb"></p>
+    <p class="acts">${modes('Preview by day or by night', 'modes pv-modes')}<span class="sep" aria-hidden="true"></span><button type="button" class="tl copy pv-cmd" data-copy=""><span class="cl">copy</span> <code></code></button></p>
+    <p class="pv-nav"><button type="button" class="tl pv-prev">previous</button><button type="button" class="tl pv-next">next</button><button type="button" class="tl pv-close" autofocus>close</button></p>
+  </div>
+</dialog>
 <p class="vh" role="status" aria-live="polite" id="announce"></p>
 </body>
 </html>
