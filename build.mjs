@@ -31,13 +31,9 @@ const REPO = resolve(repoArg.replace(/^~(?=\/)/, process.env.HOME))
 const THUMBS = !args.includes('--no-thumbs')
 const REPO_URL = 'https://github.com/roiyot26/kage-themes'
 const GITHUB_PROFILE = 'https://github.com/roiyot26'
-// Roi's other work, listed in the footer: title, a few words on what it is, and where it lives.
+// Roi's other work, listed in the footer's Roi Yotvat column: title, a few words on what it is, and where it lives.
 const PROJECTS = [
   ['3D Room', 'built in Blender, React and three.js', 'https://roiyot26.github.io/'],
-  ['H0 Layout', 'laid out as a model railway', 'https://roiyot26.github.io/h0-layout/'],
-  ['Chord Cycle', 'a chord wheel to play in the browser', 'https://roiyot26.github.io/chord-cycle-open/'],
-  ['Virtual Garden', 'a zen garden Chrome extension', 'https://roiyot26.github.io/virtual-garden/'],
-  ['ui-bar', 'flags generated React UI', 'https://github.com/roiyot26/ui-bar'],
 ]
 // Roi's LinkedIn profile for the footer; the link is left out while this is empty.
 const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
@@ -407,6 +403,7 @@ function page(list) {
 <main class="wrap">
   <section class="intro" aria-labelledby="title">
     <h1 id="title">kage-themes</h1>
+    <p class="byline">by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
     <p class="lead">${n} animated backdrops for the Claude desktop app, each one drawn in text characters. Pick one for a project and it plays behind the chat, by day or by night.</p>
   </section>
 
@@ -517,15 +514,10 @@ function page(list) {
           <li><a href="#install">Install</a></li>
         </ul>
       </nav>
-      <nav class="foot-col foot-more" aria-labelledby="fc-2">
-        <h2 id="fc-2">More by Roi Yotvat</h2>
-        <ul>${PROJECTS.map(([title, what, url]) => `
-          <li><a href="${esc(url)}">${esc(title)}</a><span class="what">${esc(what)}</span></li>`).join('')}
-        </ul>
-      </nav>
-      <nav class="foot-col" aria-labelledby="fc-3">
+      <nav class="foot-col foot-more" aria-labelledby="fc-3">
         <h2 id="fc-3">Roi Yotvat</h2>
-        <ul>${LINKEDIN_URL ? `
+        <ul>${PROJECTS.map(([title, what, url]) => `
+          <li><a href="${esc(url)}">${esc(title)}</a><span class="what">${esc(what)}</span></li>`).join('')}${LINKEDIN_URL ? `
           <li><a href="${esc(LINKEDIN_URL)}">LinkedIn</a></li>` : ''}
           <li><a href="${GITHUB_PROFILE}">GitHub</a></li>
         </ul>

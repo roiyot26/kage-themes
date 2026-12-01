@@ -88,6 +88,9 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 .intro { padding-top: clamp(40px, 6vw, 72px); }
 .intro h1 { font-size: clamp(40px, 5vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+.byline { margin-top: 6px; font-size: 16px; color: var(--ink-3); }
+.byline a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.byline a:hover { color: var(--red-ink); text-decoration-color: currentColor; }
 .lead { margin-top: 12px; max-width: 46em; font-size: clamp(17px, 1.5vw, 19px); color: var(--ink-2); }
 
 /* the sampler: one live frame, plain tabs to swap the scene, the command for what is showing */
@@ -234,8 +237,9 @@ section.install > p code { font-size: 11px; background: var(--sunk); padding: 2p
 .foot a { color: var(--ink-2); text-decoration: none; }
 .foot a:hover { color: var(--red-ink); text-decoration: underline; text-underline-offset: 3px; }
 .foot-cols { display: grid; gap: 28px 40px; padding-top: 32px; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .foot-cols { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.8fr); } }
+/* three columns on the page's own column lines */
+@media (min-width: 720px) { .foot-cols { grid-template-columns: var(--cols); column-gap: 18px; } }
+@media (min-width: 720px) and (max-width: 1059px) { .foot-about { grid-column: 1 / -1; } }
 .foot-about p + p { margin-top: 8px; }
 .foot-about p:nth-child(2) { max-width: 30ch; color: var(--ink-2); }
 .foot-brand { display: flex; align-items: center; font-weight: 600; font-size: 16px; color: var(--ink); }
