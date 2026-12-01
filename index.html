@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2GOzPZXNoeoD02OmiLNu9tWphy+aMflNoCSIqkRloS0='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="preload" as="image" imagesrcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" imagesizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
@@ -38,17 +39,23 @@
 </header>
 
 <main class="wrap">
-  <section class="intro" aria-labelledby="title">
-    <h1 id="title">kage-themes</h1>
-    <p class="byline">by <a href="https://github.com/roiyot26">Roi Yotvat</a></p>
-    <p class="lead">29 animated backdrops for the Claude desktop app, each one drawn in text characters. Pick one for a project and it plays behind the chat, by day or by night.</p>
-    <p class="intro-acts"><a class="cta primary" href="#themes">Browse 29 themes</a><a class="cta" href="#install">Install free</a></p>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Give Claude a change of scenery.</h1>
+    <p class="hero-sub">29 animated backdrops, drawn in text characters, for the Claude desktop app.</p>
+    <p class="intro-acts"><a class="cta primary" href="#install">Install free</a><a class="cta" href="#themes">Explore 29 themes</a></p>
+    <p class="byline">Made by <a href="https://github.com/roiyot26">Roi Yotvat</a></p>
+    <figure class="hero-shot">
+      <button type="button" class="shot-open" aria-label="Enlarge the screenshot of the app">
+        <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" width="2000" height="1102" fetchpriority="high" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
+      </button>
+    </figure>
   </section>
 
   <section class="sampler" aria-labelledby="sampler-h">
-    <h2 id="sampler-h" class="vh">Try one</h2>
+    <h2 id="sampler-h">Find your scene</h2>
+    <div class="sm-body">
     <div class="sm-frame">
-      <img class="sm-still" src="thumbs/kage-sumi-dark.webp" width="1280" height="720" alt="Kage Sumi, by night: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
+      <img class="sm-still" src="thumbs/kage-sumi-dark.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Kage Sumi, by night: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
       <img class="sm-live" alt="" aria-hidden="true" hidden>
     </div>
     <div class="sm-side">
@@ -56,17 +63,8 @@
       <div class="sm-tabs" role="group" aria-label="Show a scene"><button type="button" class="sm-tab" data-id="kage-sumi" data-title="Kage Sumi" data-blurb="A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night." aria-pressed="true">Kage Sumi</button><button type="button" class="sm-tab" data-id="lantern-rain" data-title="Lantern Rain" data-blurb="A rainy alley strung with lanterns, a cat on the sill. Grey morning by day, neon by night." aria-pressed="false">Lantern Rain</button><button type="button" class="sm-tab" data-id="city-pop" data-title="City Pop" data-blurb="An 80s neon city from a rooftop: signs, a train on the viaduct, light trails." aria-pressed="false">City Pop</button><button type="button" class="sm-tab" data-id="neon-grid" data-title="Neon Grid" data-blurb="A synthwave horizon: striped sun, wireframe mountains, an endless grid." aria-pressed="false">Neon Grid</button><button type="button" class="sm-tab" data-id="the-wall" data-title="The Wall" data-blurb="A colossal ice wall with watch fires and a dragon crossing the moon." aria-pressed="false">The Wall</button><button type="button" class="sm-tab" data-id="christmas-eve" data-title="Christmas Eve" data-blurb="Santa&#39;s sleigh across the moon over a snowy village of chimneys and gifts." aria-pressed="false">Christmas Eve</button><button type="button" class="sm-tab" data-id="hive" data-title="Hive" data-blurb="Honeycomb, crawling bees and dripping honey. At night the honey glows like lamps." aria-pressed="false">Hive</button><button type="button" class="sm-tab" data-id="night-train" data-title="Night Train" data-blurb="The view from a moving carriage: fields, poles and a moon that keeps pace." aria-pressed="false">Night Train</button></div>
       <span class="dn sm-dn" role="group" aria-label="The sample by day or by night"><button type="button" data-mode="light" aria-pressed="false" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span class="vh">Day</span></button><button type="button" data-mode="dark" aria-pressed="false" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg><span class="vh">Night</span></button></span>
     </div>
-    <div class="cmd-row sm-cmd"><code>/kage-themes kage-sumi</code><button type="button" class="icon-btn" data-copy="/kage-themes kage-sumi" aria-label="Copy /kage-themes kage-sumi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button></div>
-    <p class="sm-note">Type this in a session of a project, after the one-time <a href="#install">install</a>.</p>
     </div>
-  </section>
-
-  <section class="inapp" aria-labelledby="inapp-h">
-    <h2 id="inapp-h">how it looks in the app</h2>
-    <p>the scene frames your chat - busy at the edges, calm where you read.</p>
-    <figure class="inapp-shot">
-      <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1280px) 1216px, (min-width: 760px) calc(100vw - 64px), calc(100vw - 32px)" width="2000" height="1102" loading="lazy" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
-    </figure>
+    </div>
   </section>
 
   <section class="themes" id="themes" aria-label="Themes">
@@ -1073,6 +1071,11 @@
     </div>
   </div>
 </footer>
+
+<dialog class="shot-dlg" aria-label="The app with the Gargoyle theme, enlarged">
+  <img alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle." srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="100vw" width="2000" height="1102" loading="lazy" decoding="async">
+  <button type="button" class="icon-btn shot-close" aria-label="Close">✕</button>
+</dialog>
 
 <dialog class="sheet-dlg" aria-labelledby="dlg-title">
   <div class="dlg-media"><img class="dlg-img" alt=""></div>

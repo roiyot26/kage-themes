@@ -213,10 +213,9 @@
   const smStill = $('.sm-still')
   const smLive = $('.sm-live')
   const smDn = $('.sm-dn')
-  const smCmd = $('.sm-cmd')
   let smTab = $('.sm-tab[aria-pressed="true"]')
   let smMode = pageMode()
-  let smSeen = true
+  let smSeen = false // it sits below the hero now: it plays once it scrolls into view
   let dialogOpen = false
   let smTicket = 0
   let rollLive = false // the rolled theme is playing: the sampler rests
@@ -243,10 +242,6 @@
   function smShow(tab) {
     smTab = tab
     for (const t of $$('.sm-tab')) t.setAttribute('aria-pressed', String(t === tab))
-    $('code', smCmd).textContent = `/kage-themes ${tab.dataset.id}`
-    const copyBtn = $('[data-copy]', smCmd)
-    copyBtn.dataset.copy = `/kage-themes ${tab.dataset.id}`
-    copyBtn.setAttribute('aria-label', `Copy /kage-themes ${tab.dataset.id}`)
     smSync(true)
   }
   $('.sm-tabs').addEventListener('click', e => {
@@ -421,6 +416,17 @@
   })
 
   setAll(pageMode())
+
+  // ---------------------------------------------------------------- the hero screenshot, enlarged on request
+
+  const shotDlg = $('.shot-dlg')
+  if (shotDlg) {
+    const opener = $('.shot-open')
+    opener.addEventListener('click', () => shotDlg.showModal())
+    $('.shot-close', shotDlg).addEventListener('click', () => shotDlg.close())
+    shotDlg.addEventListener('click', e => { if (e.target === shotDlg || e.target.tagName === 'IMG') shotDlg.close() })
+    shotDlg.addEventListener('close', () => opener.focus({ preventScroll: true }))
+  }
 
   // ---------------------------------------------------------------- terminal colours: one app, one button per card
 

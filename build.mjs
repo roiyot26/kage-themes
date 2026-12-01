@@ -559,6 +559,7 @@ function page(list, terminal) {
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <!--CSP-->
+<link rel="preload" as="image" imagesrcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" imagesizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
@@ -585,17 +586,23 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
 </header>
 
 <main class="wrap">
-  <section class="intro" aria-labelledby="title">
-    <h1 id="title">kage-themes</h1>
-    <p class="byline">by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
-    <p class="lead">${n} animated backdrops for the Claude desktop app, each one drawn in text characters. Pick one for a project and it plays behind the chat, by day or by night.</p>
-    <p class="intro-acts"><a class="cta primary" href="#themes">Browse ${n} themes</a><a class="cta" href="#install">Install free</a></p>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Give Claude a change of scenery.</h1>
+    <p class="hero-sub">${n} animated backdrops, drawn in text characters, for the Claude desktop app.</p>
+    <p class="intro-acts"><a class="cta primary" href="#install">Install free</a><a class="cta" href="#themes">Explore ${n} themes</a></p>
+    <p class="byline">Made by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
+    <figure class="hero-shot">
+      <button type="button" class="shot-open" aria-label="Enlarge the screenshot of the app">
+        <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" width="2000" height="1102" fetchpriority="high" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
+      </button>
+    </figure>
   </section>
 
   <section class="sampler" aria-labelledby="sampler-h">
-    <h2 id="sampler-h" class="vh">Try one</h2>
+    <h2 id="sampler-h">Find your scene</h2>
+    <div class="sm-body">
     <div class="sm-frame">
-      <img class="sm-still" src="thumbs/${esc(sample[0].id)}-dark.webp" width="1280" height="720" alt="${esc(sample[0].title)}, by night: ${esc(sample[0].blurb)}">
+      <img class="sm-still" src="thumbs/${esc(sample[0].id)}-dark.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(sample[0].title)}, by night: ${esc(sample[0].blurb)}">
       <img class="sm-live" alt="" aria-hidden="true" hidden>
     </div>
     <div class="sm-side">
@@ -603,17 +610,8 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
       <div class="sm-tabs" role="group" aria-label="Show a scene">${sample.map((t, k) => `<button type="button" class="sm-tab" data-id="${esc(t.id)}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" aria-pressed="${k === 0}">${esc(t.title)}</button>`).join('')}</div>
       ${dn('The sample by day or by night', 'sm-dn')}
     </div>
-    <div class="cmd-row sm-cmd"><code>/kage-themes ${esc(sample[0].id)}</code><button type="button" class="icon-btn" data-copy="/kage-themes ${esc(sample[0].id)}" aria-label="Copy /kage-themes ${esc(sample[0].id)}">${icon.copy}</button></div>
-    <p class="sm-note">Type this in a session of a project, after the one-time <a href="#install">install</a>.</p>
     </div>
-  </section>
-
-  <section class="inapp" aria-labelledby="inapp-h">
-    <h2 id="inapp-h">how it looks in the app</h2>
-    <p>the scene frames your chat - busy at the edges, calm where you read.</p>
-    <figure class="inapp-shot">
-      <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1280px) 1216px, (min-width: 760px) calc(100vw - 64px), calc(100vw - 32px)" width="2000" height="1102" loading="lazy" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
-    </figure>
+    </div>
   </section>
 
   <section class="themes" id="themes" aria-label="Themes">
@@ -757,6 +755,11 @@ ${terminal ? `
     </div>
   </div>
 </footer>
+
+<dialog class="shot-dlg" aria-label="The app with the Gargoyle theme, enlarged">
+  <img alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle." srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="100vw" width="2000" height="1102" loading="lazy" decoding="async">
+  <button type="button" class="icon-btn shot-close" aria-label="Close">✕</button>
+</dialog>
 
 <dialog class="sheet-dlg" aria-labelledby="dlg-title">
   <div class="dlg-media"><img class="dlg-img" alt=""></div>
