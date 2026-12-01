@@ -1,0 +1,23 @@
+{
+  "name": "lantern-rain",
+  "background": "#0d1124",
+  "foreground": "#e3e7ea",
+  "cursorColor": "#ffb03c",
+  "selectionBackground": "#2c3352",
+  "black": "#192034",
+  "red": "#ff4f70",
+  "green": "#a8dc72",
+  "yellow": "#ffb03c",
+  "blue": "#7f9ff0",
+  "purple": "#d08ae0",
+  "cyan": "#46d6c4",
+  "white": "#c4ced7",
+  "brightBlack": "#8996a3",
+  "brightRed": "#ff8590",
+  "brightGreen": "#d4f7ae",
+  "brightYellow": "#ffd889",
+  "brightBlue": "#b4c6ee",
+  "brightPurple": "#ebb6f4",
+  "brightCyan": "#8ff7e8",
+  "brightWhite": "#eef1f3"
+}

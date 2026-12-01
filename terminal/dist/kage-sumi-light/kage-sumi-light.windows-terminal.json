@@ -1,0 +1,23 @@
+{
+  "name": "kage-sumi-light",
+  "background": "#ece6da",
+  "foreground": "#1c1a17",
+  "cursorColor": "#b8421f",
+  "selectionBackground": "#d8c9ae",
+  "black": "#1c1a17",
+  "red": "#a81d42",
+  "green": "#566f12",
+  "yellow": "#7d5f0a",
+  "blue": "#2d5a85",
+  "purple": "#6b4f8f",
+  "cyan": "#1f6b63",
+  "white": "#d6cfc0",
+  "brightBlack": "#5e5950",
+  "brightRed": "#a8381c",
+  "brightGreen": "#2e6b40",
+  "brightYellow": "#9a5200",
+  "brightBlue": "#3d4f9a",
+  "brightPurple": "#8a3f6a",
+  "brightCyan": "#0e6b7c",
+  "brightWhite": "#ece6da"
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kage terminal themes</title>
+<!-- Generated into index.html by terminal/build.mjs. Edit template.html. -->
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 24px 16px; background: #7a7670; font: 14px/1.5 system-ui, sans-serif; color: #fff; }
+  main { display: grid; gap: 28px; max-width: 980px; margin: 0 auto; }
+  .win { border-radius: 10px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .bar b { margin-left: 8px; font-weight: 600; }
+  pre { margin: 0; padding: 14px 18px 18px; font: 13.5px/1.45 ui-monospace, "SF Mono", Menlo, Monaco, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .b { font-weight: 700; }
+  .cur { display: inline-block; width: .6em; }
+  .sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 0 18px 18px; font: 11px/1.3 ui-monospace, Menlo, monospace; }
+  .sw div { border-radius: 4px; padding: 26px 4px 4px; text-align: center; border: 1px solid rgba(128,128,128,.35); }
+  @media (max-width: 640px) { .sw { grid-template-columns: repeat(4, 1fr); } pre { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main id="out"></main>
+<script>
+const PALETTES = {
+ "kage-sumi-dark": {
+  "name": "kage-sumi-dark",
+  "variant": "dark",
+  "description": "An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor.",
+  "background": "#141312",
+  "foreground": "#ece8df",
+  "cursor": "#e0562e",
+  "cursorText": "#141312",
+  "selectionBackground": "#3a332c",
+  "selectionForeground": "#ece8df",
+  "black": "#22211e",
+  "red": "#e04a6e",
+  "green": "#a8cc6a",
+  "yellow": "#dba548",
+  "blue": "#7f9fc8",
+  "magenta": "#b394d6",
+  "cyan": "#5fb8ab",
+  "white": "#c7c2b7",
+  "brightBlack": "#8a857b",
+  "brightRed": "#ff6a6a",
+  "brightGreen": "#ccf0a4",
+  "brightYellow": "#ffd27a",
+  "brightBlue": "#a9c6ef",
+  "brightMagenta": "#d6b4f0",
+  "brightCyan": "#8fe0d2",
+  "brightWhite": "#f7f3ea"
+ },
+ "kage-sumi-light": {
+  "name": "kage-sumi-light",
+  "variant": "light",
+  "description": "Washi paper and sumi ink by day, a vermilion hanko seal for the cursor.",
+  "background": "#ece6da",
+  "foreground": "#1c1a17",
+  "cursor": "#b8421f",
+  "cursorText": "#f8f5ee",
+  "selectionBackground": "#d8c9ae",
+  "selectionForeground": "#1c1a17",
+  "black": "#1c1a17",
+  "red": "#a81d42",
+  "green": "#566f12",
+  "yellow": "#7d5f0a",
+  "blue": "#2d5a85",
+  "magenta": "#6b4f8f",
+  "cyan": "#1f6b63",
+  "white": "#d6cfc0",
+  "brightBlack": "#5e5950",
+  "brightRed": "#a8381c",
+  "brightGreen": "#2e6b40",
+  "brightYellow": "#9a5200",
+  "brightBlue": "#3d4f9a",
+  "brightMagenta": "#8a3f6a",
+  "brightCyan": "#0e6b7c",
+  "brightWhite": "#ece6da"
+ },
+ "lantern-rain": {
+  "name": "lantern-rain",
+  "variant": "dark",
+  "description": "A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles.",
+  "background": "#0d1124",
+  "foreground": "#e3e7ea",
+  "cursor": "#ffb03c",
+  "cursorText": "#0d1124",
+  "selectionBackground": "#2c3352",
+  "selectionForeground": "#eef1f3",
+  "black": "#192034",
+  "red": "#ff4f70",
+  "green": "#a8dc72",
+  "yellow": "#ffb03c",
+  "blue": "#7f9ff0",
+  "magenta": "#d08ae0",
+  "cyan": "#46d6c4",
+  "white": "#c4ced7",
+  "brightBlack": "#8996a3",
+  "brightRed": "#ff8590",
+  "brightGreen": "#d4f7ae",
+  "brightYellow": "#ffd889",
+  "brightBlue": "#b4c6ee",
+  "brightMagenta": "#ebb6f4",
+  "brightCyan": "#8ff7e8",
+  "brightWhite": "#eef1f3"
+ },
+ "neon-grid": {
+  "name": "neon-grid",
+  "variant": "dark",
+  "description": "Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun.",
+  "background": "#140924",
+  "foreground": "#f1e7f8",
+  "cursor": "#ff2bd1",
+  "cursorText": "#140924",
+  "selectionBackground": "#4a2288",
+  "selectionForeground": "#ffffff",
+  "black": "#2a1640",
+  "red": "#ff4d6d",
+  "green": "#4ff0a6",
+  "yellow": "#ff9a3c",
+  "blue": "#7f8cff",
+  "magenta": "#ff5ee0",
+  "cyan": "#3fe6ff",
+  "white": "#d9cbe8",
+  "brightBlack": "#8f7cb0",
+  "brightRed": "#ff6a92",
+  "brightGreen": "#9dffcf",
+  "brightYellow": "#ffd84a",
+  "brightBlue": "#aab3ff",
+  "brightMagenta": "#ff9cef",
+  "brightCyan": "#9ff2ff",
+  "brightWhite": "#ffffff"
+ }
+}
+const ORDER = ['black','red','green','yellow','blue','magenta','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite']
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+
+function render(p) {
+  // c(role, text, bold) -> span in that ANSI colour
+  const c = (role, t, bold) => `<span class="${bold ? 'b' : ''}" style="color:${p[role]}">${esc(t)}</span>`
+  const sel = (t) => `<span style="background:${p.selectionBackground};color:${p.selectionForeground}">${esc(t)}</span>`
+  const prompt = (cmd) => `${c('green', 'roi@kage', true)} ${c('blue', '~/dev/kage-themes', true)} ${c('magenta', '(terminal)')} ${c('foreground', '$')} ${esc(cmd)}`
+  const lines = [
+    prompt('ls --color -F'),
+    `${c('blue', 'docs/', true)}  ${c('blue', 'hooks/', true)}  ${c('green', 'build.mjs*', true)}  ${c('green', 'check.mjs*', true)}  ${c('cyan', 'latest@', true)} -> dist/  ${c('red', 'backup.tar.gz', true)}  README.md  notes.txt`,
+    '',
+    prompt('git status'),
+    'On branch terminal',
+    'Changes to be committed:',
+    `  ${c('brightBlack', '(use "git restore --staged <file>..." to unstage)')}`,
+    `\t${c('green', 'new file:   terminal/build.mjs')}`,
+    'Changes not staged for commit:',
+    `\t${c('red', 'modified:   README.md')}`,
+    'Untracked files:',
+    `\t${c('red', 'terminal/dist/')}`,
+    '',
+    prompt('git diff README.md'),
+    c('foreground', 'diff --git a/README.md b/README.md', true),
+    c('foreground', '--- a/README.md', true),
+    c('foreground', '+++ b/README.md', true),
+    `${c('cyan', '@@ -12,6 +12,7 @@')} ## Themes`,
+    ' Each scene ships a Claude Code colour theme.',
+    c('red', '-Terminal palettes are not included yet.'),
+    c('green', '+Terminal palettes live in terminal/, one per scene.'),
+    c('green', '+Run `node terminal/build.mjs` to rebuild every format.'),
+    '',
+    prompt('node terminal/build.mjs'),
+    `${c('red', 'error:', true)} palettes/draft.json: missing brightCyan`,
+    `${c('yellow', 'warning:', true)} Terminal.app profile skipped (needs macOS)`,
+    `${c('blue', 'info:', true)} 4 palettes, 36 files in ${c('brightBlue', 'terminal/dist/')}`,
+    `${c('green', 'ok', true)} all checks passed  ${c('brightBlack', '# bright black is the comment colour')}`,
+    `${c('magenta', 'pro')} ${c('brightMagenta', 'bright magenta')} ${c('brightCyan', 'bright cyan')} ${c('brightYellow', 'bright yellow')} ${c('brightRed', 'bright red')} ${c('brightGreen', 'bright green')}`,
+    `${esc('selected text:')} ${sel(' this span is the selection colour ')}`,
+    `${prompt('')}<span class="cur" style="background:${p.cursor};color:${p.cursorText}">k</span>`,
+  ]
+  const sw = ORDER.map((k, i) => {
+    const n = parseInt(p[k].slice(1), 16)
+    const y = 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)
+    return `<div style="background:${p[k]};color:${y > 140 ? '#111' : '#f5f5f5'}">${i} ${k}<br>${p[k]}</div>`
+  }).join('')
+  const barBg = p.variant === 'dark' ? p.black : p.white
+  return `<section class="win" style="background:${p.background};color:${p.foreground}">
+    <div class="bar" style="background:${barBg};color:${p.foreground}">
+      <span class="dot" style="background:${p.red}"></span><span class="dot" style="background:${p.yellow}"></span><span class="dot" style="background:${p.green}"></span>
+      <b>${p.name}</b><span style="opacity:.75">${p.variant} - ${esc(p.description)}</span>
+    </div>
+    <pre>${lines.join('\n')}</pre>
+    <div class="sw">${sw}</div>
+  </section>`
+}
+
+const want = new URLSearchParams(location.search).get('theme')
+const names = want ? [want] : Object.keys(PALETTES)
+document.getElementById('out').innerHTML = names.filter((n) => PALETTES[n]).map((n) => render(PALETTES[n])).join('')
+if (want) document.body.style.padding = '0', document.querySelector('main').style.maxWidth = 'none', document.body.style.background = PALETTES[want]?.background
+</script>
+</body>
+</html>

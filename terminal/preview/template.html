@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kage terminal themes</title>
+<!-- Generated into index.html by terminal/build.mjs. Edit template.html. -->
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 24px 16px; background: #7a7670; font: 14px/1.5 system-ui, sans-serif; color: #fff; }
+  main { display: grid; gap: 28px; max-width: 980px; margin: 0 auto; }
+  .win { border-radius: 10px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .bar b { margin-left: 8px; font-weight: 600; }
+  pre { margin: 0; padding: 14px 18px 18px; font: 13.5px/1.45 ui-monospace, "SF Mono", Menlo, Monaco, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .b { font-weight: 700; }
+  .cur { display: inline-block; width: .6em; }
+  .sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 0 18px 18px; font: 11px/1.3 ui-monospace, Menlo, monospace; }
+  .sw div { border-radius: 4px; padding: 26px 4px 4px; text-align: center; border: 1px solid rgba(128,128,128,.35); }
+  @media (max-width: 640px) { .sw { grid-template-columns: repeat(4, 1fr); } pre { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main id="out"></main>
+<script>
+const PALETTES = /*PALETTES*/{}
+const ORDER = ['black','red','green','yellow','blue','magenta','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite']
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+
+function render(p) {
+  // c(role, text, bold) -> span in that ANSI colour
+  const c = (role, t, bold) => `<span class="${bold ? 'b' : ''}" style="color:${p[role]}">${esc(t)}</span>`
+  const sel = (t) => `<span style="background:${p.selectionBackground};color:${p.selectionForeground}">${esc(t)}</span>`
+  const prompt = (cmd) => `${c('green', 'roi@kage', true)} ${c('blue', '~/dev/kage-themes', true)} ${c('magenta', '(terminal)')} ${c('foreground', '$')} ${esc(cmd)}`
+  const lines = [
+    prompt('ls --color -F'),
+    `${c('blue', 'docs/', true)}  ${c('blue', 'hooks/', true)}  ${c('green', 'build.mjs*', true)}  ${c('green', 'check.mjs*', true)}  ${c('cyan', 'latest@', true)} -> dist/  ${c('red', 'backup.tar.gz', true)}  README.md  notes.txt`,
+    '',
+    prompt('git status'),
+    'On branch terminal',
+    'Changes to be committed:',
+    `  ${c('brightBlack', '(use "git restore --staged <file>..." to unstage)')}`,
+    `\t${c('green', 'new file:   terminal/build.mjs')}`,
+    'Changes not staged for commit:',
+    `\t${c('red', 'modified:   README.md')}`,
+    'Untracked files:',
+    `\t${c('red', 'terminal/dist/')}`,
+    '',
+    prompt('git diff README.md'),
+    c('foreground', 'diff --git a/README.md b/README.md', true),
+    c('foreground', '--- a/README.md', true),
+    c('foreground', '+++ b/README.md', true),
+    `${c('cyan', '@@ -12,6 +12,7 @@')} ## Themes`,
+    ' Each scene ships a Claude Code colour theme.',
+    c('red', '-Terminal palettes are not included yet.'),
+    c('green', '+Terminal palettes live in terminal/, one per scene.'),
+    c('green', '+Run `node terminal/build.mjs` to rebuild every format.'),
+    '',
+    prompt('node terminal/build.mjs'),
+    `${c('red', 'error:', true)} palettes/draft.json: missing brightCyan`,
+    `${c('yellow', 'warning:', true)} Terminal.app profile skipped (needs macOS)`,
+    `${c('blue', 'info:', true)} 4 palettes, 36 files in ${c('brightBlue', 'terminal/dist/')}`,
+    `${c('green', 'ok', true)} all checks passed  ${c('brightBlack', '# bright black is the comment colour')}`,
+    `${c('magenta', 'pro')} ${c('brightMagenta', 'bright magenta')} ${c('brightCyan', 'bright cyan')} ${c('brightYellow', 'bright yellow')} ${c('brightRed', 'bright red')} ${c('brightGreen', 'bright green')}`,
+    `${esc('selected text:')} ${sel(' this span is the selection colour ')}`,
+    `${prompt('')}<span class="cur" style="background:${p.cursor};color:${p.cursorText}">k</span>`,
+  ]
+  const sw = ORDER.map((k, i) => {
+    const n = parseInt(p[k].slice(1), 16)
+    const y = 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)
+    return `<div style="background:${p[k]};color:${y > 140 ? '#111' : '#f5f5f5'}">${i} ${k}<br>${p[k]}</div>`
+  }).join('')
+  const barBg = p.variant === 'dark' ? p.black : p.white
+  return `<section class="win" style="background:${p.background};color:${p.foreground}">
+    <div class="bar" style="background:${barBg};color:${p.foreground}">
+      <span class="dot" style="background:${p.red}"></span><span class="dot" style="background:${p.yellow}"></span><span class="dot" style="background:${p.green}"></span>
+      <b>${p.name}</b><span style="opacity:.75">${p.variant} - ${esc(p.description)}</span>
+    </div>
+    <pre>${lines.join('\n')}</pre>
+    <div class="sw">${sw}</div>
+  </section>`
+}
+
+const want = new URLSearchParams(location.search).get('theme')
+const names = want ? [want] : Object.keys(PALETTES)
+document.getElementById('out').innerHTML = names.filter((n) => PALETTES[n]).map((n) => render(PALETTES[n])).join('')
+if (want) document.body.style.padding = '0', document.querySelector('main').style.maxWidth = 'none', document.body.style.background = PALETTES[want]?.background
+</script>
+</body>
+</html>

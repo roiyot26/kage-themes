@@ -1,0 +1,23 @@
+{
+  "name": "neon-grid",
+  "background": "#140924",
+  "foreground": "#f1e7f8",
+  "cursorColor": "#ff2bd1",
+  "selectionBackground": "#4a2288",
+  "black": "#2a1640",
+  "red": "#ff4d6d",
+  "green": "#4ff0a6",
+  "yellow": "#ff9a3c",
+  "blue": "#7f8cff",
+  "purple": "#ff5ee0",
+  "cyan": "#3fe6ff",
+  "white": "#d9cbe8",
+  "brightBlack": "#8f7cb0",
+  "brightRed": "#ff6a92",
+  "brightGreen": "#9dffcf",
+  "brightYellow": "#ffd84a",
+  "brightBlue": "#aab3ff",
+  "brightPurple": "#ff9cef",
+  "brightCyan": "#9ff2ff",
+  "brightWhite": "#ffffff"
+}

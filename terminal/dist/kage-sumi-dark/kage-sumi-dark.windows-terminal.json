@@ -1,0 +1,23 @@
+{
+  "name": "kage-sumi-dark",
+  "background": "#141312",
+  "foreground": "#ece8df",
+  "cursorColor": "#e0562e",
+  "selectionBackground": "#3a332c",
+  "black": "#22211e",
+  "red": "#e04a6e",
+  "green": "#a8cc6a",
+  "yellow": "#dba548",
+  "blue": "#7f9fc8",
+  "purple": "#b394d6",
+  "cyan": "#5fb8ab",
+  "white": "#c7c2b7",
+  "brightBlack": "#8a857b",
+  "brightRed": "#ff6a6a",
+  "brightGreen": "#ccf0a4",
+  "brightYellow": "#ffd27a",
+  "brightBlue": "#a9c6ef",
+  "brightPurple": "#d6b4f0",
+  "brightCyan": "#8fe0d2",
+  "brightWhite": "#f7f3ea"
+}
