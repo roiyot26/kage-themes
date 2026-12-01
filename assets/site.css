@@ -101,9 +101,9 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .byline { margin-top: 10px; font-size: 14px; color: var(--ink-3); }
 .byline a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .byline a:hover { color: var(--red-ink); text-decoration-color: currentColor; }
-.hero-shot { margin: 24px auto 0; width: min(1000px, 100%, max(560px, calc((100svh - 340px) * 2000 / 1102))); }
+.hero-shot { margin: 24px auto 0; width: min(1000px, 100%, max(560px, calc((100svh - 340px) * 2000 / 1132))); }
 .shot-open { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sunk); cursor: zoom-in; }
-.shot-open img { width: 100%; height: auto; aspect-ratio: 2000 / 1102; }
+.shot-open img { width: 100%; height: auto; aspect-ratio: 2000 / 1132; }
 .shot-open:focus-visible { outline-offset: 3px; }
 @media (max-width: 759px) {
   .hero h1 { font-size: 36px; line-height: 40px; }

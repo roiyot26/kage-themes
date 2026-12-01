@@ -593,7 +593,7 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
     <p class="byline">Made by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
     <figure class="hero-shot">
       <button type="button" class="shot-open" aria-label="Enlarge the screenshot of the app">
-        <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" width="2000" height="1102" fetchpriority="high" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
+        <img src="assets/shots/in-the-app-gargoyle-1000.webp" srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" width="2000" height="1132" fetchpriority="high" decoding="async" alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle.">
       </button>
     </figure>
   </section>
@@ -757,7 +757,7 @@ ${terminal ? `
 </footer>
 
 <dialog class="shot-dlg" aria-label="The app with the Gargoyle theme, enlarged">
-  <img alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle." srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="100vw" width="2000" height="1102" loading="lazy" decoding="async">
+  <img alt="The Claude desktop app with the Gargoyle theme: a gothic cathedral and a stone gargoyle at the edges, the chat in a calm middle." srcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" sizes="100vw" width="2000" height="1132" loading="lazy" decoding="async">
   <button type="button" class="icon-btn shot-close" aria-label="Close">✕</button>
 </dialog>
 
