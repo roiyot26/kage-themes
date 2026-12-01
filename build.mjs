@@ -497,7 +497,6 @@ function page(list) {
         <h2 id="fc-1">kage-themes</h2>
         <ul>
           <li><a href="${REPO_URL}">Source on GitHub</a></li>
-          <li><a href="${REPO_URL}" data-stars>Star on GitHub<span class="star-n" hidden></span></a></li>
           <li><a href="${IDEA_URL}" target="_blank" rel="noopener">Ask for a theme</a></li>
           <li><a href="#install">Install</a></li>
         </ul>
