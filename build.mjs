@@ -267,8 +267,34 @@ function glyphStats(svg) {
 }
 
 
+// ------------------------------------------------------------------ the ninja, up close
+
+/**
+ * The Kage Sumi ninja's standing pose, read from the scene source (the first pose family in forest.ts, the rows
+ * shown in 'idle'), so the close-up is the real glyphs. Each row keeps its colour role: H headband, W belt, n body.
+ * Returns null when the source no longer has that shape; the page then leaves the figure out.
+ */
+function ninjaCloseUp() {
+  let src
+  try { src = readFileSync(join(REPO, 'hooks/scenes/kage-sumi/forest.ts'), 'utf8') } catch { return null }
+  const at = src.indexOf('const FAMS')
+  if (at < 0) return null
+  const start = src.indexOf('rows: [', at)
+  const end = src.indexOf('],', start)
+  if (start < 0 || end < 0) return null
+  const rows = []
+  const re = /\{\s*role:\s*'(\w)',\s*r:\s*(\d+),\s*s:\s*(?:'([^']*)'|String\.raw`([^`]*)`),\s*poses:\s*(UP|\[[^\]]*\])\s*\}/g
+  for (const m of src.slice(start, end + 2).matchAll(re)) {
+    if (m[5] !== 'UP' && !/'idle'/.test(m[5])) continue
+    rows[Number(m[2])] = { role: m[1].toLowerCase(), s: (m[3] ?? m[4]).replace(/\s+$/, '') }
+  }
+  if (rows.length < 3 || [...rows].some(r => !r)) return null
+  return { rows, html: rows.map(r => `<span class="r-${r.role}">${esc(r.s)}</span>`).join('\n') }
+}
+
 function page(list) {
   const n = list.length
+  const closeUp = ninjaCloseUp()
   const held = list.filter(t => t.held)
   const mono = existsSync(join(SITE, MONO_LOCAL)) ? MONO_LOCAL : MONO_CDN
   const pad2 = i => String(i).padStart(2, '0')
@@ -385,10 +411,16 @@ function page(list) {
 
   <section class="made" id="made" aria-labelledby="made-h">
     <h2 id="made-h">How it was made</h2>
-    <div class="made-grid">
-      <p>Every scene is one SVG file built from text characters: blocks, box lines, plain ASCII and a few symbols, the way old terminals drew pictures. Plain CSS animation moves them; there is no video and no canvas.</p>
-      <p>Each one draws a day picture and a night picture, and shows the one that matches the app's own light or dark mode. Nothing changes your mode.</p>
-      <p>${cap(numberWords(held.length))} of them, ${joinAnd(held.map(t => t.title))}, are still pictures on purpose. Their text is laid along curves, and the app does not animate text on curves, so they hold still here too.</p>
+    <div class="made-in">
+      <div class="made-text">
+        <p>every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place.</p>
+        <p>each one has a day picture and a night picture and shows the one that matches the app's light or dark mode. it never changes your mode.</p>
+        <p>the ones tagged still on purpose hold still because their text runs along curves, and the app does not animate text on curves.</p>
+      </div>${closeUp ? `
+      <figure class="closeup">
+        <pre class="closeup-art" role="img" aria-label="The Kage Sumi ninja drawn in ${closeUp.rows.length} rows of text characters">${closeUp.html}</pre>
+        <figcaption>the ninja, up close: ${numberWords(closeUp.rows.length)} rows of plain characters, as they stand in Kage Sumi</figcaption>
+      </figure>` : ''}
     </div>
   </section>
 
@@ -404,15 +436,17 @@ function page(list) {
       <li>The backdrops draw in the Claude desktop app only.</li>
       <li>A theme is picked once per project, not for all projects at once.</li>
       <li>Keep one theme plugin enabled at a time.</li>
-      <li>${cap(numberWords(held.length))} are still pictures, by design.</li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><span class="seal small" aria-hidden="true">影</span>kage-themes, by Roi Yotvat. <a href="${REPO_URL}">Source on GitHub</a>.</p>
-    <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+    <span class="seal foot-seal" aria-hidden="true">影</span>
+    <div class="foot-text">
+      <p class="foot-main">kage-themes, by Roi Yotvat. <a href="${REPO_URL}">Source on GitHub</a>.</p>
+      <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+    </div>
   </div>
 </footer>
 

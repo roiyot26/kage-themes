@@ -532,10 +532,20 @@
 
   <section class="made" id="made" aria-labelledby="made-h">
     <h2 id="made-h">How it was made</h2>
-    <div class="made-grid">
-      <p>Every scene is one SVG file built from text characters: blocks, box lines, plain ASCII and a few symbols, the way old terminals drew pictures. Plain CSS animation moves them; there is no video and no canvas.</p>
-      <p>Each one draws a day picture and a night picture, and shows the one that matches the app's own light or dark mode. Nothing changes your mode.</p>
-      <p>Four of them, Isobar, Escapement, Orbit and Event Horizon, are still pictures on purpose. Their text is laid along curves, and the app does not animate text on curves, so they hold still here too.</p>
+    <div class="made-in">
+      <div class="made-text">
+        <p>every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place.</p>
+        <p>each one has a day picture and a night picture and shows the one that matches the app's light or dark mode. it never changes your mode.</p>
+        <p>the ones tagged still on purpose hold still because their text runs along curves, and the app does not animate text on curves.</p>
+      </div>
+      <figure class="closeup">
+        <pre class="closeup-art" role="img" aria-label="The Kage Sumi ninja drawn in 5 rows of text characters"><span class="r-h">~~==.==.</span>
+<span class="r-n">    |-o|</span>
+<span class="r-n">   /|##|\</span>
+<span class="r-w">    |==|</span>
+<span class="r-n">   _/  \_</span></pre>
+        <figcaption>the ninja, up close: five rows of plain characters, as they stand in Kage Sumi</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -551,15 +561,17 @@
       <li>The backdrops draw in the Claude desktop app only.</li>
       <li>A theme is picked once per project, not for all projects at once.</li>
       <li>Keep one theme plugin enabled at a time.</li>
-      <li>Four are still pictures, by design.</li>
     </ul>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><span class="seal small" aria-hidden="true">影</span>kage-themes, by Roi Yotvat. <a href="https://github.com/roiyot26/kage-themes">Source on GitHub</a>.</p>
-    <p><a href="https://github.com/roiyot26/kage-themes/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+    <span class="seal foot-seal" aria-hidden="true">影</span>
+    <div class="foot-text">
+      <p class="foot-main">kage-themes, by Roi Yotvat. <a href="https://github.com/roiyot26/kage-themes">Source on GitHub</a>.</p>
+      <p><a href="https://github.com/roiyot26/kage-themes/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+    </div>
   </div>
 </footer>
 

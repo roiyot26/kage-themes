@@ -160,8 +160,22 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 .made, section.install { margin-top: clamp(56px, 7vw, 88px); padding-top: 24px; border-top: 1px solid var(--line); }
 .made h2, section.install h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-.made-grid { margin-top: 14px; display: grid; gap: 14px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); color: var(--ink-2); }
-section.install { max-width: 760px; }
+.made-in { margin-top: 16px; display: grid; gap: 28px 56px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .made-in { grid-template-columns: minmax(0, 62ch) auto; justify-content: start; } }
+.made-text { max-width: 62ch; color: var(--ink-2); font-size: 16.5px; }
+.made-text p + p { margin-top: 12px; }
+.closeup { margin: 0; min-width: 0; }
+.closeup-art {
+  margin: 0; padding: 28px 36px; overflow-x: auto;
+  font-family: var(--mono); font-size: 44px; line-height: 1; white-space: pre; letter-spacing: 0;
+  background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; color: var(--ink);
+}
+@media (min-width: 900px) { .closeup-art { font-size: 55px; } }
+@media (max-width: 420px) { .closeup-art { font-size: 33px; padding: 22px; } }
+.closeup-art .r-h { color: var(--red); }
+.closeup-art .r-w { color: var(--amber); }
+.closeup figcaption { margin-top: 8px; font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--ink-3); max-width: 44ch; }
+section.install > * { max-width: 760px; }
 section.install > p { margin-top: 14px; color: var(--ink-2); }
 section.install > p code { font-size: 11px; background: var(--sunk); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
 .cmd-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--card); }
@@ -173,22 +187,37 @@ section.install > p code { font-size: 11px; background: var(--sunk); padding: 2p
 .good-to-know li { padding-left: 18px; position: relative; }
 .good-to-know li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 2px; background: var(--red); }
 
-.foot { margin-top: clamp(64px, 8vw, 104px); border-top: 1px solid var(--line); padding-block: 24px 40px; font-size: 14px; color: var(--ink-3); }
-.foot-in { display: grid; gap: 6px; }
-.foot p:first-child { display: flex; align-items: center; flex-wrap: wrap; color: var(--ink-2); }
+.foot { margin-top: clamp(64px, 8vw, 104px); padding-bottom: 48px; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+.foot-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+/* The rule sits on the page's own column, like the section rules above it. */
+.foot-in::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--line); margin-bottom: 28px; }
+.foot-seal { margin-right: 0; width: 34px; height: 34px; font-size: 19px; }
+.foot-text { display: grid; gap: 2px; }
+.foot-main { color: var(--ink-2); }
+.foot a { text-decoration-color: var(--line-2); }
+@media (max-width: 599px) { .foot-in { align-items: start; } }
 
 /* ------------------------------------------------------------ the dialog: preview and install in one */
 
 .sheet-dlg {
-  width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
-  border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink); overflow: auto;
+  /* A column that never leaves the viewport: the scene shrinks first, then the text scrolls inside. */
+  width: min(960px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px);
+  margin: auto; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink);
+  overflow: hidden;
 }
+.sheet-dlg[open] { display: flex; flex-direction: column; }
 .sheet-dlg::backdrop { background: rgba(29, 26, 22, 0.55); }
-.sheet-dlg[data-kind="install"] { width: min(560px, calc(100vw - 32px)); }
+.sheet-dlg[data-kind="install"] { width: min(560px, calc(100vw - 48px)); }
 .sheet-dlg[data-kind="install"] .dlg-media, .sheet-dlg[data-kind="install"] .dlg-preview-only { display: none; }
-.dlg-media { aspect-ratio: 16 / 9; background: var(--sunk); border-bottom: 1px solid var(--line); max-height: calc(100dvh - 300px); }
-.dlg-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.dlg-body { padding: 18px 20px 20px; }
+.dlg-media {
+  position: relative; flex: 0 3 auto; width: 100%; aspect-ratio: 16 / 9; min-height: 120px; overflow: hidden;
+  background: var(--sunk); border-bottom: 1px solid var(--line);
+}
+/* The scene is laid over the whole box, so it fills it at any width and only crops when the box gets shorter. */
+.dlg-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.dlg-body { flex: 1 1 auto; min-height: 180px; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 20px; }
 .dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .dlg-head h2 { font-size: 20px; font-weight: 600; }
 .dlg-desc { margin-top: 8px; color: var(--ink-2); }
@@ -196,6 +225,6 @@ section.install > p code { font-size: 11px; background: var(--sunk); padding: 2p
 .dlg-nav { display: flex; gap: 4px; }
 .dlg-how { margin-top: 16px; font-size: 14px; color: var(--ink-2); }
 .small { margin-top: 12px; font-size: 13px; color: var(--ink-3); }
-@media (max-width: 599px) { .sheet-dlg { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0; border-radius: 0; border-inline: 0; } }
+@media (max-width: 599px) { .sheet-dlg { width: 100vw; max-width: 100vw; max-height: 100vh; max-height: 100dvh; margin: auto 0; border-radius: 0; border-inline: 0; } }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
