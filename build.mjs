@@ -589,7 +589,7 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Give Claude a change of scenery.</h1>
     <p class="hero-sub">${n} animated backdrops, drawn in text characters, for the Claude desktop app.</p>
-    <p class="intro-acts"><a class="cta primary" href="#install">Install free</a><a class="cta" href="#themes">Explore ${n} themes</a></p>
+    <p class="intro-acts"><a class="cta primary" href="#install">Install free</a><a class="cta" href="#themes">Explore all themes</a></p>
     <p class="byline">Made by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
     <figure class="hero-shot">
       <button type="button" class="shot-open" aria-label="Enlarge the screenshot of the app">
