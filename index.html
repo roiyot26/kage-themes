@@ -11,11 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
-<link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Departure Mono";src:url("assets/fonts/DepartureMono-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2GOzPZXNoeoD02OmiLNu9tWphy+aMflNoCSIqkRloS0='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
@@ -553,7 +550,7 @@
         <p class="term-for"><label for="term-scheme">Theme</label> <select id="term-scheme"><option value="kage-sumi-light">kage-sumi-light</option><option value="kage-sumi-dark">kage-sumi-dark</option><option value="isobar-light">isobar-light</option><option value="isobar-dark">isobar-dark</option><option value="weft-light">weft-light</option><option value="city-pop-light">city-pop-light</option><option value="city-pop-dark">city-pop-dark</option><option value="neon-grid">neon-grid</option><option value="lantern-rain">lantern-rain</option><option value="forge">forge</option><option value="glowfall">glowfall</option><option value="hive">hive</option></select></p>
         <div class="term-cmd-list" aria-live="polite"></div>
       </details>
-      <script type="application/json" id="term-data">{"site":"https://roiyot26.github.io/kage-themes/","cmds":{"vscode":{"none":"No command needed: use \u003cb>Copy for Cursor / VS Code\u003c/b> on a card and paste it as in the steps above."},"windows":{"none":"No command needed: use \u003cb>Get for Windows Terminal\u003c/b> on a card and paste it as in the steps above."},"mac":{"tested":true,"cmds":[["curl -fsSLo /tmp/{file:mac} {url:mac} && open /tmp/{file:mac}","Downloads the theme and opens it: Terminal adds it and opens a window in it."],["osascript -e 'tell application \"Terminal\" to set default settings to settings set \"{name}\"' -e 'tell application \"Terminal\" to set startup settings to settings set \"{name}\"'","Makes it the default for every new window."]]},"iterm2":{"cmds":[["curl -fsSLo /tmp/{file:iterm2} {url:iterm2} && open /tmp/{file:iterm2}","Downloads and imports it. Then pick it in Settings &gt; Profiles &gt; Colors &gt; Color Presets."]]},"ghostty":{"cmds":[["mkdir -p ~/.config/ghostty/themes && curl -fsSLo ~/.config/ghostty/themes/{file:ghostty} {url:ghostty} && echo 'theme = {name}' >> ~/.config/ghostty/config","Downloads it into the themes folder and sets it in your config. Reload the config to see it."]]},"warp":{"cmds":[["mkdir -p ~/.warp/themes && curl -fsSLo ~/.warp/themes/{file:warp} {url:warp}","Downloads it into the themes folder. Then pick it in Settings &gt; Appearance &gt; Themes."]]},"alacritty":{"cmds":[["mkdir -p ~/.config/alacritty && curl -fsSLo ~/.config/alacritty/{file:alacritty} {url:alacritty}","Downloads it next to your config."],["import = [\"~/.config/alacritty/{file:alacritty}\"]","Add this line under \u003ccode>[general]\u003c/code> in \u003ccode>alacritty.toml\u003c/code>."]]},"kitty":{"cmds":[["mkdir -p ~/.config/kitty && curl -fsSLo ~/.config/kitty/{file:kitty} {url:kitty} && echo 'include {file:kitty}' >> ~/.config/kitty/kitty.conf","Downloads it next to your config and includes it. Restart kitty or reload its config."]]}},"files":{"kage-sumi-light":{"mac":"kage-sumi-light.terminal","iterm2":"kage-sumi-light.itermcolors","ghostty":"kage-sumi-light","warp":"kage-sumi-light.warp.yaml","alacritty":"kage-sumi-light.alacritty.toml","kitty":"kage-sumi-light.kitty.conf","windows":"kage-sumi-light.windows-terminal.json"},"kage-sumi-dark":{"mac":"kage-sumi-dark.terminal","iterm2":"kage-sumi-dark.itermcolors","ghostty":"kage-sumi-dark","warp":"kage-sumi-dark.warp.yaml","alacritty":"kage-sumi-dark.alacritty.toml","kitty":"kage-sumi-dark.kitty.conf","windows":"kage-sumi-dark.windows-terminal.json"},"isobar-light":{"mac":"isobar-light.terminal","iterm2":"isobar-light.itermcolors","ghostty":"isobar-light","warp":"isobar-light.warp.yaml","alacritty":"isobar-light.alacritty.toml","kitty":"isobar-light.kitty.conf","windows":"isobar-light.windows-terminal.json"},"isobar-dark":{"mac":"isobar-dark.terminal","iterm2":"isobar-dark.itermcolors","ghostty":"isobar-dark","warp":"isobar-dark.warp.yaml","alacritty":"isobar-dark.alacritty.toml","kitty":"isobar-dark.kitty.conf","windows":"isobar-dark.windows-terminal.json"},"weft-light":{"mac":"weft-light.terminal","iterm2":"weft-light.itermcolors","ghostty":"weft-light","warp":"weft-light.warp.yaml","alacritty":"weft-light.alacritty.toml","kitty":"weft-light.kitty.conf","windows":"weft-light.windows-terminal.json"},"city-pop-light":{"mac":"city-pop-light.terminal","iterm2":"city-pop-light.itermcolors","ghostty":"city-pop-light","warp":"city-pop-light.warp.yaml","alacritty":"city-pop-light.alacritty.toml","kitty":"city-pop-light.kitty.conf","windows":"city-pop-light.windows-terminal.json"},"city-pop-dark":{"mac":"city-pop-dark.terminal","iterm2":"city-pop-dark.itermcolors","ghostty":"city-pop-dark","warp":"city-pop-dark.warp.yaml","alacritty":"city-pop-dark.alacritty.toml","kitty":"city-pop-dark.kitty.conf","windows":"city-pop-dark.windows-terminal.json"},"neon-grid":{"mac":"neon-grid.terminal","iterm2":"neon-grid.itermcolors","ghostty":"neon-grid","warp":"neon-grid.warp.yaml","alacritty":"neon-grid.alacritty.toml","kitty":"neon-grid.kitty.conf","windows":"neon-grid.windows-terminal.json"},"lantern-rain":{"mac":"lantern-rain.terminal","iterm2":"lantern-rain.itermcolors","ghostty":"lantern-rain","warp":"lantern-rain.warp.yaml","alacritty":"lantern-rain.alacritty.toml","kitty":"lantern-rain.kitty.conf","windows":"lantern-rain.windows-terminal.json"},"forge":{"mac":"forge.terminal","iterm2":"forge.itermcolors","ghostty":"forge","warp":"forge.warp.yaml","alacritty":"forge.alacritty.toml","kitty":"forge.kitty.conf","windows":"forge.windows-terminal.json"},"glowfall":{"mac":"glowfall.terminal","iterm2":"glowfall.itermcolors","ghostty":"glowfall","warp":"glowfall.warp.yaml","alacritty":"glowfall.alacritty.toml","kitty":"glowfall.kitty.conf","windows":"glowfall.windows-terminal.json"},"hive":{"mac":"hive.terminal","iterm2":"hive.itermcolors","ghostty":"hive","warp":"hive.warp.yaml","alacritty":"hive.alacritty.toml","kitty":"hive.kitty.conf","windows":"hive.windows-terminal.json"}}}</script>
+      <script type="application/json" id="term-data">{"site":"https://roiyot26.github.io/kage-themes/","cmds":{"vscode":{"none":"No command needed: use \u003cb>Copy for Cursor / VS Code\u003c/b> on a card and paste it as in the steps above."},"windows":{"none":"No command needed: use \u003cb>Get for Windows Terminal\u003c/b> on a card and paste it as in the steps above."},"mac":{"tested":true,"cmds":[["d=$(mktemp -d) && curl -fsSLo \"$d/{file:mac}\" {url:mac} && open \"$d/{file:mac}\"","Downloads the theme and opens it: Terminal adds it and opens a window in it."],["osascript -e 'tell application \"Terminal\" to set default settings to settings set \"{name}\"' -e 'tell application \"Terminal\" to set startup settings to settings set \"{name}\"'","Makes it the default for every new window."]]},"iterm2":{"cmds":[["d=$(mktemp -d) && curl -fsSLo \"$d/{file:iterm2}\" {url:iterm2} && open \"$d/{file:iterm2}\"","Downloads and imports it. Then pick it in Settings &gt; Profiles &gt; Colors &gt; Color Presets."]]},"ghostty":{"cmds":[["mkdir -p ~/.config/ghostty/themes && curl -fsSLo ~/.config/ghostty/themes/{file:ghostty} {url:ghostty} && { grep -qxF 'theme = {name}' ~/.config/ghostty/config 2>/dev/null || echo 'theme = {name}' >> ~/.config/ghostty/config; }","Downloads it into the themes folder and sets it in your config. Reload the config to see it."]]},"warp":{"cmds":[["mkdir -p ~/.warp/themes && curl -fsSLo ~/.warp/themes/{file:warp} {url:warp}","Downloads it into the themes folder. Then pick it in Settings &gt; Appearance &gt; Themes."]]},"alacritty":{"cmds":[["mkdir -p ~/.config/alacritty && curl -fsSLo ~/.config/alacritty/{file:alacritty} {url:alacritty}","Downloads it next to your config."],["import = [\"~/.config/alacritty/{file:alacritty}\"]","Add this line under \u003ccode>[general]\u003c/code> in \u003ccode>alacritty.toml\u003c/code>."]]},"kitty":{"cmds":[["mkdir -p ~/.config/kitty && curl -fsSLo ~/.config/kitty/{file:kitty} {url:kitty} && { grep -qxF 'include {file:kitty}' ~/.config/kitty/kitty.conf 2>/dev/null || echo 'include {file:kitty}' >> ~/.config/kitty/kitty.conf; }","Downloads it next to your config and includes it. Restart kitty or reload its config."]]}},"files":{"kage-sumi-light":{"mac":"kage-sumi-light.terminal","iterm2":"kage-sumi-light.itermcolors","ghostty":"kage-sumi-light","warp":"kage-sumi-light.warp.yaml","alacritty":"kage-sumi-light.alacritty.toml","kitty":"kage-sumi-light.kitty.conf","windows":"kage-sumi-light.windows-terminal.json"},"kage-sumi-dark":{"mac":"kage-sumi-dark.terminal","iterm2":"kage-sumi-dark.itermcolors","ghostty":"kage-sumi-dark","warp":"kage-sumi-dark.warp.yaml","alacritty":"kage-sumi-dark.alacritty.toml","kitty":"kage-sumi-dark.kitty.conf","windows":"kage-sumi-dark.windows-terminal.json"},"isobar-light":{"mac":"isobar-light.terminal","iterm2":"isobar-light.itermcolors","ghostty":"isobar-light","warp":"isobar-light.warp.yaml","alacritty":"isobar-light.alacritty.toml","kitty":"isobar-light.kitty.conf","windows":"isobar-light.windows-terminal.json"},"isobar-dark":{"mac":"isobar-dark.terminal","iterm2":"isobar-dark.itermcolors","ghostty":"isobar-dark","warp":"isobar-dark.warp.yaml","alacritty":"isobar-dark.alacritty.toml","kitty":"isobar-dark.kitty.conf","windows":"isobar-dark.windows-terminal.json"},"weft-light":{"mac":"weft-light.terminal","iterm2":"weft-light.itermcolors","ghostty":"weft-light","warp":"weft-light.warp.yaml","alacritty":"weft-light.alacritty.toml","kitty":"weft-light.kitty.conf","windows":"weft-light.windows-terminal.json"},"city-pop-light":{"mac":"city-pop-light.terminal","iterm2":"city-pop-light.itermcolors","ghostty":"city-pop-light","warp":"city-pop-light.warp.yaml","alacritty":"city-pop-light.alacritty.toml","kitty":"city-pop-light.kitty.conf","windows":"city-pop-light.windows-terminal.json"},"city-pop-dark":{"mac":"city-pop-dark.terminal","iterm2":"city-pop-dark.itermcolors","ghostty":"city-pop-dark","warp":"city-pop-dark.warp.yaml","alacritty":"city-pop-dark.alacritty.toml","kitty":"city-pop-dark.kitty.conf","windows":"city-pop-dark.windows-terminal.json"},"neon-grid":{"mac":"neon-grid.terminal","iterm2":"neon-grid.itermcolors","ghostty":"neon-grid","warp":"neon-grid.warp.yaml","alacritty":"neon-grid.alacritty.toml","kitty":"neon-grid.kitty.conf","windows":"neon-grid.windows-terminal.json"},"lantern-rain":{"mac":"lantern-rain.terminal","iterm2":"lantern-rain.itermcolors","ghostty":"lantern-rain","warp":"lantern-rain.warp.yaml","alacritty":"lantern-rain.alacritty.toml","kitty":"lantern-rain.kitty.conf","windows":"lantern-rain.windows-terminal.json"},"forge":{"mac":"forge.terminal","iterm2":"forge.itermcolors","ghostty":"forge","warp":"forge.warp.yaml","alacritty":"forge.alacritty.toml","kitty":"forge.kitty.conf","windows":"forge.windows-terminal.json"},"glowfall":{"mac":"glowfall.terminal","iterm2":"glowfall.itermcolors","ghostty":"glowfall","warp":"glowfall.warp.yaml","alacritty":"glowfall.alacritty.toml","kitty":"glowfall.kitty.conf","windows":"glowfall.windows-terminal.json"},"hive":{"mac":"hive.terminal","iterm2":"hive.itermcolors","ghostty":"hive","warp":"hive.warp.yaml","alacritty":"hive.alacritty.toml","kitty":"hive.kitty.conf","windows":"hive.windows-terminal.json"}}}</script>
     </div>
     <ul class="term-grid">
       <li class="term-card" data-scheme="kage-sumi-light" data-files="{&quot;mac&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.terminal&quot;,&quot;iterm2&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.itermcolors&quot;,&quot;ghostty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light&quot;,&quot;warp&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.warp.yaml&quot;,&quot;alacritty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.alacritty.toml&quot;,&quot;kitty&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.kitty.conf&quot;,&quot;windows&quot;:&quot;terminal/kage-sumi-light/kage-sumi-light.windows-terminal.json&quot;}" data-vscode="&quot;workbench.colorCustomizations&quot;: {
@@ -580,7 +577,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#0e6b7c&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ece6da&quot;
 }">
-        <div class="term-shot" style="background:#ece6da"><img src="terminal/kage-sumi-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-light terminal colours: Washi paper and sumi ink by day, a vermilion hanko seal for the cursor."></div>
+        <div class="term-shot"><img src="terminal/kage-sumi-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-light terminal colours: Washi paper and sumi ink by day, a vermilion hanko seal for the cursor."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">light</span></p>
           <p class="term-id"><code>kage-sumi-light</code></p>
@@ -616,7 +613,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#8fe0d2&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f7f3ea&quot;
 }">
-        <div class="term-shot" style="background:#141312"><img src="terminal/kage-sumi-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-dark terminal colours: An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor."></div>
+        <div class="term-shot"><img src="terminal/kage-sumi-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The kage-sumi-dark terminal colours: An ink-stone night: warm black, rice-paper text, vermilion seal for the cursor."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Kage Sumi</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>kage-sumi-dark</code></p>
@@ -652,7 +649,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#146a8a&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f6f2e7&quot;
 }">
-        <div class="term-shot" style="background:#f6f2e7"><img src="terminal/isobar-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-light terminal colours: The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts."></div>
+        <div class="term-shot"><img src="terminal/isobar-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-light terminal colours: The printed weather chart: off-white paper, ink-blue isobars, red warm fronts and blue cold fronts."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">light</span></p>
           <p class="term-id"><code>isobar-light</code></p>
@@ -688,7 +685,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fe0ea&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#e4fbff&quot;
 }">
-        <div class="term-shot" style="background:#0b1626"><img src="terminal/isobar-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-dark terminal colours: The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor."></div>
+        <div class="term-shot"><img src="terminal/isobar-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The isobar-dark terminal colours: The radar screen: deep navy scope, pale cyan isolines, green and amber rain echoes, a cyan sweep cursor."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Isobar</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>isobar-dark</code></p>
@@ -724,7 +721,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#0f6a80&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f7f2e7&quot;
 }">
-        <div class="term-shot" style="background:#f7f2e7"><img src="terminal/weft-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The weft-light terminal colours: Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink."></div>
+        <div class="term-shot"><img src="terminal/weft-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The weft-light terminal colours: Cream wool on the loom: madder red, saffron and indigo threads, walnut-brown ink."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Weft</span><span class="term-variant">light</span></p>
           <p class="term-id"><code>weft-light</code></p>
@@ -760,7 +757,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#00727a&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#fdeee6&quot;
 }">
-        <div class="term-shot" style="background:#fdeee6"><img src="terminal/city-pop-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-light terminal colours: A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable."></div>
+        <div class="term-shot"><img src="terminal/city-pop-light.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-light terminal colours: A pastel sunset over the city: peach-pink paper, periwinkle ink, coral and mint, deepened to stay readable."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">light</span></p>
           <p class="term-id"><code>city-pop-light</code></p>
@@ -796,7 +793,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#a0fff4&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ffffff&quot;
 }">
-        <div class="term-shot" style="background:#170c30"><img src="terminal/city-pop-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-dark terminal colours: City pop after dark: deep plum night, magenta and cyan neon signs, amber windows."></div>
+        <div class="term-shot"><img src="terminal/city-pop-dark.webp" width="800" height="688" loading="lazy" decoding="async" alt="The city-pop-dark terminal colours: City pop after dark: deep plum night, magenta and cyan neon signs, amber windows."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">City Pop</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>city-pop-dark</code></p>
@@ -832,7 +829,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9ff2ff&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#ffffff&quot;
 }">
-        <div class="term-shot" style="background:#140924"><img src="terminal/neon-grid.webp" width="800" height="688" loading="lazy" decoding="async" alt="The neon-grid terminal colours: Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun."></div>
+        <div class="term-shot"><img src="terminal/neon-grid.webp" width="800" height="688" loading="lazy" decoding="async" alt="The neon-grid terminal colours: Synthwave dusk over a neon floor grid: purple-black, magenta, cyan and a sunset orange sun."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Neon Grid</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>neon-grid</code></p>
@@ -868,7 +865,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#8ff7e8&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#eef1f3&quot;
 }">
-        <div class="term-shot" style="background:#0d1124"><img src="terminal/lantern-rain.webp" width="800" height="688" loading="lazy" decoding="async" alt="The lantern-rain terminal colours: A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles."></div>
+        <div class="term-shot"><img src="terminal/lantern-rain.webp" width="800" height="688" loading="lazy" decoding="async" alt="The lantern-rain terminal colours: A wet night street: navy sky, amber paper lanterns, a teal shop sign and red neon in the puddles."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Lantern Rain</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>lantern-rain</code></p>
@@ -904,7 +901,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fd8d4&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#f6ece0&quot;
 }">
-        <div class="term-shot" style="background:#0b0807"><img src="terminal/forge.webp" width="800" height="688" loading="lazy" decoding="async" alt="The forge terminal colours: The forge at night: soot black, ember orange, iron red, ash grey."></div>
+        <div class="term-shot"><img src="terminal/forge.webp" width="800" height="688" loading="lazy" decoding="async" alt="The forge terminal colours: The forge at night: soot black, ember orange, iron red, ash grey."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Forge</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>forge</code></p>
@@ -940,7 +937,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#a6fff6&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#eef2ff&quot;
 }">
-        <div class="term-shot" style="background:#070d24"><img src="terminal/glowfall.webp" width="800" height="688" loading="lazy" decoding="async" alt="The glowfall terminal colours: Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss."></div>
+        <div class="term-shot"><img src="terminal/glowfall.webp" width="800" height="688" loading="lazy" decoding="async" alt="The glowfall terminal colours: Bioluminescent falls: indigo night, cyan glow, violet and magenta spores, jade moss."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Glowfall</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>glowfall</code></p>
@@ -976,7 +973,7 @@
   &quot;terminal.ansiBrightCyan&quot;: &quot;#9fe0d0&quot;,
   &quot;terminal.ansiBrightWhite&quot;: &quot;#fff3dc&quot;
 }">
-        <div class="term-shot" style="background:#0c0703"><img src="terminal/hive.webp" width="800" height="688" loading="lazy" decoding="async" alt="The hive terminal colours: Inside the hive: brown-black comb, amber honey, gold wax, pollen orange."></div>
+        <div class="term-shot"><img src="terminal/hive.webp" width="800" height="688" loading="lazy" decoding="async" alt="The hive terminal colours: Inside the hive: brown-black comb, amber honey, gold wax, pollen orange."></div>
         <div class="body">
           <p class="term-head"><span class="term-name">Hive</span><span class="term-variant">dark</span></p>
           <p class="term-id"><code>hive</code></p>

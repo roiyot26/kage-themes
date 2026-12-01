@@ -18,6 +18,7 @@
 import { registerHooks } from 'node:module'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -73,15 +74,15 @@ const TERMINAL_CMDS = {
   mac: {
     tested: true,
     cmds: [
-      ['curl -fsSLo /tmp/{file:mac} {url:mac} && open /tmp/{file:mac}', 'Downloads the theme and opens it: Terminal adds it and opens a window in it.'],
+      ['d=$(mktemp -d) && curl -fsSLo "$d/{file:mac}" {url:mac} && open "$d/{file:mac}"', 'Downloads the theme and opens it: Terminal adds it and opens a window in it.'],
       [`osascript -e 'tell application "Terminal" to set default settings to settings set "{name}"' -e 'tell application "Terminal" to set startup settings to settings set "{name}"'`, 'Makes it the default for every new window.'],
     ],
   },
   iterm2: {
-    cmds: [['curl -fsSLo /tmp/{file:iterm2} {url:iterm2} && open /tmp/{file:iterm2}', 'Downloads and imports it. Then pick it in Settings &gt; Profiles &gt; Colors &gt; Color Presets.']],
+    cmds: [['d=$(mktemp -d) && curl -fsSLo "$d/{file:iterm2}" {url:iterm2} && open "$d/{file:iterm2}"', 'Downloads and imports it. Then pick it in Settings &gt; Profiles &gt; Colors &gt; Color Presets.']],
   },
   ghostty: {
-    cmds: [["mkdir -p ~/.config/ghostty/themes && curl -fsSLo ~/.config/ghostty/themes/{file:ghostty} {url:ghostty} && echo 'theme = {name}' >> ~/.config/ghostty/config", 'Downloads it into the themes folder and sets it in your config. Reload the config to see it.']],
+    cmds: [["mkdir -p ~/.config/ghostty/themes && curl -fsSLo ~/.config/ghostty/themes/{file:ghostty} {url:ghostty} && { grep -qxF 'theme = {name}' ~/.config/ghostty/config 2>/dev/null || echo 'theme = {name}' >> ~/.config/ghostty/config; }", 'Downloads it into the themes folder and sets it in your config. Reload the config to see it.']],
   },
   warp: {
     cmds: [['mkdir -p ~/.warp/themes && curl -fsSLo ~/.warp/themes/{file:warp} {url:warp}', 'Downloads it into the themes folder. Then pick it in Settings &gt; Appearance &gt; Themes.']],
@@ -93,15 +94,12 @@ const TERMINAL_CMDS = {
     ],
   },
   kitty: {
-    cmds: [["mkdir -p ~/.config/kitty && curl -fsSLo ~/.config/kitty/{file:kitty} {url:kitty} && echo 'include {file:kitty}' >> ~/.config/kitty/kitty.conf", 'Downloads it next to your config and includes it. Restart kitty or reload its config.']],
+    cmds: [["mkdir -p ~/.config/kitty && curl -fsSLo ~/.config/kitty/{file:kitty} {url:kitty} && { grep -qxF 'include {file:kitty}' ~/.config/kitty/kitty.conf 2>/dev/null || echo 'include {file:kitty}' >> ~/.config/kitty/kitty.conf; }", 'Downloads it next to your config and includes it. Restart kitty or reload its config.']],
   },
 }
 const TERMINAL_LABEL = { vscode: 'Cursor / VS Code', mac: 'Mac Terminal', iterm2: 'iTerm2', ghostty: 'Ghostty', warp: 'Warp', alacritty: 'Alacritty', kitty: 'kitty', windows: 'Windows Terminal' }
 // The grid's cards: three across at about 400px from 1060px wide, two across from 720px, one below.
 const GRID_SIZES = '(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw'
-// Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
-const MONO_LOCAL = 'assets/fonts/DepartureMono-Regular.woff2'
-const MONO_CDN = 'https://cdn.jsdelivr.net/gh/rektdeckard/departure-mono@v1.500/public/assets/DepartureMono-Regular.woff2'
 const FAMILIES = ['blocks', 'box', 'ascii', 'braille', 'other']
 // Glyphs the scenes use that Departure Mono v1.500 does not draw (checked in Chrome with CSS.getPlatformFontsForNode);
 // a chip would show them in a fallback font, so they are left out of the chips.
@@ -212,7 +210,7 @@ for (const theme of THEMES) {
 if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the kage-sumi scene')
 
 const schemes = terminalSchemes(themes)
-writeFileSync(join(SITE, 'index.html'), page(themes, schemes))
+writeFileSync(join(SITE, 'index.html'), withCsp(page(themes, schemes)))
 writeFileSync(join(SITE, '.nojekyll'), '')
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
 
@@ -435,6 +433,35 @@ function previewCrop(png, background) {
   return null
 }
 
+/**
+ * The page's Content-Security-Policy, as a meta tag in place of <!--CSP-->. Every inline script that runs gets its
+ * sha256 hash, computed here from the page as written, so a change to the script can never drift from the policy;
+ * JSON data blocks do not run and need none. The page has no inline styles: style-src stays 'self'. Scenes and
+ * thumbnails are images (img-src covers the blob: copies used under reduced motion); the only other host is the
+ * GitHub API for the star count.
+ */
+function withCsp(html) {
+  const hashes = []
+  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (/type="application\/json"/.test(m[1])) continue
+    hashes.push(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`)
+  }
+  if (/<style[\s>]/.test(html) || /\sstyle="/.test(html)) throw new Error('the page has an inline style; the CSP allows none')
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self' ${hashes.join(' ')}`.trim(),
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self' data: blob:",
+    "connect-src 'self' https://api.github.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+  if (!html.includes('<!--CSP-->')) throw new Error('no <!--CSP--> slot in the page')
+  return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${policy}">`)
+}
+
 /** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
 function mdInline(text) {
   return esc(text)
@@ -473,7 +500,6 @@ function page(list, terminal) {
   if (sample.length === 0) throw new Error('the sampler names no theme in themes.ts')
   const closeUp = ninjaCloseUp()
   const held = list.filter(t => t.held)
-  const mono = existsSync(join(SITE, MONO_LOCAL)) ? MONO_LOCAL : MONO_CDN
   const pad2 = i => String(i).padStart(2, '0')
   const icon = {
     down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
@@ -532,11 +558,8 @@ function page(list, terminal) {
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
-<link rel="preload" href="${mono}" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Departure Mono";src:url("${mono}") format("woff2");font-weight:400;font-style:normal;font-display:swap}</style>
+<!--CSP-->
+<link rel="preload" href="assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
@@ -638,7 +661,7 @@ ${terminal ? `
       const mac = sc.files.find(f => f.key === 'mac')
       return `
       <li class="term-card" data-scheme="${esc(sc.name)}" data-files="${esc(JSON.stringify(files))}"${sc.vscode ? ` data-vscode="${esc(sc.vscode)}"` : ''}>
-        <div class="term-shot" style="background:${esc(sc.bg)}">${sc.preview ? `<img src="${esc(sc.preview)}" width="800" height="688" loading="lazy" decoding="async" alt="The ${esc(sc.name)} terminal colours: ${esc(sc.description)}">` : ''}</div>
+        <div class="term-shot">${sc.preview ? `<img src="${esc(sc.preview)}" width="800" height="688" loading="lazy" decoding="async" alt="The ${esc(sc.name)} terminal colours: ${esc(sc.description)}">` : ''}</div>
         <div class="body">
           <p class="term-head"><span class="term-name">${esc(sc.title)}</span><span class="term-variant">${sc.variant}</span></p>
           <p class="term-id"><code>${esc(sc.name)}</code></p>
