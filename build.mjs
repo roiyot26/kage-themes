@@ -31,6 +31,13 @@ const THUMBS = !args.includes('--no-thumbs')
 const REPO_URL = 'https://github.com/roiyot26/kage-themes'
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
+// Departure Mono is self-hosted once assets/fonts/ holds it; until then it comes from jsDelivr, pinned to v1.500.
+const MONO_LOCAL = 'assets/fonts/DepartureMono-Regular.woff2'
+const MONO_CDN = 'https://cdn.jsdelivr.net/gh/rektdeckard/departure-mono@v1.500/public/assets/DepartureMono-Regular.woff2'
+const FAMILIES = ['blocks', 'box', 'ascii', 'braille', 'other']
+// Glyphs the scenes use that Departure Mono v1.500 does not draw (checked in Chrome with CSS.getPlatformFontsForNode);
+// a chip would show them in a fallback font, so they are left out of the chips.
+const NOT_IN_MONO = new Set('◯∼◠∿◆≡●')
 
 const FOREWORD =
   'i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat.'
@@ -128,7 +135,7 @@ for (const theme of THEMES) {
     writeFileSync(src, still[mode])
     jobs.push({ src, out: join(SITE, 'thumbs', `${id}-${mode}.webp`) })
   }
-  themes.push({ id, title, blurb, held })
+  themes.push({ id, title, blurb, held, ...glyphStats(live.dark) })
 }
 
 if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the kage-sumi scene')
@@ -223,33 +230,86 @@ function connect(url) {
   })
 }
 
-// ------------------------------------------------------------------ the page
+// ------------------------------------------------------------------ what each scene is drawn with
+
+function familyOf(ch) {
+  const p = ch.codePointAt(0)
+  if (p >= 0x2580 && p <= 0x259f) return 'blocks'
+  if (p >= 0x2500 && p <= 0x257f) return 'box'
+  if (p >= 0x2800 && p <= 0x28ff) return 'braille'
+  if (p > 0x20 && p < 0x7f) return 'ascii'
+  return 'other'
+}
+
+/**
+ * The characters a scene is drawn with, read from the text of its SVG (styles left out): the families that make up
+ * at least 5% of its glyphs, most used first, and its most used glyphs.
+ */
+function glyphStats(svg) {
+  const text = [...svg.replace(/<style[\s\S]*?<\/style>/g, '').matchAll(/>([^<]+)</g)]
+    .map(m => m[1])
+    .join('')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&')
+  const glyphs = new Map()
+  const fams = new Map()
+  let total = 0
+  for (const ch of text) {
+    if (/\s/u.test(ch)) continue
+    total++
+    glyphs.set(ch, (glyphs.get(ch) ?? 0) + 1)
+    fams.set(familyOf(ch), (fams.get(familyOf(ch)) ?? 0) + 1)
+  }
+  const families = [...fams].filter(([, n]) => n / total >= 0.05).sort((a, b) => b[1] - a[1]).map(([f]) => f)
+  const chips = [...glyphs].filter(([c]) => !NOT_IN_MONO.has(c)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([c]) => c)
+  return { families, charset: families.join('+'), chips }
+}
+
 
 function page(list) {
   const n = list.length
   const held = list.filter(t => t.held)
   const heldTitles = joinAnd(held.map(t => t.title))
+  const mono = existsSync(join(SITE, MONO_LOCAL)) ? MONO_LOCAL : MONO_CDN
+  const pad2 = i => String(i).padStart(2, '0')
   const modes = (label, cls = 'modes') =>
     `<span class="${cls}" role="group" aria-label="${esc(label)}"><button type="button" class="tl" data-mode="light" aria-pressed="false">day</button> / <button type="button" class="tl" data-mode="dark" aria-pressed="false">night</button></span>`
   const copyBtn = (cmd, label, text = 'copy') =>
     `<button type="button" class="tl copy" data-copy="${esc(cmd)}" aria-label="${esc(label)}"><span class="cl">${text}</span></button>`
+  const famCount = f => list.filter(t => t.families.includes(f)).length
+  const filters = [`<button type="button" class="tl" data-filter="all" aria-pressed="true">all ${n}</button>`]
+    .concat(FAMILIES.filter(famCount).map(f => `<button type="button" class="tl" data-filter="${f}" aria-pressed="false">${f} ${famCount(f)}</button>`))
+    .join(' ')
+  const meta = t => `${esc(t.charset)}  day/night${t.held ? '  still' : ''}`
 
   const cards = list
     .map(
       (t, i) => `
-      <li class="work" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}"${t.held ? ' data-held' : ''}>
+      <li class="work" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}"${t.held ? ' data-held' : ''}>
         <button type="button" class="frame" aria-label="Open a live preview of ${esc(t.title)}">
           <picture><source media="(prefers-color-scheme: dark)" srcset="thumbs/${esc(t.id)}-dark.webp"><img src="thumbs/${esc(t.id)}-light.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}: ${esc(t.blurb)}"></picture>
         </button>
         <div class="label">
-          <p class="no">No. ${i + 1}</p>
-          <h3>${esc(t.title)}</h3>
-          <p class="blurb">${esc(t.blurb)}${t.held ? ' <em>Still, by design.</em>' : ''}</p>
-          <p class="acts">${modes(`${t.title}: day or night`)}<span class="sep" aria-hidden="true"></span><button type="button" class="tl copy" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}"><span class="cl">copy</span> <code>/kage-themes ${esc(t.id)}</code></button></p>
+          <p class="l1"><span class="no">No. ${pad2(i + 1)}</span> <span class="name">${esc(t.title)}</span></p>
+          <p class="meta">${meta(t)}</p>
+          <p class="blurb">${esc(t.blurb)}</p>
+          <p class="acts">${modes(`${t.title}: day or night`)}<span class="gap" aria-hidden="true"></span><button type="button" class="tl copy" data-copy="/kage-themes ${esc(t.id)}" aria-label="Copy /kage-themes ${esc(t.id)}"><span class="cl">copy</span> /kage-themes ${esc(t.id)}</button></p>
+          <p class="chips" role="img" aria-label="Most used characters: ${esc(t.chips.join(' '))}">${t.chips.map(c => `<span>${esc(c)}</span>`).join('')}</p>
         </div>
       </li>`,
     )
     .join('')
+
+  const rows = list
+    .map(
+      (t, i) => `
+        <li data-id="${esc(t.id)}" data-families="${esc(t.families.join(' '))}"><button type="button" class="ix-row" data-id="${esc(t.id)}" aria-label="No. ${i + 1}, ${esc(t.title)}, drawn in ${esc(t.families.join(' and '))}${t.held ? ', still' : ''}. Open the live preview."><span class="c-no">${pad2(i + 1)}</span><span class="c-name">${esc(t.title)}</span><span class="c-set">${esc(t.charset)}</span><span class="c-still">${t.held ? 'still' : ''}</span></button></li>`,
+    )
+    .join('')
+
+  const divider = `<p class="divider sheet" aria-hidden="true">${'░'.repeat(24)}${'▒'.repeat(24)}${'▓'.repeat(24)}${'█'.repeat(24)}</p>`
+  const first = list[0]
 
   return `<!doctype html>
 <html lang="en">
@@ -266,7 +326,9 @@ function page(list) {
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Young+Serif&amp;display=swap">
+<link rel="preload" href="${mono}" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Departure Mono";src:url("${mono}") format("woff2");font-weight:400;font-style:normal;font-display:swap}</style>
 <link rel="stylesheet" href="assets/site.css">
 <script>try{var m=localStorage.getItem('kage-themes-mode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <script src="assets/site.js" defer></script>
@@ -281,17 +343,17 @@ function page(list) {
   </div>
   <nav class="hero-top sheet" aria-label="Site">
     <a class="brand" href="./"><span class="seal" aria-hidden="true">影</span>kage-themes</a>
-    <a href="${REPO_URL}">GitHub</a>
+    <a class="mono-link" href="${REPO_URL}">github</a>
   </nav>
   <div class="hero-text sheet">
     <div class="hero-col">
       <h1>kage-themes</h1>
-      <p class="lede">${n} animated backdrops for the Claude desktop app.</p>
-      <p class="cmd-line">${cmdHtml(INSTALL)} ${copyBtn(INSTALL, 'Copy the install command')}</p>
-      <p class="cmd-old">Before Claude Code 2.1.275, add the marketplace first: ${cmdHtml(FALLBACK[0])}, then ${cmdHtml(FALLBACK[1])} ${copyBtn(FALLBACK.join('\n'), 'Copy both commands', 'copy both')}</p>
+      <p class="lede">${n} animated backdrops for the Claude desktop app, drawn in text characters.</p>
+      <p class="cmd-line"><code>${cmdWords(INSTALL)}</code> ${copyBtn(INSTALL, 'Copy the install command')}</p>
+      <p class="cmd-old">Before Claude Code 2.1.275, add the marketplace first: <code>${cmdWords(FALLBACK[0])}</code>, then <code>${cmdWords(FALLBACK[1])}</code> ${copyBtn(FALLBACK.join('\n'), 'Copy both commands', 'copy both')}</p>
     </div>
   </div>
-  <p class="hero-credit sheet">Behind this text: <a href="#theme-kage-sumi">No. 1, Kage Sumi</a>, playing live.</p>
+  <p class="hero-credit sheet">behind this text: <a href="#theme-${esc(first.id)}">No. 01 ${esc(first.title)}</a>, live</p>
 </header>
 
 <main>
@@ -315,30 +377,49 @@ function page(list) {
     </ul>
   </section>
 
+  ${divider}
+
   <section class="gallery sheet" id="gallery" aria-labelledby="gallery-h">
-    <div class="gallery-head">
-      <h2 id="gallery-h">The ${numberWords(n)}</h2>
-      <p class="gallery-note">Each one draws a day and a night picture and follows the app's mode. Choose a print to see it move.</p>
-      <p class="gallery-modes">Show every print by ${modes('Show every print by day or by night', 'modes global')}</p>
+    <h2 id="gallery-h">The ${numberWords(n)}</h2>
+    <p class="gallery-note">Each one draws a day and a night picture and follows the app's mode. Choose a print to see it move.</p>
+    <div class="bar">
+      <p><span class="k">view</span><span role="group" aria-label="View"><button type="button" class="tl" data-view="gallery" aria-pressed="true">gallery</button> / <button type="button" class="tl" data-view="index" aria-pressed="false">index</button></span></p>
+      <p><span class="k">drawn in</span><span role="group" aria-label="Show scenes drawn in">${filters}</span></p>
+      <p><span class="k">order</span><span role="group" aria-label="Order"><button type="button" class="tl" data-order="made" aria-pressed="true">as made</button> / <button type="button" class="tl" data-order="shuffle" aria-pressed="false">shuffle</button></span></p>
+      <p><span class="k">prints by</span>${modes('Show every print by day or by night', 'modes global')}</p>
     </div>
+    <p class="shown" aria-live="polite"></p>
     <ol class="wall">${cards}
     </ol>
+    <div class="ix-view" hidden>
+      <div class="ix-list">
+        <p class="ix-head" aria-hidden="true"><span class="c-no">no</span><span class="c-name">name</span><span class="c-set">drawn in</span><span class="c-still">still</span></p>
+        <ol class="ix">${rows}
+        </ol>
+      </div>
+      <figure class="ix-panel">
+        <div class="frame-static"><img class="ix-img" src="thumbs/${esc(first.id)}-light.webp" width="1280" height="720" alt=""></div>
+        <figcaption><span class="no">No. 01</span> <span class="name">${esc(first.title)}</span></figcaption>
+      </figure>
+    </div>
   </section>
+
+  ${divider}
 </main>
 
 <footer class="foot sheet">
   <p class="foot-brand"><span class="seal small" aria-hidden="true">影</span>kage-themes, by Roi Yotvat. Source on <a href="${REPO_URL}">GitHub</a>.</p>
   <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
-  <p>Every scene is text characters in one SVG, set moving with CSS. Set in EB Garamond, commands in the system monospace.</p>
+  <p class="foot-mono">every scene is text characters in one svg, set moving with css. type: young serif, newsreader, departure mono.</p>
 </footer>
 
 <dialog class="preview" aria-labelledby="pv-title">
   <div class="pv-print"><img class="pv-img" alt=""></div>
   <div class="pv-label">
-    <p class="no pv-no"></p>
-    <h2 id="pv-title"></h2>
+    <p class="l1"><span class="no pv-no"></span> <span class="name" id="pv-title"></span></p>
+    <p class="meta pv-meta"></p>
     <p class="blurb pv-blurb"></p>
-    <p class="acts">${modes('Preview by day or by night', 'modes pv-modes')}<span class="sep" aria-hidden="true"></span><button type="button" class="tl copy pv-cmd" data-copy=""><span class="cl">copy</span> <code></code></button></p>
+    <p class="acts">${modes('Preview by day or by night', 'modes pv-modes')}<span class="gap" aria-hidden="true"></span><button type="button" class="tl copy pv-cmd" data-copy=""><span class="cl">copy</span> <span class="pv-cmdtext"></span></button></p>
     <p class="pv-nav"><button type="button" class="tl pv-prev">previous</button><button type="button" class="tl pv-next">next</button><button type="button" class="tl pv-close" autofocus>close</button></p>
   </div>
 </dialog>
@@ -348,6 +429,9 @@ function page(list) {
 `
 }
 
+function cmdWords(cmd) {
+  return cmd.split(' ').map(w => `<span class="nw">${esc(w)}</span>`).join(' ')
+}
 function cmdHtml(cmd) {
   return `<code>${cmd.split(' ').map(w => `<span class="nw">${esc(w)}</span>`).join(' ')}</code>`
 }
