@@ -30,6 +30,15 @@ if (!repoArg) {
 const REPO = resolve(repoArg.replace(/^~(?=\/)/, process.env.HOME))
 const THUMBS = !args.includes('--no-thumbs')
 const REPO_URL = 'https://github.com/roiyot26/kage-themes'
+const GITHUB_PROFILE = 'https://github.com/roiyot26'
+// Roi's other work, listed in the footer: title, a few words on what it is, and where it lives.
+const PROJECTS = [
+  ['Portfolio', 'a 3D room', 'https://roiyot26.github.io/'],
+  ['H0 Layout', 'a portfolio as a model railway', 'https://roiyot26.github.io/h0-layout/'],
+  ['Chord Cycle', 'a chord wheel to play in the browser', 'https://roiyot26.github.io/chord-cycle-open/'],
+  ['Virtual Garden', 'a zen garden Chrome extension', 'https://roiyot26.github.io/virtual-garden/'],
+  ['ui-bar', 'flags generated React UI', 'https://github.com/roiyot26/ui-bar'],
+]
 // Roi's LinkedIn profile for the footer; the link is left out while this is empty.
 const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
 const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
@@ -390,8 +399,7 @@ function page(list) {
     </nav>
     <div class="nav-right">
       ${dn('The whole page by day or by night', 'global')}
-      <a class="gh" href="${REPO_URL}">${icon.gh}<span>GitHub</span></a>
-      <a class="star" href="${REPO_URL}" data-stars aria-label="Star kage-themes on GitHub"><svg class="star-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="star-word">Star</span><span class="star-n" hidden></span></a>
+      <a class="star" href="${REPO_URL}" data-stars aria-label="kage-themes on GitHub: star it">${icon.gh}<svg class="star-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="star-word">Star</span><span class="star-n" hidden></span></a>
     </div>
   </div>
 </header>
@@ -478,12 +486,39 @@ function page(list) {
   </section>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <span class="seal foot-seal" aria-hidden="true">影</span>
-    <div class="foot-text">
-      <p class="foot-main">kage-themes, by Roi Yotvat. <a href="${REPO_URL}">Source on GitHub</a>${LINKEDIN_URL ? `, <a href="${esc(LINKEDIN_URL)}">LinkedIn</a>` : ''}.</p>
-      <p class="foot-star">If you like them, a <a href="${REPO_URL}" data-stars>star on GitHub<span class="star-n" hidden></span></a> helps.</p>
-      <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a>. The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-about">
+        <p class="foot-brand"><span class="seal" aria-hidden="true">影</span>kage-themes</p>
+        <p>${n} backdrops for the Claude desktop app, drawn in text characters.</p>
+        <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a></p>
+      </div>
+      <nav class="foot-col" aria-labelledby="fc-1">
+        <h2 id="fc-1">kage-themes</h2>
+        <ul>
+          <li><a href="${REPO_URL}">Source on GitHub</a></li>
+          <li><a href="${REPO_URL}" data-stars>Star on GitHub<span class="star-n" hidden></span></a></li>
+          <li><a href="${IDEA_URL}" target="_blank" rel="noopener">Ask for a theme</a></li>
+          <li><a href="#install">Install</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col foot-more" aria-labelledby="fc-2">
+        <h2 id="fc-2">More by Roi Yotvat</h2>
+        <ul>${PROJECTS.map(([title, what, url]) => `
+          <li><a href="${esc(url)}">${esc(title)}</a><span class="what">${esc(what)}</span></li>`).join('')}
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-labelledby="fc-3">
+        <h2 id="fc-3">Roi Yotvat</h2>
+        <ul>${LINKEDIN_URL ? `
+          <li><a href="${esc(LINKEDIN_URL)}">LinkedIn</a></li>` : ''}
+          <li><a href="${GITHUB_PROFILE}">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bar">
+      <p>© ${new Date().getFullYear()} Roi Yotvat</p>
+      <p>The picker is adapted from Anthropic's theme-examples plugin. Not affiliated with or endorsed by Anthropic.</p>
     </div>
   </div>
 </footer>

@@ -434,7 +434,7 @@
       const span = $('.star-n', a)
       span.textContent = label
       span.hidden = false
-      if (a.classList.contains('star')) a.setAttribute('aria-label', `Star kage-themes on GitHub, ${label} ${n === 1 ? 'star' : 'stars'} so far`)
+      if (a.classList.contains('star')) a.setAttribute('aria-label', `kage-themes on GitHub: star it, ${label} ${n === 1 ? 'star' : 'stars'} so far`)
     }
   })()
 

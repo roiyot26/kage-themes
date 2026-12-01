@@ -65,19 +65,15 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .nav-links a:hover { background: var(--sunk); color: var(--ink); }
 .nav-links a[aria-current="page"] { color: var(--red-ink); background: var(--verm-bg); }
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.gh { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; text-decoration: none; color: var(--ink-2); padding: 6px 8px; border-radius: 6px; }
-.gh:hover { background: var(--sunk); color: var(--ink); }
+/* GitHub and starring are one control: the mark, a star, the word, the live count */
 .star { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 7px; font-size: 14px; text-decoration: none; color: var(--ink); background: var(--card); }
 .star:hover { border-color: var(--amber); color: var(--ink); }
-.star .star-glyph { width: 15px; height: 15px; color: var(--amber); }
+.star .star-glyph { width: 14px; height: 14px; color: var(--amber); margin-left: -2px; }
 .star:hover .star-glyph { fill: currentColor; }
 .star .star-n { font-family: var(--mono); font-size: 11px; color: var(--ink-2); padding-left: 7px; border-left: 1px solid var(--line-2); }
-.foot-star .star-n { font-family: var(--mono); font-size: 11px; margin-left: 4px; }
-.foot-star .star-n::before { content: "\2605 "; color: var(--amber); }
-@media (max-width: 759px) { .star .star-word { display: none; } }
+@media (max-width: 759px) { .star .star-word { display: none; } .star { padding: 0 8px; } }
 @media (max-width: 759px) {
   .nav-links { display: none; }
-  .gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 
 /* day / night switch: two small icon buttons in one outline */
@@ -206,15 +202,22 @@ section.install > p code { font-size: 11px; background: var(--sunk); padding: 2p
 .good-to-know li { padding-left: 18px; position: relative; }
 .good-to-know li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 2px; background: var(--red); }
 
-.foot { margin-top: clamp(64px, 8vw, 104px); padding-bottom: 48px; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
-.foot-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
-/* The rule sits on the page's own column, like the section rules above it. */
-.foot-in::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--line); margin-bottom: 28px; }
-.foot-seal { margin-right: 0; width: 34px; height: 34px; font-size: 19px; }
-.foot-text { display: grid; gap: 2px; }
-.foot-main { color: var(--ink-2); }
-.foot a { text-decoration-color: var(--line-2); }
-@media (max-width: 599px) { .foot-in { align-items: start; } }
+.foot { margin-top: clamp(64px, 8vw, 104px); padding-bottom: 32px; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+.foot a { color: var(--ink-2); text-decoration: none; }
+.foot a:hover { color: var(--red-ink); text-decoration: underline; text-underline-offset: 3px; }
+.foot-cols { display: grid; gap: 28px 40px; padding-top: 32px; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .foot-cols { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.8fr); } }
+.foot-about p + p { margin-top: 8px; }
+.foot-about p:nth-child(2) { max-width: 30ch; color: var(--ink-2); }
+.foot-brand { display: flex; align-items: center; font-weight: 600; font-size: 16px; color: var(--ink); }
+.foot-col h2 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.foot-more li { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.foot-more .what { color: var(--ink-3); }
+.foot-col .star-n { font-family: var(--mono); font-size: 11px; margin-left: 6px; color: var(--ink-3); }
+.foot-col .star-n::before { content: "\2605 "; color: var(--amber); }
+.foot-bar { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: 13px; }
 
 /* ------------------------------------------------------------ the dialog: preview and install in one */
 
