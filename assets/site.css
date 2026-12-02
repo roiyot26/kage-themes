@@ -10,13 +10,14 @@
 
 :root {
   --page: #fdfbf6;
+  --field: url("bg-field-light.svg");
   --card: #ffffff;
   --sunk: #f6f2ea;
   --line: #ebe4d8;
   --line-2: #d9d0c1;
   --ink: #1d1a16;
   --ink-2: #57504a;
-  --ink-3: #8a8277;
+  --ink-3: #6f685e;
   --red: #e0532f;
   --red-ink: #b93a1b;
   --on-red: #ffffff;
@@ -32,6 +33,7 @@
 /* Light is the first impression whatever the system says; night is one click away and remembered. */
 :root[data-theme="dark"] {
   /* night: a soft warm charcoal, not black; cards one step up; off-white text (all AA on card and page) */
+  --field: url("bg-field-dark.svg");
   --page: #27262c; --card: #302f37; --sunk: #38363f; --line: #403e48; --line-2: #55525e;
   --ink: #e9e6df; --ink-2: #d2cec6; --ink-3: #b3afa6;
   --red: #f2714d; --red-ink: #ff9474; --on-red: #1c0f0a;
@@ -42,7 +44,17 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+/* The page's backdrop: a faint, static field of glyphs, shown in the margins beside the content column and behind
+   the hero only; it fades out before the first section, so no card, list or instruction sits on it. */
+body::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--field); background-size: 640px 640px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 664px), transparent calc(50% - 624px), transparent calc(50% + 624px), #000 calc(50% + 664px)), linear-gradient(to bottom, #000 calc(var(--hero-end) - 120px), transparent var(--hero-end));
+  mask-image: linear-gradient(to right, #000 calc(50% - 664px), transparent calc(50% - 624px), transparent calc(50% + 624px), #000 calc(50% + 664px)), linear-gradient(to bottom, #000 calc(var(--hero-end) - 120px), transparent var(--hero-end));
+  --hero-end: 960px;
+}
+@media (max-width: 759px) { body::before { --hero-end: 640px; } }
+body { position: relative; margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 p, h1, h2, h3, figure, blockquote { margin: 0; }

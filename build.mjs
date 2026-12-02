@@ -212,6 +212,9 @@ if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the
 const schemes = terminalSchemes(themes)
 writeFileSync(join(SITE, 'index.html'), withCsp(page(themes, schemes)))
 writeFileSync(join(SITE, '.nojekyll'), '')
+for (const [mode, ink, alpha] of [['light', '#1d1a16', 0.05], ['dark', '#e9e6df', 0.045]]) {
+  writeFileSync(join(SITE, 'assets', `bg-field-${mode}.svg`), glyphField(ink, alpha))
+}
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
 
 if (THUMBS) {
@@ -460,6 +463,36 @@ function withCsp(html) {
   ].join('; ')
   if (!html.includes('<!--CSP-->')) throw new Error('no <!--CSP--> slot in the page')
   return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${policy}">`)
+}
+
+/**
+ * The page's own backdrop: a static, sparse field of the characters the scenes are drawn with, one 640px tile with
+ * a seeded scatter. Spacing is measured across the tile's edges too, so the repeat shows no seam. Faint by itself
+ * (the alpha is in the file); site.css shows it only in the margins and behind the hero.
+ */
+function glyphField(ink, alpha) {
+  const T = 640
+  const glyphs = ['·', '░', '╱', '╲', '─', '┼', '▪', '∙', '│', '▒', '╳', '•']
+  let seed = 0x6b616765 // "kage"
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const pts = []
+  for (let tries = 0; pts.length < 46 && tries < 4000; tries++) {
+    const x = rnd() * T
+    const y = rnd() * T
+    const near = pts.some(p => {
+      const dx = Math.min(Math.abs(p.x - x), T - Math.abs(p.x - x))
+      const dy = Math.min(Math.abs(p.y - y), T - Math.abs(p.y - y))
+      return dx * dx + dy * dy < 62 * 62
+    })
+    if (!near) pts.push({ x, y, g: glyphs[Math.floor(rnd() * glyphs.length)], z: 13 + Math.floor(rnd() * 6) })
+  }
+  const text = pts.map(p => `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${p.z}">${p.g}</text>`).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" fill-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${text}</g></svg>`
 }
 
 /** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
