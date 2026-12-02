@@ -40,8 +40,11 @@ const PROJECTS = [
 ]
 // Roi's LinkedIn profile for the footer; the link is left out while this is empty.
 const LINKEDIN_URL = 'https://www.linkedin.com/in/roi-yotvat-874ba9209/'
-const INSTALL = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
-const FALLBACK = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
+// What to paste in the desktop app's Add marketplace box. In the desktop app any /plugin command only opens
+// Settings > Customize > Plugins, so the desktop route is clicks; the commands are for Claude Code in a terminal.
+const MARKETPLACE = 'roiyot26/kage-themes'
+const TERMINAL_CMDS_INSTALL = ['/plugin marketplace add roiyot26/kage-themes', '/plugin install kage-themes@kage-themes']
+const ONE_LINE = '/plugin install kage-themes --marketplace roiyot26/kage-themes'
 // The files each scheme ships, per app, in the order the page lists them. {n} is the scheme's name.
 const TERMINAL_APPS = [
   ['mac', 'Mac Terminal', '{n}.terminal'],
@@ -835,12 +838,15 @@ ${terminal ? `
 
   <section class="install" id="install" aria-labelledby="install-h">
     <h2 id="install-h">Install</h2>
-    <p>In Claude Code 2.1.275 or later, run this once:</p>
-    <div class="cmd-row"><code>${esc(INSTALL)}</code><button type="button" class="icon-btn" data-copy="${esc(INSTALL)}" aria-label="Copy the install command">${icon.copy}</button></div>
-    <p>On an earlier version, add the marketplace first, then install:</p>
-    <div class="cmd-row"><code>${esc(FALLBACK[0])}</code><button type="button" class="icon-btn" data-copy="${esc(FALLBACK[0])}" aria-label="Copy the marketplace command">${icon.copy}</button></div>
-    <div class="cmd-row"><code>${esc(FALLBACK[1])}</code><button type="button" class="icon-btn" data-copy="${esc(FALLBACK[1])}" aria-label="Copy the install command">${icon.copy}</button></div>
-    <p>Then type <code>/kage-themes</code> for a card with every theme, or <code>/kage-themes &lt;name&gt;</code> to set one.</p>
+    <p>In the Claude desktop app, four steps:</p>
+    ${desktopSteps(`<button type="button" class="icon-btn" data-copy="${MARKETPLACE}" aria-label="Copy ${MARKETPLACE}">${icon.copy}</button>`)}
+    <details class="inst-term">
+      <summary>Using Claude Code in a terminal?</summary>
+      <p>Run these two commands, in order:</p>
+      <div class="cmd-row"><code>${esc(TERMINAL_CMDS_INSTALL[0])}</code><button type="button" class="icon-btn" data-copy="${esc(TERMINAL_CMDS_INSTALL[0])}" aria-label="Copy the marketplace command">${icon.copy}</button></div>
+      <div class="cmd-row"><code>${esc(TERMINAL_CMDS_INSTALL[1])}</code><button type="button" class="icon-btn" data-copy="${esc(TERMINAL_CMDS_INSTALL[1])}" aria-label="Copy the install command">${icon.copy}</button></div>
+      <p class="small">On Claude Code 2.1.275 or later in a terminal, one line also works: <code>${esc(ONE_LINE)}</code>. In the desktop app, use the steps above.</p>
+    </details>
     <ul class="good-to-know">
       <li>The backdrops draw in the Claude desktop app only.</li>
       <li>A theme is picked once per project, not for all projects at once.</li>
@@ -917,10 +923,13 @@ ${terminal ? `
     </div>
     <p class="dlg-desc"></p>
     <div class="dlg-row dlg-preview-only">${dn('Preview by day or by night', 'dlg-dn')}<span class="dlg-nav"><button type="button" class="btn ghost dlg-prev">Previous</button><button type="button" class="btn ghost dlg-next">Next</button></span></div>
-    <p class="dlg-how">In Claude Code, run these in order:</p>
-    <div class="cmd-row"><code>${esc(INSTALL)}</code><button type="button" class="icon-btn" data-copy="${esc(INSTALL)}" aria-label="Copy the install command">${icon.copy}</button></div>
+    <p class="dlg-how">Once installed, type this in a session of the project:</p>
     <div class="cmd-row"><code class="dlg-cmd"></code><button type="button" class="icon-btn dlg-cmd-copy" data-copy="" aria-label="">${icon.copy}</button></div>
-    <p class="small">It plays behind the chat in the Claude desktop app and stays with that project. Before Claude Code 2.1.275, add the marketplace first (see <a href="#install" class="dlg-to-install">Install</a>). The code is on <a href="${REPO_URL}">GitHub</a>; read it before you install.</p>
+    <div class="dlg-install">
+      <p class="dlg-how">Not installed yet? In the Claude desktop app:</p>
+      ${desktopSteps(`<button type="button" class="icon-btn" data-copy="${MARKETPLACE}" aria-label="Copy ${MARKETPLACE}">${icon.copy}</button>`)}
+    </div>
+    <p class="small">It plays behind the chat in the Claude desktop app and stays with that project. In a terminal, see <a href="#install" class="dlg-to-install">Install</a>. The code is on <a href="${REPO_URL}">GitHub</a>; read it before you install.</p>
   </div>
 </dialog>
 <p class="vh" role="status" aria-live="polite" id="announce"></p>
@@ -931,6 +940,17 @@ ${terminal ? `
 
 function thumbSet(id, mode) {
   return `thumbs/${esc(id)}-${mode}-640.webp 640w, thumbs/${esc(id)}-${mode}.webp 1280w`
+}
+
+/** The desktop app's install steps (Roi, tested 2026-12-02), as one list for the section and the dialog. */
+function desktopSteps(copyBtn) {
+  return `<ol class="inst-steps">
+      <li>In the Claude desktop app, open <b>Settings &gt; Customize &gt; Plugins</b>. Typing <code>/plugin</code> in a session opens it too.</li>
+      <li>Click <b>+ Add</b> (top right), choose <b>Add marketplace</b> and enter:
+        <div class="cmd-row"><code>${MARKETPLACE}</code>${copyBtn}</div></li>
+      <li>kage-themes now shows in the plugin list - install it. Choose to install it on your computer, so every project can use it (you can also limit it to one project).</li>
+      <li>Open a new session and type <code>/kage-themes</code> to pick a theme (once per project).</li>
+    </ol>`
 }
 
 function cmdWords(cmd) {
