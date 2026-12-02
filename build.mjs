@@ -212,8 +212,11 @@ if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the
 const schemes = terminalSchemes(themes)
 writeFileSync(join(SITE, 'index.html'), withCsp(page(themes, schemes)))
 writeFileSync(join(SITE, '.nojekyll'), '')
-for (const [mode, ink, alpha] of [['light', '#1d1a16', 0.08], ['dark', '#e9e6df', 0.075]]) {
-  writeFileSync(join(SITE, 'assets', `bg-field-${mode}.svg`), glyphField(ink, alpha))
+// Strength at the outer edge of each margin; site.css fades it to nothing at the content and caps it behind the hero.
+// Motifs stay neutral in both modes: tinted with the pack's amber, teal or vermilion at this strength they turned
+// brown and muddy on the charcoal, which read as stains (tried 2026-12-02); pale on charcoal reads as drawn.
+for (const [mode, ink, alpha, tints] of [['light', '#1d1a16', 0.12, null], ['dark', '#e9e6df', 0.16, null]]) {
+  writeFileSync(join(SITE, 'assets', `bg-field-${mode}.svg`), glyphField(ink, alpha, tints))
   writeFileSync(join(SITE, 'assets', `bg-twinkle-${mode}.svg`), glyphTwinkle(ink, alpha))
 }
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
@@ -492,64 +495,67 @@ function scatter(rnd, T, count, gap, taken = [], inset = 14) {
   return pts
 }
 
-// Small motifs borrowed from the scenes, drawn around (0, 0) at about 20px: Lantern Rain's lantern, a constellation,
+// Small motifs borrowed from the scenes, drawn around (0, 0) at about 24px: Lantern Rain's lantern, a constellation,
 // Escapement's gear, a pine from Kage Sumi, a crescent moon, rain streaks, a four-point star, Clipper's swell.
 function motifs() {
   return [
-  '<text y="-11" font-size="12">┬</text><text y="4" font-size="16">▐▒▌</text><text y="15" font-size="11">▀</text>',
-  '<path d="M-14 6 L-5 -3 L4 0 L12 -10 M4 0 L9 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1 3.5" stroke-linecap="round"/><g><circle cx="-14" cy="6" r="1.6"/><circle cx="-5" cy="-3" r="1.4"/><circle cx="4" cy="0" r="1.9"/><circle cx="12" cy="-10" r="1.4"/><circle cx="9" cy="10" r="1.3"/></g>',
-  '<circle r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2.6 2.6"/><circle r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle r="1.4"/>',
-  '<text y="-6" font-size="15">▲</text><text y="9" font-size="21">▲</text><text y="20" font-size="11">│</text>',
-  '<path d="M0 -12 A12 12 0 1 0 0 12 A15 15 0 0 1 0 -12 Z"/>',
-  '<text x="-7" y="-4" font-size="13">╱</text><text x="1" y="2" font-size="13">╱</text><text x="9" y="-6" font-size="13">╱</text><text x="-3" y="11" font-size="13">╱</text>',
-  '<path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z"/>',
-  '<text x="-6" y="0" font-size="13">∼</text><text x="6" y="0" font-size="13">∼</text><text x="0" y="8" font-size="13">≈</text>',
-]
+    '<text y="-13" font-size="14">┬</text><text y="5" font-size="20">▐▒▌</text><text y="18" font-size="14">▀</text>',
+    '<path d="M-16 8 L-6 -4 L5 0 L15 -12 M5 0 L11 13" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="-16" cy="8" r="2.4"/><circle cx="-6" cy="-4" r="2.2"/><circle cx="5" cy="0" r="2.9"/><circle cx="15" cy="-12" r="2.2"/><circle cx="11" cy="13" r="2.2"/>',
+    '<circle r="12" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3.2 3"/><circle r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle r="2"/>',
+    '<text y="-7" font-size="17">▲</text><text y="10" font-size="24">▲</text><text y="23" font-size="14">│</text>',
+    '<path d="M0 -14 A14 14 0 1 0 0 14 A17 17 0 0 1 0 -14 Z"/>',
+    '<text x="-9" y="-5" font-size="17">╱</text><text x="1" y="3" font-size="17">╱</text><text x="11" y="-7" font-size="17">╱</text><text x="-4" y="14" font-size="17">╱</text>',
+    '<path d="M0 -13 L2.6 -2.6 L13 0 L2.6 2.6 L0 13 L-2.6 2.6 L-13 0 L-2.6 -2.6 Z"/>',
+    '<text x="-8" y="0" font-size="17">∼</text><text x="8" y="0" font-size="17">∼</text><text x="0" y="10" font-size="17">≈</text>',
+  ]
 }
 
 /**
- * The page's own backdrop, still: a 720px tile with loose glyphs and eight small motifs from the scenes, slightly
- * rotated and sized 14 to 28px, so they read as details found on a second look. The faintness lives in the file;
- * site.css fades it from the outer edge of each margin to nothing at the content.
+ * The page's own backdrop, still: a 720px tile with eight motifs from the scenes (about 22 to 34px, slightly
+ * rotated) and a dozen loose, crisp glyphs (16 to 22px), well spaced. No dots or specks: small faint points read as
+ * dust on the screen. The edge strength lives in the file; site.css fades it toward the content.
  */
-function glyphField(ink, alpha) {
+function glyphField(ink, alpha, tints) {
   const T = 720
   const rnd = seeded(0x6b616765)
   const MOTIFS = motifs()
-  const drawn = scatter(rnd, T, MOTIFS.length, 150, [], 40).map((p, k) => {
-    const scale = (0.85 + rnd() * 0.6).toFixed(2)
+  const spots = scatter(rnd, T, MOTIFS.length, 190, [], 46)
+  const drawn = spots.map((p, k) => {
+    const scale = (0.95 + rnd() * 0.45).toFixed(2)
     const rot = Math.round(rnd() * 24 - 12)
-    return `<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${rot}) scale(${scale})">${MOTIFS[k]}</g>`
+    const colour = tints ? tints[k % tints.length] : ink
+    return `<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${rot}) scale(${scale})" fill="${colour}" color="${colour}">${MOTIFS[k]}</g>`
   })
-  const placed = scatter(seeded(0x6b616765), T, MOTIFS.length, 150, [], 40)
-  const glyphs = ['·', '·', '∙', '░', '╱', '╲', '─', '┼', '▪', '│', '•']
-  const dots = scatter(rnd, T, 34, 70, placed.map(p => ({ ...p, gap: 60 }))).map(p => {
+  const glyphs = ['░', '╱', '╲', '┼', '╳', '▪', '▲', '│']
+  const loose = scatter(rnd, T, 12, 120, spots.map(p => ({ ...p, gap: 110 })), 14).map(p => {
     const g = glyphs[Math.floor(rnd() * glyphs.length)]
-    return `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${13 + Math.floor(rnd() * 6)}">${g}</text>`
+    return `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${16 + Math.floor(rnd() * 7)}">${g}</text>`
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" color="${ink}" fill-opacity="${alpha}" stroke-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${dots.join('')}${drawn.join('')}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" color="${ink}" fill-opacity="${alpha}" stroke-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${loose.join('')}${drawn.join('')}</g></svg>`
 }
 
 /**
- * The backdrop's life: a second, larger tile (so its repeat does not line up with the first) with eight single
- * glyphs whose opacity rises and falls on 6 to 14 second cycles, each out of step. The animation lives in the SVG's
+ * The backdrop's life: a second, larger tile (so its repeat does not line up with the first) with five four-point
+ * stars whose opacity rises and falls on 6 to 14 second cycles, each out of step. The animation lives in the SVG's
  * own style; site.css drops the layer under reduced motion.
  */
 function glyphTwinkle(ink, alpha) {
   const W = 760
   const H = 1100
   const rnd = seeded(0x74776b6c)
-  const pts = []
-  for (let k = 0; k < 8; k++) pts.push({ x: 40 + rnd() * (W - 80), y: 40 + rnd() * (H - 80) })
-  const glyphs = ['✦', '·', '∙', '+', '•', '✧', '·', '∙']
   const rules = []
-  const items = pts.map((p, k) => {
+  const items = []
+  for (let k = 0; k < 5; k++) {
+    const x = 50 + rnd() * (W - 100)
+    const y = 50 + rnd() * (H - 100)
+    const r = 7 + rnd() * 5
     const dur = (6 + rnd() * 8).toFixed(1)
     const delay = (-rnd() * 14).toFixed(1)
     rules.push(`.t${k}{animation:tw ${dur}s ease-in-out ${delay}s infinite}`)
-    return `<text class="t${k}" x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${12 + Math.floor(rnd() * 8)}">${glyphs[k]}</text>`
-  })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}text{opacity:0}${rules.join('')}</style><g fill="${ink}" fill-opacity="${(alpha * 1.4).toFixed(3)}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${items.join('')}</g></svg>`
+    const q = (r * 0.2).toFixed(1)
+    items.push(`<path class="t${k}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" d="M0 -${r.toFixed(1)} L${q} -${q} L${r.toFixed(1)} 0 L${q} ${q} L0 ${r.toFixed(1)} L-${q} ${q} L-${r.toFixed(1)} 0 L-${q} -${q} Z"/>`)
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}path{opacity:0}${rules.join('')}</style><g fill="${ink}" fill-opacity="${Math.min(0.22, alpha * 1.25).toFixed(3)}">${items.join('')}</g></svg>`
 }
 
 /** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
