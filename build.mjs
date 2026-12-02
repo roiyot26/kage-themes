@@ -945,7 +945,7 @@ function thumbSet(id, mode) {
 /** The desktop app's install steps (Roi, tested 2026-12-02), as one list for the section and the dialog. */
 function desktopSteps(copyBtn) {
   return `<ol class="inst-steps">
-      <li>In the Claude desktop app, open <b>Settings &gt; Customize &gt; Plugins</b>. Typing <code>/plugin</code> in a session opens it too.</li>
+      <li>Open <b>Settings &gt; Customize &gt; Plugins</b>. Typing <code>/plugin</code> in a session opens it too.</li>
       <li>Click <b>+ Add</b> (top right), choose <b>Add marketplace</b> and enter:
         <div class="cmd-row"><code>${MARKETPLACE}</code>${copyBtn}</div></li>
       <li>kage-themes now shows in the plugin list - install it. Choose to install it on your computer, so every project can use it (you can also limit it to one project).</li>
