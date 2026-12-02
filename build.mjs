@@ -212,8 +212,9 @@ if (!themes.some(t => t.id === 'kage-sumi')) throw new Error('the hero needs the
 const schemes = terminalSchemes(themes)
 writeFileSync(join(SITE, 'index.html'), withCsp(page(themes, schemes)))
 writeFileSync(join(SITE, '.nojekyll'), '')
-for (const [mode, ink, alpha] of [['light', '#1d1a16', 0.05], ['dark', '#e9e6df', 0.045]]) {
+for (const [mode, ink, alpha] of [['light', '#1d1a16', 0.08], ['dark', '#e9e6df', 0.075]]) {
   writeFileSync(join(SITE, 'assets', `bg-field-${mode}.svg`), glyphField(ink, alpha))
+  writeFileSync(join(SITE, 'assets', `bg-twinkle-${mode}.svg`), glyphTwinkle(ink, alpha))
 }
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
 
@@ -465,34 +466,90 @@ function withCsp(html) {
   return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${policy}">`)
 }
 
-/**
- * The page's own backdrop: a static, sparse field of the characters the scenes are drawn with, one 640px tile with
- * a seeded scatter. Spacing is measured across the tile's edges too, so the repeat shows no seam. Faint by itself
- * (the alpha is in the file); site.css shows it only in the margins and behind the hero.
- */
-function glyphField(ink, alpha) {
-  const T = 640
-  const glyphs = ['·', '░', '╱', '╲', '─', '┼', '▪', '∙', '│', '▒', '╳', '•']
-  let seed = 0x6b616765 // "kage"
-  const rnd = () => {
+/** A small seeded random generator, so the backdrop comes out the same on every build. */
+function seeded(seed) {
+  return () => {
     seed = (seed + 0x6d2b79f5) | 0
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+}
+
+/** Points scattered over a tile, kept apart across its edges too, so the repeat shows no seam. */
+function scatter(rnd, T, count, gap, taken = [], inset = 14) {
   const pts = []
-  for (let tries = 0; pts.length < 46 && tries < 4000; tries++) {
-    const x = rnd() * T
-    const y = rnd() * T
-    const near = pts.some(p => {
+  for (let tries = 0; pts.length < count && tries < 6000; tries++) {
+    const x = inset + rnd() * (T - 2 * inset)
+    const y = inset + rnd() * (T - 2 * inset)
+    const clash = [...taken, ...pts].some(p => {
       const dx = Math.min(Math.abs(p.x - x), T - Math.abs(p.x - x))
       const dy = Math.min(Math.abs(p.y - y), T - Math.abs(p.y - y))
-      return dx * dx + dy * dy < 62 * 62
+      return dx * dx + dy * dy < (gap + (p.gap ?? 0)) ** 2 / 4
     })
-    if (!near) pts.push({ x, y, g: glyphs[Math.floor(rnd() * glyphs.length)], z: 13 + Math.floor(rnd() * 6) })
+    if (!clash) pts.push({ x, y, gap })
   }
-  const text = pts.map(p => `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${p.z}">${p.g}</text>`).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" fill-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${text}</g></svg>`
+  return pts
+}
+
+// Small motifs borrowed from the scenes, drawn around (0, 0) at about 20px: Lantern Rain's lantern, a constellation,
+// Escapement's gear, a pine from Kage Sumi, a crescent moon, rain streaks, a four-point star, Clipper's swell.
+function motifs() {
+  return [
+  '<text y="-11" font-size="12">┬</text><text y="4" font-size="16">▐▒▌</text><text y="15" font-size="11">▀</text>',
+  '<path d="M-14 6 L-5 -3 L4 0 L12 -10 M4 0 L9 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1 3.5" stroke-linecap="round"/><g><circle cx="-14" cy="6" r="1.6"/><circle cx="-5" cy="-3" r="1.4"/><circle cx="4" cy="0" r="1.9"/><circle cx="12" cy="-10" r="1.4"/><circle cx="9" cy="10" r="1.3"/></g>',
+  '<circle r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2.6 2.6"/><circle r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle r="1.4"/>',
+  '<text y="-6" font-size="15">▲</text><text y="9" font-size="21">▲</text><text y="20" font-size="11">│</text>',
+  '<path d="M0 -12 A12 12 0 1 0 0 12 A15 15 0 0 1 0 -12 Z"/>',
+  '<text x="-7" y="-4" font-size="13">╱</text><text x="1" y="2" font-size="13">╱</text><text x="9" y="-6" font-size="13">╱</text><text x="-3" y="11" font-size="13">╱</text>',
+  '<path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2 Z"/>',
+  '<text x="-6" y="0" font-size="13">∼</text><text x="6" y="0" font-size="13">∼</text><text x="0" y="8" font-size="13">≈</text>',
+]
+}
+
+/**
+ * The page's own backdrop, still: a 720px tile with loose glyphs and eight small motifs from the scenes, slightly
+ * rotated and sized 14 to 28px, so they read as details found on a second look. The faintness lives in the file;
+ * site.css fades it from the outer edge of each margin to nothing at the content.
+ */
+function glyphField(ink, alpha) {
+  const T = 720
+  const rnd = seeded(0x6b616765)
+  const MOTIFS = motifs()
+  const drawn = scatter(rnd, T, MOTIFS.length, 150, [], 40).map((p, k) => {
+    const scale = (0.85 + rnd() * 0.6).toFixed(2)
+    const rot = Math.round(rnd() * 24 - 12)
+    return `<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${rot}) scale(${scale})">${MOTIFS[k]}</g>`
+  })
+  const placed = scatter(seeded(0x6b616765), T, MOTIFS.length, 150, [], 40)
+  const glyphs = ['·', '·', '∙', '░', '╱', '╲', '─', '┼', '▪', '│', '•']
+  const dots = scatter(rnd, T, 34, 70, placed.map(p => ({ ...p, gap: 60 }))).map(p => {
+    const g = glyphs[Math.floor(rnd() * glyphs.length)]
+    return `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${13 + Math.floor(rnd() * 6)}">${g}</text>`
+  })
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" color="${ink}" fill-opacity="${alpha}" stroke-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${dots.join('')}${drawn.join('')}</g></svg>`
+}
+
+/**
+ * The backdrop's life: a second, larger tile (so its repeat does not line up with the first) with eight single
+ * glyphs whose opacity rises and falls on 6 to 14 second cycles, each out of step. The animation lives in the SVG's
+ * own style; site.css drops the layer under reduced motion.
+ */
+function glyphTwinkle(ink, alpha) {
+  const W = 760
+  const H = 1100
+  const rnd = seeded(0x74776b6c)
+  const pts = []
+  for (let k = 0; k < 8; k++) pts.push({ x: 40 + rnd() * (W - 80), y: 40 + rnd() * (H - 80) })
+  const glyphs = ['✦', '·', '∙', '+', '•', '✧', '·', '∙']
+  const rules = []
+  const items = pts.map((p, k) => {
+    const dur = (6 + rnd() * 8).toFixed(1)
+    const delay = (-rnd() * 14).toFixed(1)
+    rules.push(`.t${k}{animation:tw ${dur}s ease-in-out ${delay}s infinite}`)
+    return `<text class="t${k}" x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${12 + Math.floor(rnd() * 8)}">${glyphs[k]}</text>`
+  })
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}text{opacity:0}${rules.join('')}</style><g fill="${ink}" fill-opacity="${(alpha * 1.4).toFixed(3)}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${items.join('')}</g></svg>`
 }
 
 /** A line of README markdown as HTML: `code` and **bold** only, everything else escaped. */
