@@ -15,13 +15,14 @@ Twenty-nine animated backdrops behind your Claude desktop chat, from an ASCII ni
 
 ## Install
 
-In Claude Code 2.1.275 or later:
+In the Claude desktop app:
 
-```
-/plugin install kage-themes --marketplace roiyot26/kage-themes
-```
+1. Open **Settings > Customize > Plugins** (typing `/plugin` in a session opens it too).
+2. Click **+ Add**, choose **Add marketplace**, and enter `roiyot26/kage-themes`.
+3. kage-themes now shows in the plugin list - install it.
+4. Open a new session and type `/kage-themes` to pick a theme.
 
-On an earlier version, add the marketplace first, then install:
+Using Claude Code in a terminal? Add the marketplace, then install:
 
 ```
 /plugin marketplace add roiyot26/kage-themes
