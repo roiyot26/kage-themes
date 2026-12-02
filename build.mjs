@@ -215,10 +215,16 @@ writeFileSync(join(SITE, '.nojekyll'), '')
 // Strength at the outer edge of each margin; site.css fades it to nothing at the content and caps it behind the hero.
 // Motifs stay neutral in both modes: tinted with the pack's amber, teal or vermilion at this strength they turned
 // brown and muddy on the charcoal, which read as stains (tried 2026-12-02); pale on charcoal reads as drawn.
-for (const [mode, ink, alpha, tints] of [['light', '#1d1a16', 0.12, null], ['dark', '#e9e6df', 0.16, null]]) {
-  writeFileSync(join(SITE, 'assets', `bg-field-${mode}.svg`), glyphField(ink, alpha, tints))
+for (const [mode, ink, alpha] of [['light', '#1d1a16', 0.12], ['dark', '#e9e6df', 0.16]]) {
+  const near = nearLayer(ink, alpha)
+  writeFileSync(join(SITE, 'assets', `bg-far-${mode}.svg`), farLayer(ink, alpha))
+  writeFileSync(join(SITE, 'assets', `bg-near-${mode}.svg`), near.still)
+  writeFileSync(join(SITE, 'assets', `bg-near-move-${mode}.svg`), near.moving)
+  writeFileSync(join(SITE, 'assets', `bg-near-rest-${mode}.svg`), near.resting)
   writeFileSync(join(SITE, 'assets', `bg-twinkle-${mode}.svg`), glyphTwinkle(ink, alpha))
+  writeFileSync(join(SITE, 'assets', `bg-comet-${mode}.svg`), comet(ink, Math.min(0.55, alpha * 3.2)))
 }
+for (const old of ['light', 'dark']) rmSync(join(SITE, 'assets', `bg-field-${old}.svg`), { force: true })
 console.log(`wrote ${themes.length} themes (${themes.filter(t => t.held).map(t => t.id).join(', ')} held still)`)
 
 if (THUMBS) {
@@ -510,28 +516,61 @@ function motifs() {
   ]
 }
 
+function svgOpen(w, h) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
+}
+
 /**
- * The page's own backdrop, still: a 720px tile with eight motifs from the scenes (about 22 to 34px, slightly
- * rotated) and a dozen loose, crisp glyphs (16 to 22px), well spaced. No dots or specks: small faint points read as
- * dust on the screen. The edge strength lives in the file; site.css fades it toward the content.
+ * The far layer: crisp line glyphs (15 to 17px) at a little over half the near layer's strength, on its own 600px
+ * tile so it never lines up with the near one. It drifts slower than the page when scrolling.
  */
-function glyphField(ink, alpha, tints) {
+function farLayer(ink, alpha) {
+  const T = 600
+  const rnd = seeded(0x66617221)
+  const glyphs = ['╱', '╲', '┼', '─', '│', '░', '▪']
+  const items = scatter(rnd, T, 14, 120, [], 12).map(p => `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${15 + Math.floor(rnd() * 3)}">${glyphs[Math.floor(rnd() * glyphs.length)]}</text>`)
+  return `${svgOpen(T, T)}<g fill="${ink}" fill-opacity="${(alpha * 0.55).toFixed(3)}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${items.join('')}</g></svg>`
+}
+
+/**
+ * The near layer: eight motifs from the scenes (about 22 to 34px, slightly rotated) and eight loose crisp glyphs
+ * on a 720px tile. Three motifs have a slow life of their own (the lantern sways, the gear turns once a minute, the
+ * moon glows up and down); they live in a second file of the same tile so that reduced motion can swap in a resting
+ * copy, since a page's reduced-motion setting does not reliably reach an SVG shown as an image.
+ */
+function nearLayer(ink, alpha) {
   const T = 720
   const rnd = seeded(0x6b616765)
   const MOTIFS = motifs()
   const spots = scatter(rnd, T, MOTIFS.length, 190, [], 46)
-  const drawn = spots.map((p, k) => {
+  const life = { 0: 'sway', 2: 'turn', 4: 'glow' } // lantern, gear, moon
+  const still = []
+  const moving = []
+  spots.forEach((p, k) => {
     const scale = (0.95 + rnd() * 0.45).toFixed(2)
     const rot = Math.round(rnd() * 24 - 12)
-    const colour = tints ? tints[k % tints.length] : ink
-    return `<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${rot}) scale(${scale})" fill="${colour}" color="${colour}">${MOTIFS[k]}</g>`
+    const g = `<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) rotate(${rot}) scale(${scale})">${life[k] ? `<g class="${life[k]}">${MOTIFS[k]}</g>` : MOTIFS[k]}</g>`
+    ;(life[k] ? moving : still).push(g)
   })
   const glyphs = ['░', '╱', '╲', '┼', '╳', '▪', '▲', '│']
-  const loose = scatter(rnd, T, 12, 120, spots.map(p => ({ ...p, gap: 110 })), 14).map(p => {
-    const g = glyphs[Math.floor(rnd() * glyphs.length)]
-    return `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${16 + Math.floor(rnd() * 7)}">${g}</text>`
-  })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}"><g fill="${ink}" color="${ink}" fill-opacity="${alpha}" stroke-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${loose.join('')}${drawn.join('')}</g></svg>`
+  const loose = scatter(rnd, T, 8, 130, spots.map(p => ({ ...p, gap: 110 })), 14).map(p => `<text x="${p.x.toFixed(0)}" y="${p.y.toFixed(0)}" font-size="${16 + Math.floor(rnd() * 7)}">${glyphs[Math.floor(rnd() * glyphs.length)]}</text>`)
+  const group = inner => `<g fill="${ink}" color="${ink}" fill-opacity="${alpha}" stroke-opacity="${alpha}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${inner}</g>`
+  const css = '<style>.sway,.turn{transform-box:fill-box;transform-origin:50% 50%}.sway{transform-origin:50% 0;animation:sw 7s ease-in-out infinite alternate}.turn{animation:tn 60s linear infinite}.glow{animation:gl 9s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes tn{to{transform:rotate(360deg)}}@keyframes gl{from{opacity:.5}to{opacity:1}}</style>'
+  return {
+    still: `${svgOpen(T, T)}${group(loose.join('') + still.join(''))}</svg>`,
+    moving: `${svgOpen(T, T)}${css}${group(moving.join(''))}</svg>`,
+    resting: `${svgOpen(T, T)}${group(moving.join(''))}</svg>`,
+  }
+}
+
+/** A comet of glyphs, head at the lower right: a trail of dots and dashes thickening into a bright star. */
+function comet(ink, alpha) {
+  const parts = [
+    ['·', 13, 0.25], ['·', 13, 0.35], ['─', 15, 0.45], ['─', 16, 0.6], ['━', 17, 0.75], ['━', 18, 0.9],
+  ]
+  const items = parts.map(([g, z, o], k) => `<text x="${14 + k * 26}" y="0" font-size="${z}" fill-opacity="${(alpha * o).toFixed(3)}">${g}</text>`)
+  items.push(`<path transform="translate(186 -5)" d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6 Z" fill-opacity="${alpha}"/>`)
+  return `${svgOpen(220, 110)}<g transform="translate(6 18) rotate(26)" fill="${ink}" font-family="Menlo,Consolas,monospace" text-anchor="middle">${items.join('')}</g></svg>`
 }
 
 /**
@@ -662,6 +701,8 @@ function page(list, terminal) {
 <script src="assets/site.js" defer></script>
 </head>
 <body>
+<div class="bg-field" aria-hidden="true"><div class="bg-far"></div><div class="bg-near"></div></div>
+<div class="bg-sky" aria-hidden="true"><div class="comet c1"></div><div class="comet c2"></div></div>
 <a class="skip" href="#themes">Skip to the themes</a>
 
 <header class="nav">

@@ -10,8 +10,11 @@
 
 :root {
   --page: #fdfbf6;
-  --field: url("bg-field-light.svg");
+  --far: url("bg-far-light.svg");
+  --near: url("bg-near-light.svg");
+  --near-move: url("bg-near-move-light.svg");
   --twinkle: url("bg-twinkle-light.svg");
+  --comet: url("bg-comet-light.svg");
   --card: #ffffff;
   --sunk: #f6f2ea;
   --line: #ebe4d8;
@@ -34,8 +37,11 @@
 /* Light is the first impression whatever the system says; night is one click away and remembered. */
 :root[data-theme="dark"] {
   /* night: a soft warm charcoal, not black; cards one step up; off-white text (all AA on card and page) */
-  --field: url("bg-field-dark.svg");
+  --far: url("bg-far-dark.svg");
+  --near: url("bg-near-dark.svg");
+  --near-move: url("bg-near-move-dark.svg");
   --twinkle: url("bg-twinkle-dark.svg");
+  --comet: url("bg-comet-dark.svg");
   --page: #27262c; --card: #302f37; --sunk: #38363f; --line: #403e48; --line-2: #55525e;
   --ink: #e9e6df; --ink-2: #d2cec6; --ink-3: #b3afa6;
   --red: #f2714d; --red-ink: #ff9474; --on-red: #1c0f0a;
@@ -46,27 +52,62 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
-/* The page's backdrop: a static field of glyphs and small motifs from the scenes, strongest at the outer edge of
-   each margin (16% by night, 12% by day) and gone before the content column; behind the hero it shows at half strength and fades
-   out before the first section, so no card, list or instruction sits on it. */
-body::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: var(--field); background-size: 720px 720px;
+/* The page's backdrop, in the margins and behind the hero only (the frame's mask), never under content. Two layers
+   give it depth: far glyphs drift slower than the page while scrolling, the near motifs a little faster. Strength
+   is 16% at the outer edge by night and 12% by day, fading to nothing before the content column and capped near
+   7% behind the hero. The layers are taller than the page, so their drift never shows an edge; the frame clips
+   them, and the drift is a transform on a scroll timeline where the browser has one, otherwise the field is still. */
+.bg-field {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 624px), transparent calc(50% + 624px), #000 100%), linear-gradient(to bottom, rgba(0, 0, 0, var(--hero-share)) calc(var(--hero-end) - 120px), transparent var(--hero-end));
   mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 624px), transparent calc(50% + 624px), #000 100%), linear-gradient(to bottom, rgba(0, 0, 0, var(--hero-share)) calc(var(--hero-end) - 120px), transparent var(--hero-end));
   --hero-end: 960px;
   --hero-share: 0.55; /* day: 12% x 0.55 = 6.6% behind the hero */
 }
-:root[data-theme="dark"] body::before { --hero-share: 0.44; } /* night: 16% x 0.44 = 7% */
-@media (max-width: 759px) { body::before { --hero-end: 640px; } }
-/* A few glyphs that slowly brighten and fade, in the margins only; one fixed layer, still under reduced motion. */
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: var(--twinkle); background-size: 760px 1100px;
-  -webkit-mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 640px), transparent calc(50% + 640px), #000 100%);
-  mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 640px), transparent calc(50% + 640px), #000 100%);
+:root[data-theme="dark"] .bg-field { --hero-share: 0.44; } /* night: 16% x 0.44 = 7% */
+@media (max-width: 759px) { .bg-field { --hero-end: 640px; } }
+.bg-far, .bg-near { position: absolute; left: 0; right: 0; top: -30%; bottom: -30%; }
+.bg-far { background-image: var(--far); background-size: 600px 600px; }
+.bg-near { background-image: var(--near), var(--near-move); background-size: 720px 720px, 720px 720px; }
+/* Over the whole scroll the page moves (height - viewport); the far layer follows about 30% of that back down
+   (17% of its own 1.6x height), the near layer runs about 14% ahead (8.5%). */
+@keyframes bg-far { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 17%, 0); } }
+@keyframes bg-near { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8.5%, 0); } }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bg-far { animation: bg-far linear both; animation-timeline: scroll(root block); }
+    .bg-near { animation: bg-near linear both; animation-timeline: scroll(root block); }
+  }
 }
-@media (prefers-reduced-motion: reduce) { body::after { content: none; } }
+
+/* The sky: fixed to the window, margins only. Five stars slowly brighten and fade; now and then a comet of glyphs
+   crosses a margin in about a second and a half (each comet's own long cycle, out of step with the other). */
+.bg-sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background-image: var(--twinkle); background-size: 760px 1100px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 780px), transparent calc(50% - 636px), transparent calc(50% + 636px), #000 calc(50% + 780px));
+  mask-image: linear-gradient(to right, #000 calc(50% - 780px), transparent calc(50% - 636px), transparent calc(50% + 636px), #000 calc(50% + 780px));
+}
+.comet { position: absolute; width: 220px; height: 110px; background: var(--comet) no-repeat 0 0 / 220px 110px; opacity: 0; }
+.c1 { left: max(-150px, calc(50% - 1030px)); top: 14%; animation: comet-a 31s linear 9s infinite; }
+.c2 { right: max(-150px, calc(50% - 1030px)); top: 52%; animation: comet-b 43s linear 23s infinite; }
+@keyframes comet-a {
+  0%, 95% { opacity: 0; transform: translate3d(-40px, -20px, 0); }
+  96% { opacity: 1; }
+  99.5% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(200px, 100px, 0); }
+}
+@keyframes comet-b {
+  0%, 96.4% { opacity: 0; transform: translate3d(40px, -20px, 0) scaleX(-1); }
+  97.2% { opacity: 1; }
+  99.6% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(-200px, 100px, 0) scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-sky { display: none; }
+  :root { --near-move: url("bg-near-rest-light.svg"); }
+  :root[data-theme="dark"] { --near-move: url("bg-near-rest-dark.svg"); }
+}
 body { position: relative; margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
