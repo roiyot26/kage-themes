@@ -19,7 +19,7 @@ In the Claude desktop app:
 
 1. Open **Settings > Customize > Plugins** (typing `/plugin` in a session opens it too).
 2. Click **+ Add**, choose **Add marketplace**, and enter `roiyot26/kage-themes`.
-3. kage-themes now shows in the plugin list - install it.
+3. kage-themes now shows in the plugin list - install it. Choose to install it on your computer, so every project can use it (you can also limit it to one project).
 4. Open a new session and type `/kage-themes` to pick a theme.
 
 Using Claude Code in a terminal? Add the marketplace, then install:
