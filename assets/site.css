@@ -54,7 +54,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 /* The page's backdrop, in the margins and behind the hero only (the frame's mask), never under content. Two layers
    give it depth: far glyphs drift slower than the page while scrolling, the near motifs a little faster. Strength
-   is 16% at the outer edge by night and 12% by day, fading to nothing before the content column and capped near
+   is 24% at the outer edge by night and 18% by day, fading to nothing before the content column and capped near
    7% behind the hero. The layers are taller than the page, so their drift never shows an edge; the frame clips
    them, and the drift is a transform on a scroll timeline where the browser has one, otherwise the field is still. */
 .bg-field {
@@ -62,13 +62,13 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
   -webkit-mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 624px), transparent calc(50% + 624px), #000 100%), linear-gradient(to bottom, rgba(0, 0, 0, var(--hero-share)) calc(var(--hero-end) - 120px), transparent var(--hero-end));
   mask-image: linear-gradient(to right, #000 0, transparent calc(50% - 624px), transparent calc(50% + 624px), #000 100%), linear-gradient(to bottom, rgba(0, 0, 0, var(--hero-share)) calc(var(--hero-end) - 120px), transparent var(--hero-end));
   --hero-end: 960px;
-  --hero-share: 0.55; /* day: 12% x 0.55 = 6.6% behind the hero */
+  --hero-share: 0.3; /* day: 18% x 0.3 = 5.4% behind the hero (AA even where far and near overlap) */
 }
-:root[data-theme="dark"] .bg-field { --hero-share: 0.44; } /* night: 16% x 0.44 = 7% */
+:root[data-theme="dark"] .bg-field { --hero-share: 0.29; } /* night: 24% x 0.29 = 7% */
 @media (max-width: 759px) { .bg-field { --hero-end: 640px; } }
 .bg-far, .bg-near { position: absolute; left: 0; right: 0; top: -30%; bottom: -30%; }
-.bg-far { background-image: var(--far); background-size: 600px 600px; }
-.bg-near { background-image: var(--near), var(--near-move); background-size: 720px 720px, 720px 720px; }
+.bg-far { background-image: var(--far); background-size: 900px 900px; }
+.bg-near { background-image: var(--near), var(--near-move); background-size: 760px 760px, 760px 760px; }
 /* Over the whole scroll the page moves (height - viewport); the far layer follows about 30% of that back down
    (17% of its own 1.6x height), the near layer runs about 14% ahead (8.5%). */
 @keyframes bg-far { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 17%, 0); } }
