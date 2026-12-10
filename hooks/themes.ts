@@ -26,6 +26,7 @@ import { savannaSvg } from './scenes/savanna/still'
 import { stacksSvg } from './scenes/stacks/still'
 import { theWallSvg } from './scenes/the-wall/still'
 import { traceSvg } from './scenes/trace/still'
+import { twoCitiesSvg } from './scenes/two-cities/still'
 import { underworldSvg } from './scenes/underworld/still'
 import { weftSvg } from './scenes/weft/still'
 import { KAGE_SUMI_COLORS } from './scenes/kage-sumi/colors'
@@ -275,6 +276,13 @@ export const THEMES: readonly Theme[] = [
     blurb: 'Santa\'s sleigh across the moon over a snowy village of chimneys and gifts.',
     glass: { blur: 3 },
     scene: christmasEveSvg,
+  },
+  {
+    id: 'two-cities',
+    title: 'Two Cities',
+    blurb: 'Painted by hand: a marble city of brass and banners by day, a green-lit undercity of neon and graffiti by night.',
+    glass: { blur: 3 },
+    scene: twoCitiesSvg,
   },
 ]
 

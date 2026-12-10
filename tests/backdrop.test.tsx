@@ -32,6 +32,7 @@ const IDS = [
   'orbit',
   'event-horizon',
   'christmas-eve',
+  'two-cities',
 ] as const
 
 const backdrop = (id: string) => ({ scene: id, plugin: PLUGIN, glass: { blur: 3, opacity: 0.6 } })

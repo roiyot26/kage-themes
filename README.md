@@ -1,15 +1,15 @@
 # kage-themes
 
-Twenty-nine animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
+Thirty animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
 
-**See all 29, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
+**See all 30, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
 
 | | |
 |---|---|
 | <img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp?v=2" alt="Kage Sumi: an ASCII ninja in a moonlit forest"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp?v=2" alt="Lantern Rain: a neon alley in the rain"> |
 | <img src="https://roiyot26.github.io/kage-themes/thumbs/event-horizon-dark.webp?v=2" alt="Event Horizon: a black hole bending its disk"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/city-pop-light.webp?v=2" alt="City Pop: a pastel 80s city at sunset"> |
 
-> i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 29 so far. pick one per project and let it run behind your chat. - Roi
+> i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 30 so far. pick one per project and let it run behind your chat. - Roi
 
 **A theme is picked once per project:** type `/kage-themes <name>` in a session of that project, and every later session of it shows the theme. To pick one for the current session only, add `session`: `/kage-themes <name> session`. There is no setting for every project at once; pick a theme in each project where you want one.
 
@@ -36,7 +36,7 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 ## Commands
 
 - `/kage-themes` shows a card with every theme, each with Apply, This session and Preview buttons. A preview lasts 20 seconds, then the session goes back to its own theme.
-- `/kage-themes list` names all twenty-nine.
+- `/kage-themes list` names all thirty.
 - `/kage-themes <name>` applies one to this project. Other open sessions of the project that have no choice of their own take it at their next turn. The name can be typed as the list prints it or as its title, in any case.
 - `/kage-themes <name> session` applies it to this session only.
 - `/kage-themes off` clears the project's theme. Other open sessions of the project that have no choice of their own clear at their next turn.
@@ -73,6 +73,7 @@ Keep one theme plugin enabled at a time. A session shows one theme, so another t
 - `orbit`, Orbit: A blue planet below a space station; city lights and aurora at night.
 - `event-horizon`, Event Horizon: A black hole bending its own blazing disk; an astronomer's plate by day.
 - `christmas-eve`, Christmas Eve: Santa's sleigh across the moon over a snowy village of chimneys and gifts.
+- `two-cities`, Two Cities: painted by hand: a marble city of brass and banners by day, a green-lit undercity of neon and graffiti by night.
 
 ## Terminal colours
 
