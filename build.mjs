@@ -665,12 +665,14 @@ function page(list, terminal) {
     .join('')
   const honest = (t, i) =>
     (i === 0 ? '<span class="tag t-first">the first one</span>' : '') + (t.held ? '<span class="tag t-still">Static in the app</span>' : '')
-  const drawnIn = t => `drawn in ${joinAnd(t.families.map(f => famName[f]))}`
+  // Scenes painted with SVG filters rather than drawn in glyphs: their glyph count says nothing about how they look.
+  const PAINTED = new Set(['two-cities'])
+  const drawnIn = t => (PAINTED.has(t.id) ? 'painted by hand' : `drawn in ${joinAnd(t.families.map(f => famName[f]))}`)
 
   const cards = list
     .map(
       (t, i) => `
-      <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}" data-drawn="${esc(drawnIn(t))}" data-chips="${esc(t.chips.join(''))}"${t.held ? ' data-held' : ''}>
+      <li class="card" id="theme-${esc(t.id)}" data-id="${esc(t.id)}" data-no="${i + 1}" data-title="${esc(t.title)}" data-blurb="${esc(t.blurb)}" data-families="${esc(t.families.join(' '))}${t.held ? ' still' : ''}" data-search="${esc(`${t.title} ${t.id} ${t.blurb} ${t.charset}`.toLowerCase())}" data-drawn="${esc(drawnIn(t))}" data-chips="${esc(PAINTED.has(t.id) ? '' : t.chips.join(''))}"${t.held ? ' data-held' : ''}>
         <button type="button" class="thumb" aria-label="Preview ${esc(t.title)}${t.held ? '' : ', moving'}">
           <img src="thumbs/${esc(t.id)}-dark-640.webp" srcset="${thumbSet(t.id, 'dark')}" sizes="${GRID_SIZES}" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(t.title)}, by night: ${esc(t.blurb)}">
         </button>
@@ -695,10 +697,10 @@ function page(list, terminal) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kage-themes</title>
-<meta name="description" content="${n} animated backdrops for the Claude desktop app, drawn in text characters. A Claude Code plugin by Roi Yotvat.">
+<meta name="description" content="${n} animated backdrops for the Claude desktop app. A Claude Code plugin by Roi Yotvat.">
 <meta name="color-scheme" content="dark light">
 <meta property="og:title" content="kage-themes">
-<meta property="og:description" content="${n} animated backdrops for the Claude desktop app, drawn in text characters.">
+<meta property="og:description" content="${n} animated backdrops for the Claude desktop app.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -734,7 +736,7 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
 <main class="wrap">
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Give Claude a change of scenery.</h1>
-    <p class="hero-sub">Animated backdrops, drawn in text characters, for the Claude desktop app.</p>
+    <p class="hero-sub">Animated backdrops for the Claude desktop app.</p>
     <p class="intro-acts"><a class="cta primary" href="#install">Install free</a><a class="cta" href="#themes">Explore all themes</a></p>
     <p class="byline">Made by <a href="${GITHUB_PROFILE}">Roi Yotvat</a></p>
     <figure class="hero-shot">
@@ -825,7 +827,7 @@ ${terminal ? `
     <h2 id="made-h">How it was made</h2>
     <div class="made-in">
       <div class="made-text">
-        <p>every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place.</p>
+        <p>almost every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place. two cities is the exception: it is painted, with svg brush filters.</p>
         <p>each one has a day picture and a night picture and shows the one that matches the app's light or dark mode. it never changes your mode.</p>
         <p>the ones tagged static in the app hold still because their text runs along curves, and the app does not animate text on curves.</p>
       </div>${closeUp ? `
@@ -878,7 +880,7 @@ ${terminal ? `
     <div class="foot-cols">
       <div class="foot-about">
         <p class="foot-brand"><span class="seal" aria-hidden="true">影</span>kage-themes</p>
-        <p>${n} backdrops for the Claude desktop app, drawn in text characters.</p>
+        <p>${n} backdrops for the Claude desktop app.</p>
         <p><a href="${REPO_URL}/blob/main/LICENSE">Apache-2.0</a></p>
       </div>
       <nav class="foot-col" aria-labelledby="fc-1">
