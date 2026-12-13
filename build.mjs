@@ -666,7 +666,7 @@ function page(list, terminal) {
   const honest = (t, i) =>
     (i === 0 ? '<span class="tag t-first">the first one</span>' : '') + (t.held ? '<span class="tag t-still">Static in the app</span>' : '')
   // Scenes painted with SVG filters rather than drawn in glyphs: their glyph count says nothing about how they look.
-  const PAINTED = new Set(['two-cities'])
+  const PAINTED = new Set(['two-cities', 'glasshouse'])
   const drawnIn = t => (PAINTED.has(t.id) ? 'painted by hand' : `drawn in ${joinAnd(t.families.map(f => famName[f]))}`)
 
   const cards = list
