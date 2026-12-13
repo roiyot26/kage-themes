@@ -33,6 +33,10 @@ const IDS = [
   'event-horizon',
   'christmas-eve',
   'two-cities',
+  'switchboard',
+  'glasshouse',
+  'letterpress',
+  'rose-window',
 ] as const
 
 const backdrop = (id: string) => ({ scene: id, plugin: PLUGIN, glass: { blur: 3, opacity: 0.6 } })

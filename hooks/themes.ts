@@ -27,6 +27,10 @@ import { stacksSvg } from './scenes/stacks/still'
 import { theWallSvg } from './scenes/the-wall/still'
 import { traceSvg } from './scenes/trace/still'
 import { twoCitiesSvg } from './scenes/two-cities/still'
+import { switchboardSvg } from './scenes/switchboard/still'
+import { glasshouseSvg } from './scenes/glasshouse/still'
+import { letterpressSvg } from './scenes/letterpress/still'
+import { roseWindowSvg } from './scenes/rose-window/still'
 import { underworldSvg } from './scenes/underworld/still'
 import { weftSvg } from './scenes/weft/still'
 import { KAGE_SUMI_COLORS } from './scenes/kage-sumi/colors'
@@ -283,6 +287,34 @@ export const THEMES: readonly Theme[] = [
     blurb: 'Painted by hand: a marble city of brass and banners by day, a green-lit undercity of neon and graffiti by night.',
     glass: { blur: 3 },
     scene: twoCitiesSvg,
+  },
+  {
+    id: 'switchboard',
+    title: 'Switchboard',
+    blurb: 'A 1940s telephone exchange: lamps lighting as calls come in, cords swinging to the jacks. Sunlit walnut by day, only the lamps by night.',
+    glass: { blur: 3 },
+    scene: switchboardSvg,
+  },
+  {
+    id: 'glasshouse',
+    title: 'Glasshouse',
+    blurb: 'Painted by hand: an iron-and-glass conservatory in the rain, palms, a spiral stair and a lily pond. Oil lamps by night.',
+    glass: { blur: 3 },
+    scene: glasshouseSvg,
+  },
+  {
+    id: 'letterpress',
+    title: 'Letterpress',
+    blurb: 'An old print shop: type cases, a platen press, fresh broadsides drying on the line. Skylight by day, one brass lamp by night.',
+    glass: { blur: 3 },
+    scene: letterpressSvg,
+  },
+  {
+    id: 'rose-window',
+    title: 'Rose Window',
+    blurb: 'A cathedral nave where colored light from a rose window crawls across the floor. Sun by day, moon and candles by night.',
+    glass: { blur: 3 },
+    scene: roseWindowSvg,
   },
 ]
 

@@ -35,6 +35,10 @@ const IDS = [
   'event-horizon',
   'christmas-eve',
   'two-cities',
+  'switchboard',
+  'glasshouse',
+  'letterpress',
+  'rose-window',
 ]
 
 const TITLES = [
@@ -68,6 +72,10 @@ const TITLES = [
   'Event Horizon',
   'Christmas Eve',
   'Two Cities',
+  'Switchboard',
+  'Glasshouse',
+  'Letterpress',
+  'Rose Window',
 ]
 
 /**
@@ -111,12 +119,12 @@ const run = ($: Engine, args: string) =>
     presentation: { isFullscreen: false, columns: 80 },
   })
 
-test('list names all thirty themes', async ($, on) => {
+test('list names all thirty-four themes', async ($, on) => {
   engine(on)
 
   const text = String((await run($, 'list'))?.text)
 
-  expect(text).toContain('Kage themes (30):')
+  expect(text).toContain('Kage themes (34):')
   for (const [index, id] of IDS.entries()) {
     expect(text).toContain(`  ${id}: ${TITLES[index]}.`)
   }
@@ -124,7 +132,7 @@ test('list names all thirty themes', async ($, on) => {
 })
 
 // The card has a title, a blurb and Apply, This session and Preview for every theme, in the list's order.
-test('the card shows all thirty themes', async $ => {
+test('the card shows all thirty-four themes', async $ => {
   const ui = await $.ui.mount({
     plugin: 'kage-themes',
     surface: 'desktop',
@@ -134,7 +142,7 @@ test('the card shows all thirty themes', async $ => {
   const keys = (await ui.findAll({ type: 'Button' })).map(button => String(button.props.key))
   const texts = (await ui.findAll({ type: 'Text' })).map(text => text.text)
 
-  expect(IDS).toHaveLength(30)
+  expect(IDS).toHaveLength(34)
   for (const [index, id] of IDS.entries()) {
     expect(keys).toContain(`apply-${id}`)
     expect(keys).toContain(`session-${id}`)
