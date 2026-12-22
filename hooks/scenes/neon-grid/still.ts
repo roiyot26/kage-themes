@@ -6,16 +6,21 @@
 // Composition (1600x900, horizon at y 360, vanishing point 800,360):
 //  - sky: a gradient with a few twinkling glyph stars, busiest in the margins
 //  - the sun: quadrant-block rows on the horizon, each row its own color step;
-//    a mask of growing gaps slides down through its lower half
+//    growing sky-colored gaps slide down over its lower half
 //  - wireframe mountains both sides: a quadrant-block body, box-drawing
 //    flanks and contour rules; a bright band sweeps across them now and then
 //  - the floor: rotated rows of box-drawing rules fan out from the vanishing
 //    point, and full-width rules scroll toward the viewer in perspective.
-//    The whole grid sits under a mask that dims the chat column
+//    A still veil of floor color over the grid dims the chat column
 //  - palm silhouettes in the margins, a scanline sheen over everything
 // Light: a pastel day - lavender to peach sky, mint hills, soft pink grid,
 // white sun. Dark: purple-black night, magenta and cyan glow, orange-to-pink
 // striped sun.
+//
+// Speed: only transform and opacity move, and nothing that moves sits inside a
+// mask, a filter or a clip. The browser then slides finished layers; any other
+// motion makes it redraw the whole picture on every frame. So the glows and
+// fades below belong to parts that stay still.
 //
 // Host budget (same as forest.ts): every glyph row is one attribute-less
 // <text> placed and colored by a `parent>:nth-child(i)` rule, glows are CSS
@@ -51,14 +56,14 @@ const DEG = 180 / Math.PI
 
 // ------------------------------------------------------------------ palette
 // sk1..3 sky top to horizon, fl1/fl2 floor horizon to bottom, ha sun halo,
-// sa/sb/sc sun top/middle/bottom, sg sun glow, hz horizon rule, gh/gv grid
-// rules, gg grid glow, mf/mr/mi mountain body/ridge/facets, ms shimmer,
+// sa/sb/sc sun top/middle/bottom, sg sun glow, sk the sun's gaps, hz horizon rule, gh/gv grid
+// rules, gg grid glow, mf/mr/mi mountain body/ridge/facets, ms shimmer, rg1/rg2 rule glow,
 // pm palm, pg palm rim, st/st2 stars, sl scanlines, sh sheen.
 const LIGHT: Record<string, string> = {
   sk1: '#c7bdf1', sk2: '#ecd2f0', sk3: '#ffd7c4',
   fl1: '#fde6df', fl2: '#d9f3e8', ha: 'rgba(255,255,255,.75)',
-  sa: '#ffffff', sb: '#fff8f2', sc: '#ffd3e4', sg: 'rgba(255,255,255,.95)', sgr: '9px',
-  hz: '#f49ac0', gh: '#f28fba', gv: '#e6a0d0', gg: 'rgba(255,255,255,.9)',
+  sa: '#ffffff', sb: '#fff8f2', sc: '#ffd3e4', sg: 'rgba(255,255,255,.95)', sgr: '9px', rg1: '0', rg2: '0',
+  sk: '#fff6f1', hz: '#f49ac0', gh: '#f28fba', gv: '#e6a0d0', gg: 'rgba(255,255,255,.9)',
   mf: '#d3f1e5', mr: '#62b89e', mi: '#8fcfb9', mc: '#b5e3d3', ms: '#ffffff',
   pm: '#9584cc', pg: 'rgba(255,255,255,.6)',
   st: '#ffffff', st2: '#fff4fb', sl: 'rgba(110,80,160,.045)', sh: 'rgba(255,255,255,.2)',
@@ -66,8 +71,8 @@ const LIGHT: Record<string, string> = {
 const DARK: Record<string, string> = {
   sk1: '#07030f', sk2: '#170828', sk3: '#4b0f4e',
   fl1: '#1d0629', fl2: '#05020a', ha: 'rgba(255,70,150,.32)',
-  sa: '#ffd84a', sb: '#ff8a3a', sc: '#ff2f8e', sg: 'rgba(255,60,140,.7)', sgr: '18px',
-  hz: '#ff5ee0', gh: '#ff2bd1', gv: '#25d4ff', gg: 'rgba(255,60,220,.85)',
+  sa: '#ffd84a', sb: '#ff8a3a', sc: '#ff2f8e', sg: 'rgba(255,60,140,.7)', sgr: '18px', rg1: '.1', rg2: '.32',
+  sk: '#64194f', hz: '#ff5ee0', gh: '#ff2bd1', gv: '#25d4ff', gg: 'rgba(255,60,220,.85)',
   mf: '#0e0519', mr: '#3fe6ff', mi: '#8b3fe8', mc: '#4a2288', ms: '#e9fbff',
   pm: '#06020c', pg: 'rgba(255,70,210,.9)',
   st: '#ffffff', st2: '#9ff2ff', sl: 'rgba(0,0,0,.22)', sh: 'rgba(255,190,255,.05)',
@@ -168,7 +173,7 @@ function buildStars(): string {
 // ------------------------------------------------------------------ the sun
 const SUN_R = 168
 const SUN_CY = HZ - 96
-function buildSun(): { defs: string; body: string } {
+function buildSun(): string {
   const fs = 14
   const top = SUN_CY - SUN_R
   const g = grid(fs, VX - SUN_R - 20, top - 4, Math.ceil((2 * SUN_R + 40) / (fs * 0.602)), Math.ceil((HZ - top + 4) / fs))
@@ -192,21 +197,19 @@ function buildSun(): { defs: string; body: string } {
     const t = k / 10
     const y = y0 + (HZ - y0) * t
     const h = 0.4 + 13 * t ** 1.3
-    kf.push(`${k * 10}%{transform:translateY(${f1(y - h / 2)}px) scaleY(${f1(h)})}`)
+    // as wide as the sun is at that height
+    const half = Math.sqrt(Math.max(0, SUN_R ** 2 - (y - SUN_CY) ** 2)) + 3
+    kf.push(`${k * 10}%{transform:translate(${VX}px,${f1(y - h / 2)}px) scale(${f1(half)},${f1(h)})}`)
   }
   add(`@keyframes sg{${kf.join('')}}`)
-  add(`.sm-w{x:500px;y:0;width:600px;height:${HZ + 10}px;fill:#fff}`)
-  add(`.sm-s{x:${VX - SUN_R - 30}px;y:0;width:${2 * SUN_R + 60}px;height:1px;fill:#000;animation:sg ${D}s linear infinite}`)
-  let rects = '<rect class="sm-w"/>'
+  add(`.sm>rect{x:-1px;width:2px;height:1px;fill:var(--sk);animation:sg ${D}s linear infinite}`)
+  let rects = ''
   for (let i = 0; i < N; i++) {
-    rects += '<rect class="sm-s"/>'
-    add(`#sun-mask>:nth-child(${i + 2}){animation-delay:${f1((-i * D) / N)}s}`)
+    rects += '<rect/>'
+    add(`.sm>:nth-child(${i + 1}){animation-delay:${f1((-i * D) / N)}s}`)
   }
-  add(`.su{mask:url(#sun-mask)}.sun-glow{filter:drop-shadow(0 0 var(--sgr) var(--sg))}`)
-  return {
-    defs: `<mask id="sun-mask" maskUnits="userSpaceOnUse">${rects}</mask>`,
-    body: `<g class="sun-glow">${body}</g>`,
-  }
+  add('.sun-glow{filter:drop-shadow(0 0 var(--sgr) var(--sg))}')
+  return `<g class="sun-glow">${body}</g><g class="sm">${rects}</g>`
 }
 
 // ------------------------------------------------------------------ mountains
@@ -322,11 +325,13 @@ function buildFloor(): string {
   const rays = `<g class="fr">${kids.join('')}</g>`
   add(`.fr>text{font-size:${fs}px;fill:var(--gv)}`)
 
-  // scrolling rules: one shared keyframe walks a rule from the far haze to
+  // scrolling rules: each a bar with its glow painted in, drawn at its largest
+  // so it only ever shrinks, and kept as a layer. One shared keyframe walks a rule from the far haze to
   // past the bottom edge; staggered delays keep NL of them in flight
   const ZF = ZN + NL
   const D = NL / SPEED
   const M = 40
+  const BIG = 2.6
   const kf: string[] = []
   for (let k = 0; k <= M; k++) {
     // sample densely where the rule moves fast
@@ -335,19 +340,19 @@ function buildFloor(): string {
     const y = HZ + K / z
     const s = clamp(1.7 / Math.sqrt(z), 0.55, 2.6)
     const op = clamp(1.25 - (z - 1) / 12, 0, 1) ** 1.6
-    kf.push(`${f2(pct)}%{transform:translateY(${f1(y + mid * s)}px) scaleY(${f2(s)});opacity:${f2(op)}}`)
+    kf.push(`${f2(pct)}%{transform:translateY(${f1(y)}px) scaleY(${f2(s / BIG)});opacity:${f2(op)}}`)
   }
   add(`@keyframes fz{${kf.join('')}}`)
   const hk: string[] = []
-  const rule = '─'.repeat(Math.ceil(W / cw) + 2)
   for (let i = 0; i < NL; i++) {
-    hk.push(`<text>${rule}</text>`)
+    hk.push('<rect/>')
     add(`.fh>:nth-child(${i + 1}){animation-delay:${f2((-i * D) / NL)}s}`)
   }
-  add(`.fh>text{font-size:${fs}px;fill:var(--gh);opacity:0;animation:fz ${f1(D)}s linear infinite}`)
+  add(`.fh>rect{y:-20px;width:${W}px;height:40px;fill:url(#rule-grad);opacity:0;will-change:transform,opacity;animation:fz ${f1(D)}s linear infinite}`)
+  add('#rule-grad>*{stop-color:var(--gh)}#rule-grad>:nth-child(1),#rule-grad>:nth-child(8){stop-opacity:0}#rule-grad>:nth-child(2),#rule-grad>:nth-child(7){stop-opacity:var(--rg1)}#rule-grad>:nth-child(3),#rule-grad>:nth-child(6){stop-opacity:var(--rg2)}')
   const hz = `<text class="hzl">${'━'.repeat(Math.ceil(W / cw) + 2)}</text>`
   add(`.hzl{font-size:${fs}px;fill:var(--hz);transform:translateY(${f1(HZ + mid)}px);opacity:.9}`)
-  return `<g class="fl-x"><g class="fl-y">${rays}<g class="fh">${hk.join('')}</g></g></g>${hz}`
+  return `${rays}<g class="fh">${hk.join('')}</g><rect class="flo vx"/><rect class="flo vy"/>${hz}`
 }
 
 // ------------------------------------------------------------------ palms
@@ -456,10 +461,12 @@ export function neonGridSvg(): string {
   const floor = buildFloor()
   const palms = buildPalms()
 
+  const SLICE = 80
+  const slices = Array.from({ length: W / SLICE }, (_, i) => i * SLICE)
   const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')
   const head =
     `svg{${vars(LIGHT)}}` +
-    `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}.fl-y{filter:drop-shadow(0 0 3px var(--gg))}.mw{filter:drop-shadow(0 0 3px var(--mr))}.hzl{filter:drop-shadow(0 0 6px var(--gg))}}` +
+    `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}.fr{filter:drop-shadow(0 0 3px var(--gg))}.mw{filter:drop-shadow(0 0 3px var(--mr))}.hzl{filter:drop-shadow(0 0 6px var(--gg))}}` +
     `text{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre}` +
     // sky, floor, halo
     `.sky{width:${W}px;height:${HZ}px;fill:url(#sky-grad)}` +
@@ -469,22 +476,22 @@ export function neonGridSvg(): string {
     `.hal{cx:${VX}px;cy:${HZ - 40}px;rx:560px;ry:250px;fill:url(#halo-grad)}` +
     `#halo-grad>:nth-child(1){stop-color:var(--ha)}#halo-grad>:nth-child(2){stop-color:var(--ha);stop-opacity:0}` +
     // the grid fade: dim the chat column, fade into the horizon haze
-    `.fl-x{mask:url(#grid-mx)}.fl-y{mask:url(#grid-my)}` +
+    `.vx{mask:url(#veil-x)}.vy{mask:url(#veil-y)}` +
     `.mx{y:${HZ - 20}px;width:${W}px;height:${H - HZ + 40}px;fill:url(#fade-x)}` +
     `.my{y:${HZ - 20}px;width:${W}px;height:${H - HZ + 40}px;fill:url(#fade-y)}` +
-    `#fade-x>*{stop-color:#fff}#fade-x>:nth-child(3),#fade-x>:nth-child(4){stop-opacity:.16}` +
-    `#fade-y>*{stop-color:#fff}#fade-y>:nth-child(1){stop-opacity:0}#fade-y>:nth-child(2){stop-opacity:.35}` +
+    `#fade-x>*,#fade-y>*{stop-color:#fff;stop-opacity:0}#fade-x>:nth-child(3),#fade-x>:nth-child(4){stop-opacity:.84}` +
+    `#fade-y>:nth-child(1){stop-opacity:1}#fade-y>:nth-child(2){stop-opacity:.65}` +
     // ridge shimmer: a bright copy of the wire, seen through a sweeping band
-    `.shm{--mr:var(--ms);--mi:var(--ms);--mc:var(--ms);mask:url(#shim-mask);filter:none}` +
-    `.shb{y:${HZ - 200}px;width:260px;height:220px;fill:url(#shim-grad);animation:sw 13s ease-in-out infinite}` +
-    `#shim-grad>*{stop-color:#fff;stop-opacity:0}#shim-grad>:nth-child(2){stop-opacity:.75}` +
-    `@keyframes sw{0%{transform:translateX(-300px)}55%,100%{transform:translateX(${W + 40}px)}}` +
+    `.shm{--mr:var(--ms);--mi:var(--ms);--mc:var(--ms)}.shm>use{filter:none}.shm>g{opacity:0;animation:sw 13s linear infinite}` +
+    slices.map((x, i) => `.shm>:nth-child(${i + 1}){clip-path:url(#sl${i});animation-delay:${f2((x / (W + 340)) * 7.15)}s}`).join('') +
+    `@keyframes sw{0%,13%,100%{opacity:0}6.5%{opacity:.75}}` +
     // scanlines + sheen
     `.scn{width:${W}px;height:${H}px;fill:url(#scan-lines);pointer-events:none}` +
     `#scan-lines rect{width:4px;height:1px;fill:var(--sl)}` +
     `.shn{width:${W}px;height:240px;fill:url(#sheen-grad);animation:sn 17s linear infinite}` +
     `#sheen-grad>*{stop-color:var(--sh);stop-opacity:0}#sheen-grad>:nth-child(2){stop-opacity:1}` +
     `@keyframes sn{from{transform:translateY(-260px)}to{transform:translateY(${H + 20}px)}}`
+  const clips = slices.map((x, i) => `<clipPath id="sl${i}"><rect x="${x}" y="${HZ - 200}" width="${SLICE}" height="220"/></clipPath>`).join('')
   const reduce = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 
   const defs =
@@ -494,13 +501,12 @@ export function neonGridSvg(): string {
     '<radialGradient id="halo-grad"><stop/><stop offset="1"/></radialGradient>' +
     '<linearGradient id="fade-x"><stop/><stop offset=".21"/><stop offset=".32"/><stop offset=".68"/><stop offset=".79"/><stop offset="1"/></linearGradient>' +
     '<linearGradient id="fade-y" x2="0" y2="1"><stop offset=".04"/><stop offset=".1"/><stop offset=".3"/></linearGradient>' +
-    '<linearGradient id="shim-grad"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient>' +
     '<linearGradient id="sheen-grad" x2="0" y2="1"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient>' +
     '<pattern id="scan-lines" width="4" height="3" patternUnits="userSpaceOnUse"><rect/></pattern>' +
-    '<mask id="grid-mx" maskUnits="userSpaceOnUse"><rect class="mx"/></mask>' +
-    '<mask id="grid-my" maskUnits="userSpaceOnUse"><rect class="my"/></mask>' +
-    '<mask id="shim-mask" maskUnits="userSpaceOnUse"><rect class="shb"/></mask>' +
-    sun.defs +
+    '<mask id="veil-x" maskUnits="userSpaceOnUse"><rect class="mx"/></mask>' +
+    '<mask id="veil-y" maskUnits="userSpaceOnUse"><rect class="my"/></mask>' +
+    clips +
+    '<linearGradient id="rule-grad" x2="0" y2="1"><stop/><stop offset=".25"/><stop offset=".44"/><stop offset=".45"/><stop offset=".55"/><stop offset=".56"/><stop offset=".75"/><stop offset="1"/></linearGradient>' +
     '</defs>'
 
   // the wire layer gets an id so the shimmer can reuse it
@@ -510,10 +516,10 @@ export function neonGridSvg(): string {
     '<rect class="sky"/>',
     '<ellipse class="hal"/>',
     stars,
-    sun.body,
+    sun,
     mtn.fill,
     wire,
-    '<use class="shm" href="#mtn-wire"/>',
+    `<g class="shm">${slices.map(() => '<g><use href="#mtn-wire"/></g>').join('')}</g>`,
     '<rect class="flo"/>',
     floor,
     palms,
