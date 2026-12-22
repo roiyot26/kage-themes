@@ -9,14 +9,22 @@
 //
 // One SVG, two scenes, switched by prefers-color-scheme:
 //  - dark: mid-jump. Star streaks radiate from a vanishing point at 800,430,
-//    each one rotated <text> row that slides outward and fades. A mask keeps
-//    them faint over the chat column (x 450-1150) and strong in the margins.
+//    each one rotated row of dots and dashes that slides outward and fades.
+//    A still veil in the color of space keeps them faint over the chat column
+//    (x 450-1150) and strong in the margins.
 //  - light: dropped out over a desert world at sunset. Two suns low on the
 //    horizon in the right side window, mesas and dune ridges built from
 //    eighth-block rows, a peach-to-violet sky, heat shimmer on the horizon.
 //  - both: the cockpit frame (canopy beam, two slanted pillars, corner
 //    consoles) is a quadrant-block shader on a shared grid, silhouetted with a
 //    rim light; instrument clusters sit on the beam and the consoles.
+//
+// Speed: only transform and opacity move, and no streak sits inside a mask or a
+// filter; its glow is painted in as a soft stroke. A layer that only slides is
+// cheap, one that changes size is drawn again each time, so a streak slides
+// smoothly but grows in small steps. The streaks are paths in the shapes of
+// Menlo's dot and dashes, because scaled <text> costs far more to draw again.
+//
 // Grid metrics follow Menlo: advance .602em, full block from .77em above the
 // baseline to .25em below.
 // @ts-nocheck
@@ -51,6 +59,7 @@ const f1 = (v: number) => {
   const s = String(Math.round(v * 10) / 10)
   return s === '-0' ? '0' : s
 }
+const f3 = (v: number) => String(Math.round(v * 1000) / 1000)
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const mix = (a: string, b: string, t: number) => {
@@ -204,6 +213,24 @@ function buildFrame() {
 function buildWarp(): string {
   const b = box('.wp')
   const N = 66
+  // a streak is drawn at the size it reaches at the end of the slide, around
+  // its own middle: `tail` dots, then a light dash and a heavy one, as Menlo
+  // draws them. x, y is where that middle rests, seen from the vanishing point
+  const FROM = 0.72
+  const TO = 1.5
+  const streak = (ang: number, r0: number, size: number, tail: number, light: number, heavy: number, decl: string) => {
+    const fs = size * TO
+    const cw = fs * 0.602
+    const half = tail + (light + heavy) / 2
+    const mid = (Math.round(r0 / (size * 0.602)) + half) * size * 0.602
+    const bar = (x: number, y: number, w: number, h: number) => `M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h${f1(-w)}z`
+    let x = -half * cw
+    let d = ''
+    for (let i = 0; i < tail; i++, x += 2 * cw) d += bar(x + fs * 0.239, -fs * 0.076, fs * 0.123, fs * 0.149)
+    d += bar(x, fs * 0.02, light * cw, fs * 0.084) + bar(x + light * cw, -fs * 0.022, heavy * cw, fs * 0.168)
+    const a = (ang * Math.PI) / 180
+    b.raw(`<path d="${d}"/>`, `--x:${f1(mid * Math.cos(a))}px;--y:${f1(mid * Math.sin(a))}px;rotate:${f1(ang)}deg;${decl}`)
+  }
   for (let i = 0; i < N; i++) {
     const h = (k: number) => hash(i, k, 71)
     const tier = h(1) < 0.55 ? 0 : h(1) < 0.86 ? 1 : 2
@@ -216,13 +243,11 @@ function buildWarp(): string {
     const len = [9, 12, 16][tier] + Math.floor(h(5) * [12, 14, 16][tier])
     const tail = 2 + Math.floor(h(6) * 3)
     const head = 3 + Math.floor(h(7) * (len / 2))
-    let s = ' '.repeat(Math.round(r0 / (fs * 0.602)))
-    s += '· '.repeat(tail) + '─'.repeat(Math.max(2, len - head)) + '━'.repeat(head)
     const col = ['k2', 'k4', 'k3', 'k2', 'k1'][Math.floor(h(8) * 2) + tier * 1 + (tier === 2 ? 1 : 0)]
     const dur = [4.6, 3.4, 2.4][tier] + h(9) * 1.2
-    b.raw(
-      `<text>${s}</text>`,
-      `rotate:${f1(ang)}deg;font-size:${fs}px;fill:var(--${col});animation-duration:${f1(dur)}s;animation-delay:-${f1(h(10) * dur)}s`,
+    streak(
+      ang, r0, fs, tail, Math.max(2, len - head), head,
+      `fill:var(--${col});animation-duration:${f1(dur)}s;animation-delay:-${f1(h(10) * dur)}s`,
     )
   }
   // a few long, bright streaks aimed at the side windows
@@ -234,25 +259,40 @@ function buildWarp(): string {
     const r0 = 470 + h(3) * 200
     const len = 14 + Math.floor(h(4) * 12)
     const head = 4 + Math.floor(h(5) * 8)
-    const s = ' '.repeat(Math.round(r0 / (fs * 0.602))) + '· · ' + '─'.repeat(len - head) + '━'.repeat(head)
     const dur = 2.2 + h(6) * 0.8
-    b.raw(
-      `<text>${s}</text>`,
-      `rotate:${f1(ang)}deg;font-size:${fs}px;fill:var(--${h(7) < 0.5 ? 'k1' : 'k3'});animation-duration:${f1(dur)}s;animation-delay:-${f1(h(8) * dur)}s`,
+    streak(
+      ang, r0, fs, 2, len - head, head,
+      `fill:var(--${h(7) < 0.5 ? 'k1' : 'k3'});animation-duration:${f1(dur)}s;animation-delay:-${f1(h(8) * dur)}s`,
     )
   }
   // the slide is a scale about the vanishing point: a streak moves out and
-  // stretches at once (an animated `transform` here drops the rotate in Chrome)
-  add('.wp>text{translate:800px 430px;dominant-baseline:central;animation:warp 3s cubic-bezier(.55,0,1,1) infinite}')
-  add('@keyframes warp{0%{scale:.72;opacity:0}30%{opacity:1}85%{opacity:.9}100%{scale:1.5;opacity:0}}')
-  add('.wp{mask:url(#warp-mask);filter:drop-shadow(0 0 2px #7fb0ff)}')
+  // stretches at once. `warp` carries the move, `grow` the stretch, in STEPS
+  // equal sizes timed to the same curve
+  const at = (k: number) => `translate:calc(${VX}px + var(--x)*${k}) calc(${VY}px + var(--y)*${k})`
+  add(`.wp>path{${at(1)};scale:${f3(1 / TO)};will-change:transform,opacity;stroke:#7fb0ff;stroke-width:5px;stroke-opacity:.27;stroke-linejoin:round;paint-order:stroke;animation:warp 3s cubic-bezier(.55,0,1,1) infinite,grow 3s steps(1,end) infinite}`)
+  add(`@keyframes warp{0%{${at(FROM)};opacity:0}30%{opacity:1}85%{opacity:.9}100%{${at(TO)};opacity:0}}`)
+  const STEPS = 24
+  const grow: string[] = []
+  for (let k = 0; k < STEPS; k++) {
+    // when the curve has covered k/STEPS of the way: solve y(u), then take x(u)
+    let lo = 0
+    let hi = 1
+    for (let n = 0; n < 30; n++) {
+      const u = (lo + hi) / 2
+      if (3 * u * u * (1 - u) + u ** 3 < k / STEPS) lo = u
+      else hi = u
+    }
+    const t = 3 * lo * (1 - lo) ** 2 * 0.55 + 3 * lo * lo * (1 - lo) + lo ** 3
+    grow.push(`${f1(t * 100)}%{scale:${f3((FROM + ((TO - FROM) * (k + 0.5)) / STEPS) / TO)}}`)
+  }
+  add(`@keyframes grow{${grow.join('')}100%{scale:1}}`)
   // pinpoints at the vanishing point: where the jump is going
   const p = box('.pp')
   p.at(770, 418, '·  ˙  ·')
   p.at(752, 432, '˙   ·  ·   ˙')
   p.at(776, 446, '·   ˙ ·')
   add('.pp{font-size:9px;fill:var(--k2);opacity:.55}')
-  return `<g class="wp">${b.html()}</g><g class="pp">${p.html()}</g>`
+  return `<g class="wp">${b.html()}</g><rect class="wv1"/><rect class="wv2"/><rect class="tunnel"/><g class="pp">${p.html()}</g>`
 }
 
 // ------------------------------------------------------------------ light: desert
@@ -487,12 +527,13 @@ export function hyperspaceSvg(): string {
 
   // dark scene
   add('.space{x:0;y:0;width:1600px;height:900px;fill:#03050b}')
-  add('.tunnel{x:0;y:0;width:1600px;height:900px;fill:url(#tunnel-glow);animation:breathe 5s ease-in-out infinite alternate}')
+  add('.tunnel{x:240px;y:0;width:1120px;height:900px;fill:url(#tunnel-glow);animation:breathe 5s ease-in-out infinite alternate}')
   add('#tunnel-glow>:nth-child(1){stop-color:#3a62c4;stop-opacity:.42}#tunnel-glow>:nth-child(2){stop-color:#1d2c6a;stop-opacity:.22}#tunnel-glow>:nth-child(3){stop-color:#0b1030;stop-opacity:0}')
-  add('#warp-band>:nth-child(1),#warp-band>:nth-child(2),#warp-band>:nth-child(4),#warp-band>:nth-child(5){stop-color:#fff}#warp-band>:nth-child(3){stop-color:#3a3a3a}')
-  add('#warp-core>:nth-child(1){stop-color:#000;stop-opacity:1}#warp-core>:nth-child(2){stop-color:#000;stop-opacity:.6}#warp-core>:nth-child(3){stop-color:#000;stop-opacity:0}')
-  add('.wm1{x:0;y:0;width:1600px;height:900px;fill:url(#warp-band)}.wm2{x:0;y:0;width:1600px;height:900px;fill:url(#warp-core)}')
-  const dark = `<g class="dk"><rect class="space"/><rect class="tunnel"/>${buildWarp()}</g>`
+  // the veil over the streaks: a dark band behind the chat, a dark core
+  add('#warp-band>*{stop-color:#03050b;stop-opacity:0}#warp-band>:nth-child(2){stop-opacity:.773}')
+  add('#warp-core>*{stop-color:#03050b;stop-opacity:0}#warp-core>:nth-child(1){stop-opacity:1}#warp-core>:nth-child(2){stop-opacity:.6}')
+  add('.wv1,.wv2{x:0;y:0;width:1600px;height:900px;fill:url(#warp-band)}.wv2{fill:url(#warp-core)}')
+  const dark = `<g class="dk"><rect class="space"/>${buildWarp()}</g>`
 
   // light scene
   add('#sky-grad>:nth-child(1){stop-color:var(--s0)}#sky-grad>:nth-child(2){stop-color:var(--s1)}#sky-grad>:nth-child(3){stop-color:var(--s2)}#sky-grad>:nth-child(4){stop-color:var(--s3)}')
@@ -511,9 +552,8 @@ export function hyperspaceSvg(): string {
     '<radialGradient id="sun-halo" gradientUnits="userSpaceOnUse" cx="1452" cy="574" r="330"><stop/><stop offset=".3"/><stop offset="1"/></radialGradient>' +
     '<radialGradient id="calm-grad" cx=".5" cy=".78" r=".46"><stop/><stop offset="1"/></radialGradient>' +
     '<radialGradient id="tunnel-glow" gradientUnits="userSpaceOnUse" cx="800" cy="430" r="560"><stop/><stop offset=".35"/><stop offset="1"/></radialGradient>' +
-    '<linearGradient id="warp-band"><stop/><stop offset=".19"/><stop offset=".5"/><stop offset=".81"/><stop offset="1"/></linearGradient>' +
+    '<linearGradient id="warp-band"><stop offset=".19"/><stop offset=".5"/><stop offset=".81"/></linearGradient>' +
     '<radialGradient id="warp-core" gradientUnits="userSpaceOnUse" cx="800" cy="430" r="430"><stop/><stop offset=".45"/><stop offset="1"/></radialGradient>' +
-    '<mask id="warp-mask" maskUnits="userSpaceOnUse"><rect class="wm1"/><rect class="wm2"/></mask>' +
     '<path id="radar-o" d="M1446 836a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/>' +
     '<path id="radar-i" d="M1466 836a24 24 0 1 1 48 0a24 24 0 1 1-48 0"/>'
 

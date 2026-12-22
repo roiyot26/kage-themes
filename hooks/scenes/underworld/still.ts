@@ -17,6 +17,12 @@
 // Motion: carts roll along the rail, lamps flicker, spores drift up, the lava
 // pulses, the sun slowly breathes.
 //
+// Speed: only transform and opacity move, and nothing that moves carries a
+// filter or sits inside one, so the browser slides finished layers instead of
+// redrawing the picture. Lamps, spores and the sun move in a wrapper around a
+// still glow; the lava pulse is a bright copy fading over the still rows; the
+// sun's halo is a small and a large still copy fading into each other.
+//
 // Host budget (same as forest.ts): every glyph row is one attribute-less
 // <text> per color role, placed and colored by `parent>:nth-child(i)` rules;
 // glows are CSS drop-shadow; no ( ) [ ] { } after </style>.
@@ -125,8 +131,11 @@ function blob(g: Grid, r0: number, r1: number, c0: number, c1: number, inside: (
   }
 }
 
-// one <text> per (row, role)
-function layered(sel: string, g: Grid, extra: (ro: string, r: number) => string = () => ''): string {
+// one <text> per (row, role). `move` puts the row in a wrapper that carries the
+// motion, so a glow stays on the still text inside; `over` stacks a second copy
+// of the row on top, for a color that comes and goes
+type Extra = { ro?: string; still?: string; move?: string; over?: string }
+function layered(sel: string, g: Grid, extra: (ro: string, r: number) => Extra = () => ({})): string {
   const kids: string[] = []
   for (let r = 0; r < ROWS; r++) {
     const roles = new Map<string, number[]>()
@@ -140,9 +149,17 @@ function layered(sel: string, g: Grid, extra: (ro: string, r: number) => string 
       const b = cols[cols.length - 1]
       let s = ''
       for (let c = a; c <= b; c++) s += g[r][c] && g[r][c]!.ro === ro ? g[r][c]!.ch : ' '
-      kids.push(`<text>${esc(s)}</text>`)
       const ex = extra(ro, r)
-      add(`${sel}>:nth-child(${kids.length}){transform:translate(${f1(a * CW)}px,${f1(r * LH + BL)}px);fill:var(--${ro})${ex ? ';' + ex : ''}}`)
+      const text = `<text>${esc(s)}</text>`
+      const pos = `transform:translate(${f1(a * CW)}px,${f1(r * LH + BL)}px)`
+      kids.push(ex.move ? `<g>${text}</g>` : text)
+      const at = `${sel}>:nth-child(${kids.length})`
+      if (ex.move) add(`${at}{${ex.move}}`)
+      add(`${at}${ex.move ? '>text' : ''}{${pos};fill:var(--${ex.ro ?? ro})${ex.still ? ';' + ex.still : ''}}`)
+      if (ex.over) {
+        kids.push(text)
+        add(`${sel}>:nth-child(${kids.length}){${pos};${ex.over}}`)
+      }
     }
   }
   return `<g class="${sel.slice(1)}">${kids.join('')}</g>`
@@ -607,10 +624,10 @@ function spores(): string {
     }
     s = s.replace(/\s+$/, '')
     n++
-    kids.push(`<text>${esc(s)}</text>`)
+    kids.push(`<g><text>${esc(s)}</text></g>`)
     const dur = 11 + hash(k, 2, 101) * 8
     const del = -hash(k, 3, 101) * dur
-    add(`.sp>:nth-child(${n}){transform:translate(${f1(first * CW)}px,${f1(row * LH + BL)}px);animation:spd ${f1(dur)}s linear ${f1(del)}s infinite}`)
+    add(`.sp>:nth-child(${n})>text{transform:translate(${f1(first * CW)}px,${f1(row * LH + BL)}px)}.sp>:nth-child(${n}){animation:spd ${f1(dur)}s linear ${f1(del)}s infinite}`)
   }
   return `<g class="sp">${kids.join('')}</g>`
 }
@@ -630,14 +647,21 @@ export function underworldSvg(): string {
   const lampTiming = (r: number) =>
     `animation:flk ${f1(2.3 + hash(r, 1, 7) * 2.4)}s steps(1,end) ${f1(-hash(r, 2, 7) * 4)}s infinite`
   const world = layered('.w', g, (ro, r) => {
-    if (ro === 'lp') return `filter:var(--glp);${lampTiming(r)}`
-    if (ro === 'dr') return 'filter:var(--gdr)'
-    if (ro === 'mc' || ro === 'mg') return 'filter:var(--gmc)'
-    if (ro === 'lv' || ro === 'lv2') return `filter:var(--glv);animation:lvp 5s ease-in-out ${f1(-r * 0.7)}s infinite alternate`
-    return ''
+    if (ro === 'lp') return { still: 'filter:var(--glp)', move: lampTiming(r) }
+    if (ro === 'dr') return { still: 'filter:var(--gdr)' }
+    if (ro === 'mc' || ro === 'mg') return { still: 'filter:var(--gmc)' }
+    if (ro === 'lv' || ro === 'lv2') {
+      return {
+        ro: 'lv',
+        still: 'filter:var(--glv)',
+        over: `fill:var(--lv2);opacity:${ro === 'lv2' ? 1 : 0};animation:lvp 5s ease-in-out ${f1(-r * 0.7)}s infinite alternate`,
+      }
+    }
+    return {}
   })
 
-  const sun = layered('.sn', sunGrid()) + layered('.sm', sunLayer(0.8, 'sm')) + layered('.sc', sunLayer(0.5, 'sn'))
+  // each disc breathes in a wrapper, its glow stays on the still group inside
+  const sun = `<g class="bs">${layered('.sn', sunGrid())}</g><g class="bc">${layered('.sm', sunLayer(0.8, 'sm'))}</g><g class="bc">${layered('.sc', sunLayer(0.5, 'sn'))}</g>`
   const crownY = Math.floor((SUN_Y - SUN_R) / LH) * LH + 9
   const cc = Math.round(SUN_X / CW - 0.5)
   const chains = [
@@ -653,19 +677,20 @@ export function underworldSvg(): string {
     `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}}` +
     `text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:${FS}px;white-space:pre}` +
     `.bg{fill:url(#ug-air)}#ug-air>:nth-child(1){stop-color:var(--ai1)}#ug-air>:nth-child(2){stop-color:var(--ai2)}#ug-air>:nth-child(3){stop-color:var(--ai3)}` +
-    `.sgl{fill:url(#ug-sun);transform-box:fill-box;transform-origin:center;animation:brg 9s ease-in-out infinite alternate}` +
+    `.sgl{fill:url(#ug-sun);animation:brg 9s ease-in-out infinite alternate}.sgs{opacity:0;animation-name:brh}` +
     `#ug-sun>:nth-child(1){stop-color:var(--sg1)}#ug-sun>:nth-child(2){stop-color:var(--sg2)}#ug-sun>:nth-child(3){stop-color:var(--sg3)}` +
     `.lgl{fill:url(#ug-lava);animation:lvg 5s ease-in-out infinite alternate}` +
     `#ug-lava>:nth-child(1){stop-color:var(--lg1)}#ug-lava>:nth-child(2){stop-color:var(--lg2)}` +
-    `.sn,.sm,.sc{filter:var(--gsn);transform-origin:${SUN_X}px ${SUN_Y}px;animation:brs 9s ease-in-out infinite alternate}.sm,.sc{animation-name:brc}.sm{filter:none}` +
+    `.sn,.sc{filter:var(--gsn)}.bs,.bc{transform-origin:${SUN_X}px ${SUN_Y}px;will-change:transform,opacity;animation:brs 9s ease-in-out infinite alternate}.bc{animation-name:brc}` +
     `.cn>text{fill:var(--ch)}.br>text{fill:var(--rp)}` +
-    `.sp{fill:var(--sp);filter:var(--gsp)}` +
-    `.ct{animation:cart 26s linear infinite}.ct{animation-delay:-5s}.ct2{animation-delay:-18s}` +
+    `.sp{fill:var(--sp)}.sp text{filter:var(--gsp)}` +
+    // the resting places show only when motion is off
+    `.ct{translate:${f1(railX0 + (railX1 - railX0) * 0.2)}px 0;animation:cart 26s linear -5s infinite}.ct2{translate:${f1(railX0 + (railX1 - railX0) * 0.7)}px 0;animation-delay:-18s}` +
     `@keyframes cart{0%{translate:${f1(railX0)}px 0;opacity:0}4%,96%{opacity:1}100%{translate:${f1(railX1)}px 0;opacity:0}}` +
     `@keyframes flk{0%,100%{opacity:1}31%{opacity:.62}34%{opacity:1}70%{opacity:.82}73%{opacity:1}}` +
-    `@keyframes lvp{from{fill:var(--lv)}to{fill:var(--lv2)}}` +
+    `@keyframes lvp{from{opacity:0}to{opacity:1}}` +
     `@keyframes lvg{from{opacity:.65}to{opacity:1}}` +
-    `@keyframes brg{from{transform:scale(.9);opacity:.8}to{transform:scale(1.08);opacity:1}}` +
+    `@keyframes brg{from{opacity:0}to{opacity:1}}@keyframes brh{from{opacity:.8}to{opacity:0}}` +
     `@keyframes brs{from{scale:.97}to{scale:1.03}}@keyframes brc{from{scale:.9;opacity:.85}to{scale:1.06;opacity:1}}` +
     `@keyframes spd{0%{translate:0 0;opacity:0}15%{opacity:.9}80%{opacity:.6}100%{translate:8px -90px;opacity:0}}`
   const reduce = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
@@ -678,7 +703,8 @@ export function underworldSvg(): string {
   const body = [
     defs,
     `<rect class="bg" width="${W}" height="${H}"/>`,
-    `<circle class="sgl" cx="${SUN_X}" cy="${SUN_Y}" r="300"/>`,
+    // the halo at its small and its large size, one fading into the other
+    `<circle class="sgl sgs" cx="${SUN_X}" cy="${SUN_Y}" r="270"/><circle class="sgl" cx="${SUN_X}" cy="${SUN_Y}" r="324"/>`,
     `<rect class="lgl" y="640" width="${W}" height="260"/>`,
     world,
     bridge(),

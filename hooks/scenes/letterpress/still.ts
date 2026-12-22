@@ -19,6 +19,11 @@
 // flywheel turns and a fresh sheet flies to the line, its headline resolving.
 // Light: daylight through the skylight. Dark: one brass lamp over the press.
 //
+// Speed: only transform and opacity move, and every moving group is kept as a
+// finished layer with will-change. Without it the browser lays out and draws
+// the text of a turning or swaying group again on every frame. The dust motes
+// are circles the size of Menlo's bullet and dot, cheaper to move than text.
+//
 // Host budget: glyph rows are attribute-less <text> placed by nth-child
 // rules; no ( ) [ ] { } or comment markers reach the markup after </style>.
 // Grid metrics follow Menlo: advance .602em, full block .77em above the
@@ -800,18 +805,19 @@ function buildSheets() {
   let out = ''
   SHEETS.forEach(([cx, w, h, words], k) => {
     const cls = `sh${k}`
-    const b = box(`.${cls}`)
+    const b = box(`.${cls}>g`)
     const top = lineY(cx) - 4
     const kids = sheetBody(b, cx, top, w, h, words, k)
     const rev = k % 3 === 1
-    const inner = box(`.${cls}>g`)
+    const inner = box(`.${cls}>g>g`)
     kids.forEach(([x, y, s, d]) => inner.at(x, y, s, d))
     b.raw(`<g>${inner.html()}</g>`)
-    if (rev) add(`.${cls}>g{transform-origin:${cx}px 0;scale:-1 1;opacity:.42}`)
+    if (rev) add(`.${cls}>g>g{transform-origin:${cx}px 0;scale:-1 1;opacity:.42}`)
     const dist = Math.hypot(cx - 1300, top + h / 2 - 175)
     const dim = clamp(dist / 1500, 0.04, 0.5)
-    add(`.${cls}{transform-origin:${cx}px ${f1(top)}px;opacity:calc(1 - var(--sd)*${dim.toFixed(2)});animation:sw ${f1(3.4 + hash(k, 1, 98) * 2)}s ease-in-out -${f1(hash(k, 2, 98) * 5)}s infinite alternate}`)
-    out += `<g class="${cls}">${b.html()}</g>`
+    // the sway is on the outer group, the dimming on the still one inside it
+    add(`.${cls}>g{opacity:calc(1 - var(--sd)*${dim.toFixed(2)})}.${cls}{transform-origin:${cx}px ${f1(top)}px;animation:sw ${f1(3.4 + hash(k, 1, 98) * 2)}s ease-in-out -${f1(hash(k, 2, 98) * 5)}s infinite alternate}`)
+    out += `<g class="${cls}"><g>${b.html()}</g></g>`
   })
   add('@keyframes sw{from{rotate:-2.4deg}to{rotate:2.4deg}}')
   return out
@@ -899,10 +905,11 @@ function buildLight() {
     const x = 392 + hash(i, 1, 120) * 1100, y = 30 + hash(i, 2, 120) * 800
     if (!inPoly(x, y, beam) || (x > 1270 && y > 300 && y < 820)) continue
     n++
-    b.raw(`<text>${hash(i, 3, 120) < 0.6 ? '•' : '·'}</text>`, `transform:translate(${Math.round(x)}px,${Math.round(y)}px)`)
+    const fs = n % 2 ? 11 : 15
+    b.raw('<circle/>', `cx:${f1(Math.round(x) + fs * 0.301)}px;cy:${f1(Math.round(y) - fs * 0.36)}px;r:${(fs * (hash(i, 3, 120) < 0.6 ? 0.145 : 0.068)).toFixed(2)}px`)
   }
-  add('.du>:nth-child(2n){font-size:15px}.du>:nth-child(3n){animation-duration:15s,4.1s;animation-delay:-5s,-2s}.du>:nth-child(3n+1){animation-duration:10s,2.7s;animation-delay:-2s,-1s}.du>:nth-child(5n){animation-delay:-11s,-3s}.du>:nth-child(7n){animation-direction:alternate-reverse}')
-  add('.du{font-size:11px;fill:var(--dust);opacity:var(--duo)}.du>text{animation-duration:12s,3.4s;animation-name:dd,dt;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}')
+  add('.du>:nth-child(3n){animation-duration:15s,4.1s;animation-delay:-5s,-2s}.du>:nth-child(3n+1){animation-duration:10s,2.7s;animation-delay:-2s,-1s}.du>:nth-child(5n){animation-delay:-11s,-3s}.du>:nth-child(7n){animation-direction:alternate-reverse}')
+  add('.du{fill:var(--dust);opacity:var(--duo)}.du>circle{animation-duration:12s,3.4s;animation-name:dd,dt;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}')
   add('@keyframes dd{from{translate:-26px 22px}to{translate:28px -34px}}@keyframes dt{from{opacity:.15}to{opacity:1}}')
   o += `<g class="du">${b.html()}</g>`
   // lamp: halo and cone, dark mode only
@@ -1000,6 +1007,8 @@ export function letterpressSvg() {
   ].join('')
   add('.bg{x:0;y:0;width:1600px;height:900px;fill:var(--bg)}.hz{x:0;y:0;width:1600px;height:900px;fill:url(#k-hz)}.sh{x:0;y:0;width:1600px;height:900px;fill:var(--sh)}')
   add('.lp>:nth-child(5){filter:var(--lg)}')
+  // keep what moves as finished layers (see Speed above)
+  add(`.fw,.dk,.pl,.ro,.ev,.evs,${SHEETS.map((_, k) => `.sh${k}`).join()}{will-change:transform}`)
   const head =
     `svg{${vars(LIGHT)}}` +
     `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}}` +

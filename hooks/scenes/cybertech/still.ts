@@ -10,8 +10,8 @@
 //    stepped crowns, sky-bridges, lit floors and holo ad panels. The far
 //    layers are filled with a window <pattern>, so countless tiny lights cost
 //    no extra rows.
-//  - flying-vehicle lanes at three altitudes and two maglev tubes; a mask
-//    fades them to a whisper behind the chat column.
+//  - flying-vehicle lanes at three altitudes and two maglev tubes; still veils
+//    fade them to a whisper behind the chat column.
 //  - the deck: a ceiling light strip, straight and angled mullions, glass
 //    glare, a faint mirror of the HUD on the glass, the floor dot grid and a
 //    console edge in the bottom margins.
@@ -26,6 +26,12 @@
 // animated by a `parent>:nth-child(i)` rule; repeats are <use>; glows are CSS
 // drop-shadow; no bracket characters or comment markers reach the markup.
 // Grid metrics follow Menlo: advance .602em.
+//
+// Speed: only transform and opacity move, always on a group and never on a
+// <text>, and every slide carries a rotation too small to see. Without it the
+// browser redraws the glyphs at each new sub-pixel position; with it the
+// finished layer just slides. No mask holds a moving part: a veil is a still
+// second copy of the city behind a lane, laid over it.
 
 const W = 1600
 const H = 900
@@ -63,6 +69,8 @@ function box(sel: string) {
   return { sel, kids, raw, at, html: () => kids.join('') }
 }
 const g = (cls: string, inner: string) => `<g class="${cls}">${inner}</g>`
+// a transform for things that slide: see "Speed" above
+const mv = (x: number, y: number) => `transform:translate(${f1(x)}px,${f1(y)}px) rotate(.001deg)`
 
 // ------------------------------------------------------------------ palette
 const LIGHT: Record<string, string> = {
@@ -261,9 +269,9 @@ function buildTether(): string {
   const x = 1228
   add(`.te{fill:var(--te)}.te>rect{x:${x - 1}px;y:0;width:2px;height:570px;opacity:.8}`)
   add(`.te>use{fill:var(--te);opacity:.9}.te>:nth-child(2){translate:${x}px 120px;scale:.2 .045}.te>:nth-child(3){translate:${x}px 330px;scale:.15 .034}`)
-  add(`.te>text{font-size:10px;fill:var(--a1);filter:drop-shadow(0 0 3px var(--a1));translate:${f1(x - 3)}px 0;animation:climb 26s linear infinite}`)
-  add('@keyframes climb{from{translate:1225px 560px}to{translate:1225px -20px}}')
-  return g('te', '<rect/><use href="#gl-ring"/><use href="#gl-ring"/><text>◆</text>')
+  add(`.te>g>text{font-size:10px;fill:var(--a1);filter:drop-shadow(0 0 3px var(--a1))}.te>g{${mv(x - 3, 250)};animation:climb 26s linear infinite}`)
+  add(`@keyframes climb{from{${mv(x - 3, 560)}}to{${mv(x - 3, -20)}}}`)
+  return g('te', '<rect/><use href="#gl-ring"/><use href="#gl-ring"/><g><text>◆</text></g>')
 }
 
 // holo ad panels: two words each, cycling
@@ -292,8 +300,8 @@ function lane(b, y: number, fs: number, dir: number, col: string, dur: number, s
   }
   const px = P * cw
   const x0 = dir > 0 ? -px : 0
-  b.at(x0, y, unit + unit, `font-size:${fs}px;fill:var(--${col});animation:ln${seed} ${dur}s linear -${f1(hash(seed, 1, 9) * dur)}s infinite`)
-  add(`@keyframes ln${seed}{to{translate:${f1(x0 + dir * px)}px ${y}px}}`)
+  b.raw(`<g><text>${unit + unit}</text></g>`, `${mv(x0, y)};font-size:${fs}px;fill:var(--${col});animation:ln${seed} ${dur}s linear -${f1(hash(seed, 1, 9) * dur)}s infinite`)
+  add(`@keyframes ln${seed}{from{${mv(x0, y)}}to{${mv(x0 + dir * px, y)}}}`)
 }
 function buildTraffic(level: number): string {
   const b = box(`.tf${level}`)
@@ -302,7 +310,7 @@ function buildTraffic(level: number): string {
     lane(b, 476, 6, -1, 'tl', 80, 2, '•')
     // far maglev
     b.at(-4, 494, '═'.repeat(Math.ceil(W / (7 * ADV)) + 2), 'font-size:7px;fill:var(--tb)')
-    b.at(0, 494, '▗▄▄▄▄▄▄▄▄▄▄▄▖', 'font-size:7px;fill:var(--tr);animation:mgb 30s linear -3s infinite')
+    b.raw('<g><text>▗▄▄▄▄▄▄▄▄▄▄▄▖</text></g>', mv(300, 494) + ';font-size:7px;fill:var(--tr);animation:mgb 30s linear -3s infinite')
   } else if (level === 1) {
     lane(b, 392, 9, 1, 'hl', 46, 3, '•')
     lane(b, 400, 9, -1, 'tl', 52, 4, '•')
@@ -313,10 +321,22 @@ function buildTraffic(level: number): string {
     let tube = ''
     for (let i = 0; i < Math.ceil(W / (10 * ADV)) + 2; i++) tube += i % 24 === 0 ? '╦' : '═'
     b.at(-4, 584, tube, 'font-size:10px;fill:var(--tb)')
-    b.at(0, 584, '▗▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▖', 'font-size:12px;fill:var(--tr);animation:mga 22s linear -12s infinite')
+    b.raw('<g><text>▗▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▖</text></g>', mv(120, 584) + ';font-size:12px;fill:var(--tr);animation:mga 22s linear -12s infinite')
   }
-  add(`.tf${level}{mask:url(#side-mask)}`)
   return g(`tf tf${level}`, b.html())
+}
+// the fade of the lanes behind the chat column: the still city behind them once
+// more, laid over them in thin bands that are strongest in the middle
+const BANDS = [[[460, 502]], [[378, 406], [440, 458]], [[274, 306], [570, 592]]]
+function buildVeil(level: number): string {
+  add(`.ve${level}{mask:url(#ve-${level})}`)
+  let back = ''
+  for (let i = 0; i <= level; i++) back += `<use href="#bk-${i}"/>`
+  return g(`ve${level}`, back)
+}
+function veilDefs(): string {
+  add('.vb{x:0;width:1600px;fill:url(#side-grad)}')
+  return BANDS.map((bs, l) => `<mask id="ve-${l}">${bs.map(([a, b]) => `<rect class="vb" y="${a}" height="${b - a}"/>`).join('')}</mask>`).join('')
 }
 
 // ------------------------------------------------------------------ room
@@ -327,13 +347,12 @@ function buildRoom() {
     '<linearGradient id="floor-grad" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>' +
     '<linearGradient id="refl-grad"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient>' +
     '<linearGradient id="side-grad"><stop/><stop offset=".27"/><stop offset=".36"/><stop offset=".64"/><stop offset=".73"/><stop offset="1"/></linearGradient>' +
-    '<mask id="side-mask"><rect class="smk"/></mask>'
+    veilDefs()
   add('#sky-grad>:nth-child(1){stop-color:var(--sk)}#sky-grad>:nth-child(2){stop-color:var(--sk2)}#sky-grad>:nth-child(3){stop-color:var(--hz)}')
   add('#haze-grad>:nth-child(1){stop-color:var(--hz);stop-opacity:0}#haze-grad>:nth-child(2){stop-color:var(--hz);stop-opacity:var(--hzo)}#haze-grad>:nth-child(3){stop-color:var(--hz);stop-opacity:var(--hzo)}')
   add('#floor-grad>:nth-child(1){stop-color:var(--bg2)}#floor-grad>:nth-child(2){stop-color:var(--bg)}')
   add('#refl-grad>:nth-child(1){stop-color:var(--rf);stop-opacity:0}#refl-grad>:nth-child(2){stop-color:var(--rf)}#refl-grad>:nth-child(3){stop-color:var(--rf);stop-opacity:0}')
-  add('#side-grad>stop{stop-color:#fff}#side-grad>:nth-child(3),#side-grad>:nth-child(4){stop-opacity:.26}')
-  add(`.smk{x:0;y:0;width:${W}px;height:${H}px;fill:url(#side-grad)}`)
+  add('#side-grad>stop{stop-color:#fff;stop-opacity:0}#side-grad>:nth-child(3),#side-grad>:nth-child(4){stop-opacity:.74}')
   add(`.sky{x:0;y:0;width:${W}px;height:${SILL}px;fill:url(#sky-grad)}`)
   add(`.haze{x:0;y:330px;width:${W}px;height:${SILL - 330}px;fill:url(#haze-grad)}`)
   add(`.haze2{x:0;y:420px;width:${W}px;height:${SILL - 420}px;fill:url(#haze-grad);opacity:.8}`)
@@ -432,7 +451,8 @@ function gaugeDef(): string {
 function buildGlobe(): string {
   const b = box('.gb')
   b.raw('<circle/>')
-  for (let i = 0; i < 6; i++) b.raw('<use href="#gl-ring"/>', `animation-delay:-${f1((i / 6) * 24)}s`)
+  // a ring half a turn on looks the same, so three meridians do for six
+  for (let i = 0; i < 3; i++) b.raw('<use href="#gl-ring"/>', `transform:scale(${[1, 0.5, -0.5][i]},1);animation-delay:-${i * 4}s`)
   b.raw('<use href="#gl-ring"/>', 'animation:none;fill:var(--hc);opacity:.9')
   ;[-45, 0, 45].forEach((lat) => {
     const y = RR * Math.sin((lat * Math.PI) / 180)
@@ -448,13 +468,15 @@ function buildGlobe(): string {
   b.at(-128, 160, '└─ LAT 31.7 N · LON 118.2 E ── LOCK ───┘', 'font-size:11px;fill:var(--hi)')
   add('.gb{translate:1395px 330px}')
   add(`.gb>circle{r:${RR}px;fill:var(--gl)}`)
-  add('.gb>use{fill:var(--hc);opacity:.55;animation:mer 24s linear infinite}')
-  add('@keyframes mer{0%{scale:1 1;animation-timing-function:ease-in}25%{scale:.02 1;animation-timing-function:ease-out}50%{scale:-1 1;animation-timing-function:ease-in}75%{scale:-.02 1;animation-timing-function:ease-out}100%{scale:1 1}}')
+  add('.gb>use{fill:var(--hc);opacity:.8;animation:mer 24s linear infinite}')
+  add('@keyframes mer{0%{transform:scale(1,1);animation-timing-function:ease-in}25%{transform:scale(.02,1);animation-timing-function:ease-out}50%{transform:scale(-1,1);animation-timing-function:ease-in}75%{transform:scale(-.02,1);animation-timing-function:ease-out}100%{transform:scale(1,1)}}')
+  // kept as layers, so a change of size or angle does not redraw the dots
+  add('.gb>use,.gb-sat>g,.gb-tg>use,.tm-r{will-change:transform}')
   add('.gb-sat{rotate:-16deg;scale:1.42 .3}.gb-sat>g{animation:orb 14s linear infinite}.gb-sat text{translate:112px 5px;font-size:12px;fill:var(--ht)}')
-  add('@keyframes orb{to{rotate:360deg}}')
-  add('.gb-tg{translate:-38px -46px;fill:var(--al)}.gb-tg>use{fill:var(--al);animation:ping 3.2s ease-out infinite}')
+  add('@keyframes orb{to{transform:rotate(360deg)}}')
+  add('.gb-tg{translate:-38px -46px;fill:var(--al)}.gb-tg>use{fill:var(--al);transform:scale(.2);animation:ping 3.2s ease-out infinite}')
   add('.gb-tg>text{font-size:12px}.gb-tg>:nth-child(2){translate:-22px -5px}.gb-tg>:nth-child(3){translate:-22px 13px}.gb-tg>:nth-child(4){translate:-3.6px 4px;animation:blk 1.6s steps(1,end) infinite}')
-  add('@keyframes ping{0%{scale:.02;opacity:1}70%{opacity:.25}100%{scale:.32;opacity:0}}')
+  add('@keyframes ping{0%{transform:scale(.02);opacity:1}70%{opacity:.25}100%{transform:scale(.32);opacity:0}}')
   return g('gb', b.html())
 }
 
@@ -467,8 +489,8 @@ function buildGauges(): string {
   ]
   G.forEach((q, i) => {
     out.push(g(`ga ga${i}`, '<use href="#gl-ring"/><use href="#ga-seg"/>' + g('nd', '<text>━━━━━╸</text>') + `<text>${q.lab} ${q.v}</text>`))
-    add(`.ga${i}{translate:${q.x}px ${q.y}px}.ga${i} .nd{animation:nd${i} ${q.d}s ease-in-out infinite alternate}`)
-    add(`@keyframes nd${i}{from{rotate:${q.a0}deg}to{rotate:${q.a1}deg}}`)
+    add(`.ga${i}{translate:${q.x}px ${q.y}px}.ga${i} .nd{transform:rotate(${(q.a0 + q.a1) / 2}deg);animation:nd${i} ${q.d}s ease-in-out infinite alternate}`)
+    add(`@keyframes nd${i}{from{transform:rotate(${q.a0}deg)}to{transform:rotate(${q.a1}deg)}}`)
   })
   add('.ga>use:first-child{scale:.36;fill:var(--hd)}')
   add('.ga .nd text{translate:-4px 3.4px;font-size:10px;fill:var(--hc)}')
@@ -542,7 +564,7 @@ function buildTitle(): string {
   const tw = 72 * 4 * 11 * ADV
   add('.tp-s{font-size:11px;fill:var(--hd);animation:tape 60s linear infinite}')
   add('.tp-c{clip-path:inset(30px 476px 830px 476px) view-box}')
-  add(`@keyframes tape{to{translate:-${f1(tw)}px 0}}`)
+  add(`@keyframes tape{from{${mv(0, 0)}}to{${mv(-tw, 0)}}}`)
   const tb = box('.tp-s')
   tb.at(480, 52, t)
   b.at(797, 40, '▼')
@@ -556,7 +578,7 @@ function buildTicker(): string {
   const b = box('.tk-s')
   b.at(470, 224, msg + msg)
   add('.tk-c{clip-path:inset(200px 470px 660px 470px) view-box}.tk-s{font-size:11px;fill:var(--hi);animation:tick 50s linear infinite}')
-  add(`@keyframes tick{to{translate:-${f1(w)}px 0}}`)
+  add(`@keyframes tick{from{${mv(0, 0)}}to{${mv(-w, 0)}}}`)
   return g('tk-c', g('tk-s', b.html()))
 }
 
@@ -573,9 +595,9 @@ function buildData(): string {
   }
   const colH = n * lh
   add('#dc-col{font-size:11px;fill:var(--hd)}')
-  add('.dc{clip-path:inset(274px 1140px 474px 270px) view-box}.dc-s{translate:282px 292px;animation:dcs 14s linear infinite}')
+  add('.dc{clip-path:inset(274px 1140px 474px 270px) view-box}.dc-s{' + mv(282, 292) + ';animation:dcs 14s linear infinite}')
   add(`.dc-s>use{translate:0 ${colH}px}`)
-  add(`@keyframes dcs{to{translate:282px ${292 - colH}px}}`)
+  add(`@keyframes dcs{from{${mv(282, 292)}}to{${mv(282, 292 - colH)}}}`)
   const f = box('.dcf')
   f.at(276, 262, '┌─ FEED 03 ── RX ─────┐')
   f.at(276, 440, '└─ 2.1 MB/S ──────────┘')
@@ -588,17 +610,21 @@ function buildSchematic(): string {
   const b = box('.sch')
   b.raw(`<text>${'╌'.repeat(32)}</text>`, 'font-size:10px;fill:var(--hd);transform:translate(318px,486px) rotate(90deg)')
   const parts = [
-    ['━━━━╋━━━━ ─ ROTOR A4', 500, 'hc'],
-    [' ╭──┴──╮  ── HUB 07', 534, 'hd'],
-    [' ▐█◆█▌   ── CORE M2', 568, 'hc'],
-    [' │▓▓▓│   ── CELL 4K', 602, 'hd'],
-    ['  ◖●◗    ── EYE IR', 636, 'al'],
+    ['┌─ UNIT D-21 ─ EXPLODED┐', 276, 466, 'hi'],
+    ['━━━━╋━━━━ ─ ROTOR A4', 290, 500, 'hc'],
+    [' ╭──┴──╮  ── HUB 07', 290, 534, 'hd'],
+    [' ▐█◆█▌   ── CORE M2', 290, 568, 'hc'],
+    [' │▓▓▓│   ── CELL 4K', 290, 602, 'hd'],
+    ['  ◖●◗    ── EYE IR', 290, 636, 'al'],
+    ['└─ 5 PARTS · REV 3 ────┘', 276, 690, 'hi'],
   ]
-  parts.forEach(([s, y, col]) => b.at(290, y as number, s as string, `fill:var(--${col})`))
-  b.at(276, 466, '┌─ UNIT D-21 ─ EXPLODED┐', 'fill:var(--hi)')
-  b.at(276, 690, '└─ 5 PARTS · REV 3 ────┘', 'fill:var(--hi)')
-  add('.sch{font-size:10px;transform-origin:330px 568px;animation:expl 7s ease-in-out infinite alternate}')
-  add('@keyframes expl{from{scale:1 .9}to{scale:1 1.04}}')
+  // the parts drift apart from the core, each as a finished piece
+  parts.forEach(([t, x, y, col], i) => {
+    const at = (k: number) => mv(x as number, 568 + ((y as number) - 568) * k)
+    b.raw(`<g><text>${t}</text></g>`, `fill:var(--${col});${at(1)}${y === 568 ? '' : `;animation:ex${i} 7s ease-in-out infinite alternate`}`)
+    if (y !== 568) add(`@keyframes ex${i}{from{${at(0.9)}}to{${at(1.04)}}}`)
+  })
+  add('.sch{font-size:10px}')
   return g('sch', b.html())
 }
 
@@ -612,8 +638,8 @@ function buildRadial(): string {
   b.at(-9, -50, 'NAV', 'fill:var(--hi)')
   b.at(-72, 4, 'ARM            MAP', 'fill:var(--hi)')
   b.at(-9, 58, 'COM', 'fill:var(--al)')
-  add('.rm{translate:358px 786px;font-size:9px}.rm-s{animation:rms 8s steps(8,end) infinite}.rm-s text{font-size:12px;fill:var(--al);translate:22px 4px;filter:drop-shadow(0 0 3px var(--al))}')
-  add('@keyframes rms{from{rotate:150deg}to{rotate:390deg}}')
+  add('.rm{translate:358px 786px;font-size:9px}.rm-s{transform:rotate(270deg);animation:rms 8s steps(8,end) infinite}.rm-s text{font-size:12px;fill:var(--al);translate:22px 4px;filter:drop-shadow(0 0 3px var(--al))}')
+  add('@keyframes rms{from{transform:rotate(150deg)}to{transform:rotate(390deg)}}')
   return g('rm', b.html())
 }
 
@@ -626,12 +652,12 @@ function buildWindows(): string {
     { x: 1246, y: 102, t: 'ROUTE ARC-B', l: '──•────•──•──────•' },
   ]
   win.forEach((w, i) => {
-    out.push(g(`wn wn${i}`, `<rect/><text>${esc(w.t)}</text><text>${esc(w.l)}</text>`))
-    add(`.wn${i}{translate:${w.x}px ${w.y}px;animation:flt ${f1(5 + i * 1.3)}s ease-in-out -${i}s infinite alternate}`)
+    out.push(g(`wo${i}`, g('wn', `<rect/><text>${esc(w.t)}</text><text>${esc(w.l)}</text>`)))
+    add(`.wo${i}{translate:${w.x}px ${w.y}px}.wo${i}>g{animation:flt ${f1(5 + i * 1.3)}s ease-in-out -${i}s infinite alternate}`)
   })
   add('.wn{transform:skewY(-8deg)}.wn>rect{width:150px;height:56px;rx:3px;fill:var(--hw);stroke:var(--hpe);stroke-width:1px}')
   add('.wn>text{font-size:9px;fill:var(--hi)}.wn>:nth-child(2){translate:8px 14px}.wn>:nth-child(3){translate:8px 34px;fill:var(--hc)}')
-  add('@keyframes flt{from{rotate:0deg}to{rotate:-1.5deg}}')
+  add('@keyframes flt{from{transform:rotate(0deg) skewY(-8deg)}to{transform:rotate(-1.5deg) skewY(-8deg)}}')
   return out.join('')
 }
 
@@ -660,7 +686,7 @@ function buildTerrain(): string {
     b.at(-n * cw, y + 3, s)
     if (p.trim()) pk.at(-n * cw, y + 3, p)
   }
-  add('.tm{translate:1272px 594px;scale:1 .42}.tm-r{animation:spin 48s linear infinite}@keyframes spin{to{rotate:360deg}}')
+  add('.tm{translate:1272px 594px;scale:1 .42}.tm-r{animation:spin 48s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}')
   add('.tm-r{font-size:10px;fill:var(--hc);opacity:.85}.tm-r>g{fill:var(--al)}.tm-r>use{scale:.86;fill:var(--hc);opacity:.6}')
   const f = box('.tmf')
   f.at(1166, 530, '┌─ TERRAIN 3D · SEC 4 ────────┐')
@@ -669,16 +695,40 @@ function buildTerrain(): string {
   return g('tm', g('tm-r', b.html() + '<use href="#gl-ring"/>' + g('tm-p', pk.html()))) + g('tmf', f.html())
 }
 
-// bar meters; fill clips open and closed
+// the time at which an ease-in-out move has covered the share p, in percent
+function easeAt(p: number): number {
+  let a = 0
+  let b = 1
+  for (let i = 0; i < 24; i++) {
+    const m = (a + b) / 2
+    if (3 * m * m - 2 * m * m * m < p) a = m
+    else b = m
+  }
+  return 100 * (3 * a * (1 - a) ** 2 * 0.42 + 3 * a * a * (1 - a) * 0.58 + a ** 3)
+}
+// bar meters: every cell that comes and goes is a glyph of its own that fades
+// in when the level reaches it; the first five are always lit
 function buildBars(x: number, y: number, cls: string, title: string, labels: string[]): string {
   const b = box(`.${cls}`)
+  const n = 14
+  const lo = n * 0.38
+  const hi = n * 0.96
+  const k0 = Math.floor(lo)
   b.at(x - 6, y - 22, title)
   labels.forEach((lab, i) => {
-    b.at(x, y + i * 18, lab.padEnd(6) + '▌▌▌▌▌▌▌▌▌▌▌▌▌▌', 'fill:var(--hd)')
-    b.at(x + 40, y + i * 18, '▌▌▌▌▌▌▌▌▌▌▌▌▌▌', `fill:var(--${i === labels.length - 1 ? 'al' : i % 2 ? 'ht' : 'hc'});animation:bar ${f1(2.2 + hash(i, 1, x) * 3)}s ease-in-out -${f1(hash(i, 2, x) * 3)}s infinite alternate`)
+    const t = `${f1(2.2 + hash(i, 1, x) * 3)}s linear -${f1(hash(i, 2, x) * 3)}s infinite alternate`
+    b.at(x, y + i * 18, lab.padEnd(6) + '▌'.repeat(n), 'fill:var(--hd)')
+    const cells = '<text>▌</text>'.repeat(n - k0)
+    b.raw(g('ba', `<text>${'▌'.repeat(k0)}</text>${cells}`), `translate:${f1(x + 40)}px ${y + i * 18}px;fill:var(--${i === labels.length - 1 ? 'al' : i % 2 ? 'ht' : 'hc'});--t:${t}`)
   })
   add(`.${cls}{font-size:11px;fill:var(--hi)}`)
-  add('@keyframes bar{from{clip-path:inset(0 62% 0 0)}to{clip-path:inset(0 4% 0 0)}}')
+  for (let k = k0; k < n; k++) {
+    // the glyph fills the left half of its cell
+    const lit = (v: number) => Math.min(1, Math.max(0, (v - k) * 2))
+    const at = (v: number) => f1(easeAt(Math.min(1, Math.max(0, (v - lo) / (hi - lo)))))
+    add(`.ba>:nth-child(${k - k0 + 2}){translate:${f1(k * 11 * ADV)}px 0;opacity:${k < 9 ? 1 : 0};animation:ba${k} var(--t)}`)
+    add(`@keyframes ba${k}{0%,${at(k)}%{opacity:${f1(lit(lo))}}${at(k + 0.5)}%,100%{opacity:${f1(lit(hi))}}}`)
+  }
   return g(cls, b.html())
 }
 
@@ -687,9 +737,9 @@ function buildBio(): string {
   const beat = '▁▁▁▁▁▂▁▁▇▁▃▁▁▁▂▂▁▁▁▁▁▁'
   const w = beat.length * 14 * ADV
   const b = box('.bi-s')
-  b.at(1404, 752, beat.repeat(4), '')
+  b.raw(`<g><text>${beat.repeat(4)}</text></g>`, mv(1404, 752))
   add('.bi-c{clip-path:inset(722px 14px 140px 1404px) view-box}.bi-s{font-size:14px;fill:var(--ht)}')
-  add(`.bi-s>text{animation:bio 4.2s linear infinite}@keyframes bio{to{translate:${f1(1404 - w)}px 752px}}`)
+  add(`.bi-s>g{animation:bio 4.2s linear infinite}@keyframes bio{from{${mv(1404, 752)}}to{${mv(1404 - w, 752)}}}`)
   const f = box('.bif')
   f.at(1400, 706, '┌─ BIO · OPR-2 ───────┐')
   f.at(1404, 776, 'HR 062  O2 98  T 36.6', 'fill:var(--hc)')
@@ -724,18 +774,18 @@ function drone(cls: string, decl: string, lock = false): string {
 }
 function buildDrones(): string {
   add('.dr text{font-size:14px}.dr-b>:nth-child(1){fill:var(--hi)}.dr-b>:nth-child(2){translate:21px 9px;fill:var(--al);animation:blk 1.1s steps(1,end) infinite}')
-  add('.dr-b{animation:bob 3.4s ease-in-out infinite alternate}@keyframes bob{from{translate:0 -3px}to{translate:0 3px}}')
+  add('.dr-b{animation:bob 3.4s ease-in-out infinite alternate}@keyframes bob{from{' + mv(0, -3) + '}to{' + mv(0, 3) + '}}')
   add('.dr-b>:nth-child(3){translate:-17px -12px;fill:var(--al)}.dr-b>:nth-child(4){translate:-17px 16px;fill:var(--al)}.dr-b>:nth-child(5){translate:96px -9px;font-size:10px;fill:var(--al)}')
   add('.dr-b>:nth-child(3),.dr-b>:nth-child(4){animation:blk 2.2s steps(1,end) infinite}')
-  add('@keyframes dr1{from{translate:1640px 252px}to{translate:-80px 246px}}')
-  add('@keyframes dr2{0%{translate:1412px 520px}40%{translate:1470px 548px}70%{translate:1430px 600px}100%{translate:1480px 640px}}')
-  return drone('dr1', 'animation:dr1 46s linear -16s infinite') + drone('dr2', 'animation:dr2 22s ease-in-out infinite alternate', true)
+  add(`@keyframes dr1{from{${mv(1640, 252)}}to{${mv(-80, 246)}}}`)
+  add(`@keyframes dr2{0%{${mv(1412, 520)}}40%{${mv(1470, 548)}}70%{${mv(1430, 600)}}100%{${mv(1480, 640)}}}`)
+  return drone('dr1', mv(1090, 250) + ';animation:dr1 46s linear -16s infinite') + drone('dr2', mv(1470, 548) + ';animation:dr2 22s ease-in-out infinite alternate', true)
 }
 
 function buildScan(): string {
-  add('.scan{x:0;y:0;width:1600px;height:3px;fill:url(#scan-grad);animation:scan 13s linear -4s infinite;opacity:var(--sco)}')
+  add('.scan{x:0;y:0;transform:translate(0,-10px);width:1600px;height:3px;fill:url(#scan-grad);animation:scan 13s linear -4s infinite;opacity:var(--sco)}')
   add('#scan-grad>:nth-child(1),#scan-grad>:nth-child(4){stop-color:var(--sc)}#scan-grad>:nth-child(2),#scan-grad>:nth-child(3){stop-color:var(--sc);stop-opacity:.15}')
-  add('@keyframes scan{0%{translate:0 -10px}22%{translate:0 900px}100%{translate:0 900px}}')
+  add('@keyframes scan{0%{transform:translate(0,-10px)}22%,100%{transform:translate(0,900px)}}')
   return '<rect class="scan"/>'
 }
 
@@ -764,10 +814,11 @@ export function cybertechSvg(): string {
   buildCity()
   const far = emit(G4, 'f4')
   const mid = emit(G3, 'fa')
-  const near = emit(G3, 'ne') + emit(G3, 'nl', (r) => (r % 6 === 3 ? `animation:win ${f1(5 + (r % 3))}s ease-in-out -${r % 5}s infinite alternate` : ''))
+  const near = emit(G3, 'ne')
+  const lit = emit(G3, 'nl', (r) => (r % 6 === 3 ? `animation:win ${f1(5 + (r % 3))}s ease-in-out -${r % 5}s infinite alternate` : ''))
   add('@keyframes win{from{opacity:1}to{opacity:.55}}')
   add('.l-f4{fill:url(#win-far)}.l-fa{fill:url(#win-mid)}.l-ne{fill:var(--ne)}.l-nl{fill:var(--nl)}')
-  add('@keyframes mga{0%{translate:-180px 584px}60%,100%{translate:1640px 584px}}@keyframes mgb{0%{translate:1640px 494px}50%,100%{translate:-90px 494px}}')
+  add(`@keyframes mga{0%{${mv(-180, 584)}}60%,100%{${mv(1640, 584)}}}@keyframes mgb{0%{${mv(1640, 494)}}50%,100%{${mv(-90, 494)}}}`)
 
   const defs =
     room.defs +
@@ -794,7 +845,8 @@ export function cybertechSvg(): string {
     buildBio(),
     buildMicro(),
   ].join('')
-  add('.rfx{transform:translate(0,472px) scale(1,-1);opacity:var(--rfx);filter:blur(.6px)}')
+  // the reflection on the glass is a still one: at this strength its motion cannot be seen
+  add('#hud-dials *{animation-play-state:var(--ps,running)}.rfx{--ps:paused;transform:translate(0,472px) scale(1,-1);opacity:var(--rfx);filter:blur(.6px)}')
 
   const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')
   const head =
@@ -807,18 +859,19 @@ export function cybertechSvg(): string {
   const body = [
     `<defs>${defs}</defs>`,
     '<rect class="bg"/>',
-    room.back,
-    far,
+    `<g id="bk-0">${room.back}${far}</g>`,
     buildTraffic(0),
-    room.haze,
-    mid,
+    buildVeil(0),
+    `<g id="bk-1">${room.haze}${mid}</g>`,
     buildTether(),
     buildTraffic(1),
-    room.haze2,
-    near,
+    buildVeil(1),
+    `<g id="bk-2">${room.haze2}${near}</g>`,
+    lit,
     buildBeacons(),
     buildAds(),
     buildTraffic(2),
+    buildVeil(2),
     room.glass,
     room.floor,
     room.console,

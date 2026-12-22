@@ -20,6 +20,10 @@
 //    hazy valley of faint far roofs so the chat column stays calm.
 // Light: golden late afternoon, warm wood, blue-grey mountains.
 // Dark: evening, indigo sky and stars, paper screens and lanterns glowing.
+// Speed: only transform and opacity move, and nothing that moves carries a
+// filter or sits inside one: a moving wrapper holds a still, glowing glyph, and
+// steam is drawn at its largest. The browser then slides finished layers. The
+// one part it must redraw each frame, the wind spiral, is pen strokes, not text.
 // Grid metrics follow Menlo: advance .602em, full block from .77em above the
 // baseline to .25em below.
 // @ts-nocheck
@@ -115,8 +119,10 @@ const cy = (r: number) => r * LH + LH / 2
 // carries its own fill, var(--role) unless the decl gives one
 type Box = ReturnType<typeof box>
 // `extra` lists [grid, layer] pairs from other planes that share this role's
-// color and never share a cell with it, so they ride in the same rows
-function emitLayer(b: Box, g: string, name: string, decl: (r: number, i: number) => string = () => '', extra: string[][] = []): void {
+// color and never share a cell with it, so they ride in the same rows.
+// `move` puts each row in a wrapper that carries the motion, so a glow stays on
+// the still text inside
+function emitLayer(b: Box, g: string, name: string, decl: (r: number, i: number) => string = () => '', extra: string[][] = [], move?: (r: number) => string): void {
   const srcs = [[g, name], ...extra].map(([gg, n]) => [G(gg), n] as const)
   const at = (k: number) => {
     for (const [gr, n] of srcs) if (gr.lay[k] === n) return gr.ch[k]
@@ -135,7 +141,12 @@ function emitLayer(b: Box, g: string, name: string, decl: (r: number, i: number)
     let s = ''
     for (let c = a; c <= e; c++) s += at(r * COLS + c) || ' '
     const d = decl(r, i++)
-    b.at(a * CW, r * LH + BL, s, /fill:/.test(d) ? d : `fill:var(--${name})${d ? ';' + d : ''}`)
+    const fill = /fill:/.test(d) ? d : `fill:var(--${name})${d ? ';' + d : ''}`
+    if (!move) b.at(a * CW, r * LH + BL, s, fill)
+    else {
+      b.raw(`<g><text>${esc(s)}</text></g>`, move(r))
+      add(`${b.sel}>:nth-child(${b.kids.length})>text{transform:translate(${f1(a * CW)}px,${f1(r * LH + BL)}px);${fill}}`)
+    }
   }
 }
 
@@ -191,9 +202,9 @@ const DARK: Record<string, string> = {
   hl: '#10132c', tr: '#090b1d',
   rf: '#5a2c3c', rs: '#283462', wd: '#07080f', wl: '#2e2746',
   wy: '#ffb24a', wi: '#9c4a26', gw: 'drop-shadow(0 0 5px #ff9a3088)',
-  lr: '#ff5a3a', la: '#ffb03c', gl: 'drop-shadow(0 0 4px #ff6a30) drop-shadow(0 0 14px #ff6a3099)', fk: '.35',
+  lr: '#ff5a3a', la: '#ffb03c', gl: 'inline', fk: '.35',
   cu: '#2d3c78', cu2: '#24306a',
-  stm: '#ffe6c8', stmo: '.7', stmf: 'drop-shadow(0 2px 5px #ff9a40aa)',
+  stm: '#ffe6c8', stmo: '.7', stmf: 'drop-shadow(0 3px 7.5px #ff9a40aa)',
   lf1: '#b8682a', lf2: '#6f7d34', lf3: '#a03e2a', lfo: '.85',
   sp: '#a7b6ff', spo: '.55',
 }
@@ -237,7 +248,7 @@ function buildSky(): string {
     }
     cb.at(x, y, s.trimEnd(), `animation-delay:-${i * 11}s`)
   })
-  add('.cl{font-size:14px;fill:var(--cl);opacity:var(--clo)}.cl>text{animation:cld 70s ease-in-out infinite alternate}@keyframes cld{from{translate:-40px 0}to{translate:40px 0}}')
+  add('.cl{font-size:14px;fill:var(--cl);fill-opacity:var(--clo)}.cl>text{animation:cld 70s ease-in-out infinite alternate}@keyframes cld{from{translate:-40px 0}to{translate:40px 0}}')
   o.push(`<g class="cl">${cb.html()}</g>`)
   return o.join('')
 }
@@ -568,17 +579,24 @@ const LANTERNS: Lantern[] = [
   { x: ST_X + 104, y: ST_Y + 22, fs: 20, red: false },
   { x: 1530 - 86, y: 700 - 36 + 4, fs: 16, red: false },
 ]
+// the night glow is painted, since a filter would run again on every frame of
+// the sway: falloff in px from the lantern's edge, one gradient for the small
+// lanterns and one for the stall's big pair
+const GLOW = [[-2, 0.6, 0.6], [0, 0.42, 0.42], [2, 0.2, 0.25], [4, 0.115, 0.165], [6, 0.068, 0.1], [8, 0.045, 0.073], [12, 0.027, 0.043], [18, 0.015, 0.024], [24, 0.008, 0.01], [34, 0, 0]]
+const GLOW_EDGE = [5.4, 8]
+const glowDefs = () =>
+  GLOW_EDGE.map((e, i) => `<radialGradient id="lan-glow${i}"><stop stop-opacity=".85"/>${GLOW.map((g) => `<stop offset="${Math.round(((e + g[0]) / (e + 34)) * 1000) / 1000}" stop-opacity="${g[i + 1]}"/>`).join('')}</radialGradient>`).join('')
 function lanterns(): string {
   const b = box('.ln')
   LANTERNS.forEach((l, i) => {
-    b.at(
-      l.x - l.fs * 0.5,
-      l.y + l.fs * 0.98,
-      '◖◗',
+    const big = l.fs >= 20 ? 1 : 0
+    b.raw(
+      `<g><circle cx="${f1(l.x)}" cy="${f1(l.y + l.fs * 0.71)}" r="${GLOW_EDGE[big] + 34}"/><text>◖◗</text></g>`,
       `font-size:${l.fs}px;fill:var(--${l.red ? 'lr' : 'la'});transform-origin:${f1(l.x)}px ${f1(l.y)}px;animation-delay:-${f1(hash(i, 3, 60) * 5)}s,-${f1(hash(i, 4, 60) * 9)}s`,
     )
+    add(`.ln>:nth-child(${i + 1})>circle{fill:url(#lan-glow${big})}.ln>:nth-child(${i + 1})>text{transform:translate(${f1(l.x - l.fs * 0.5)}px,${f1(l.y + l.fs * 0.98)}px)}`)
   })
-  add('.ln>text{letter-spacing:-.2em;filter:var(--gl);animation:sway 4.6s ease-in-out infinite alternate,flk 9s steps(1,end) infinite}@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}')
+  add('.ln text{letter-spacing:-.2em}.ln circle{display:var(--gl)}#lan-glow0>*,#lan-glow1>*{stop-color:#ff6a30}.ln>g{animation:sway 4.6s ease-in-out infinite alternate,flk 9s steps(1,end) infinite}@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}')
   add('@keyframes flk{0%,100%{opacity:1}37%{opacity:var(--fk)}38%{opacity:1}40%{opacity:var(--fk)}42%{opacity:1}71%{opacity:.8}74%{opacity:1}}')
   return `<g class="ln">${b.html()}</g>`
 }
@@ -587,15 +605,18 @@ function lanterns(): string {
 function steam(): string {
   const b = box('.stm')
   const vx = cx(colOf(ST_X + 56))
+  // drawn at its largest, so a wisp only ever shrinks; the em shift on the text
+  // keeps the middle of the larger glyph where the plain size had it
+  const BIG = 1.7
   const glyphs = ['∿', '≀', '∼', '∿', '~', '∼']
   glyphs.forEach((g, i) => {
     const big = i < 4
     const x = big ? vx - 4 : ST_X - 40 + i * 20
     const y = big ? ST_Y - 30 : ST_Y + 96
-    b.at(0, 0, g, `--x:${f1(x)}px;--y:${f1(y)}px;--h:${big ? 150 : 50}px;font-size:${big ? 30 : 18}px;animation-delay:-${f1((i / glyphs.length) * 5.5)}s;animation-duration:${big ? 5.5 : 3.4}s`)
+    b.raw(`<g><text>${g}</text></g>`, `--x:${f1(x)}px;--y:${f1(y)}px;--h:${big ? 150 : 50}px;font-size:${f1((big ? 30 : 18) * BIG)}px;animation-delay:-${f1((i / glyphs.length) * 5.5)}s;animation-duration:${big ? 5.5 : 3.4}s`)
   })
-  add('.stm{fill:var(--stm);filter:var(--stmf)}.stm>text{transform-box:fill-box;transform-origin:center;opacity:0;animation:rise 5.5s ease-out infinite}')
-  add('@keyframes rise{0%{translate:var(--x) var(--y);opacity:0;scale:.6}15%{opacity:var(--stmo)}50%{translate:calc(var(--x) + 10px) calc(var(--y) - var(--h)*.5);rotate:12deg}100%{translate:calc(var(--x) - 6px) calc(var(--y) - var(--h));opacity:0;scale:1.7;rotate:-10deg}}')
+  add('.stm{fill:var(--stm)}.stm text{filter:var(--stmf);transform:translate(-.124em,.142em)}.stm>g{transform-box:fill-box;transform-origin:center;opacity:0;will-change:transform,opacity;animation:rise 5.5s ease-out infinite}')
+  add('@keyframes rise{0%{translate:var(--x) var(--y);opacity:0;scale:.353}15%{opacity:var(--stmo)}50%{translate:calc(var(--x) + 10px) calc(var(--y) - var(--h)*.5);rotate:12deg}100%{translate:calc(var(--x) - 6px) calc(var(--y) - var(--h));opacity:0;scale:1;rotate:-10deg}}')
   return `<g class="stm">${b.html()}</g>`
 }
 
@@ -611,7 +632,7 @@ function leaves(): string {
   L.forEach(([y, d, dl, fs, col, p], i) => {
     b.at(0, 0, i % 3 === 1 ? '❧' : '❦', `--y:${y}px;font-size:${fs}px;fill:var(--lf${col});animation:lf${p} ${d}s linear -${dl}s infinite`)
   })
-  add('.lf{opacity:var(--lfo)}.lf>text{transform-box:fill-box;transform-origin:center}')
+  add('.lf{fill-opacity:var(--lfo)}.lf>text{transform-box:fill-box;transform-origin:center}')
   // across the top band
   add('@keyframes lfa{0%{translate:-60px var(--y);rotate:0deg}25%{translate:380px calc(var(--y) + 34px);rotate:200deg}50%{translate:800px calc(var(--y) - 10px);rotate:380deg}75%{translate:1220px calc(var(--y) + 28px);rotate:560deg}100%{translate:1680px calc(var(--y) + 8px);rotate:760deg}}')
   // right margin, off the right edge
@@ -624,17 +645,50 @@ function leaves(): string {
 // ------------------------------------------------------------------ wind spiral
 const SP_X = 600
 const SP_Y = 112
-function spiralPath(phase: number, th0: number, th1: number): string {
-  const pts: string[] = []
-  for (let th = th0; th <= th1 + 1e-6; th += 0.12) {
-    const r = 10 + th * 8.2
-    const a = th + phase
-    pts.push(`${f1(Math.cos(a) * r)} ${f1(Math.sin(a) * r)}`)
-  }
-  return 'M' + pts.join('L')
+const SP_FS = 16
+// the tilde, the flat tilde and the dot of Menlo as pen strokes, in ems above
+// the baseline: a start point, then quadratic curves
+const PEN: Record<string, number[][]> = {
+  '~': [[0.04, 0.26], [0.105, 0.41], [0.17, 0.41], [0.21, 0.41], [0.3, 0.315], [0.39, 0.217], [0.43, 0.217], [0.505, 0.217], [0.565, 0.36]],
+  '∼': [[0.043, 0.285], [0.12, 0.343], [0.19, 0.343], [0.24, 0.343], [0.3, 0.315], [0.36, 0.284], [0.42, 0.284], [0.49, 0.284], [0.559, 0.341]],
+  '·': [[0.283, 0.378], [0.301, 0.378], [0.318, 0.378], [0.318, 0.347], [0.318, 0.317], [0.301, 0.317], [0.283, 0.317], [0.283, 0.347], [0.283, 0.378]],
 }
-function windSpiral(): { defs: string; body: string } {
-  const defs = `<path id="wind-a" d="${spiralPath(0, 0.6, 4 * Math.PI)}"/><path id="wind-b" d="${spiralPath(Math.PI, 0.6, 3.4 * Math.PI)}"/>`
+// writes a run of those glyphs along one arm of the spiral
+function spiralArm(run: string, phase: number, th0: number, th1: number): string {
+  const adv = SP_FS * (0.602 - 0.12)
+  const at = (th: number) => {
+    const r = 10 + th * 8.2
+    return [Math.cos(th + phase) * r, Math.sin(th + phase) * r]
+  }
+  const pts: number[][] = []
+  for (let th = th0; th <= th1 + 1e-6; th += 0.12) pts.push(at(th))
+  let d = ''
+  let seg = 0
+  let done = 0 // length of the arm before this segment
+  for (let i = 0; i < run.length; i++) {
+    const mid = (i + 0.5) * adv
+    let len = 0
+    while (seg < pts.length - 1) {
+      len = Math.hypot(pts[seg + 1][0] - pts[seg][0], pts[seg + 1][1] - pts[seg][1])
+      if (done + len >= mid) break
+      done += len
+      seg++
+    }
+    if (seg >= pts.length - 1) break
+    const pen = PEN[run[i]]
+    if (!pen) continue
+    const [x0, y0] = pts[seg]
+    const ux = (pts[seg + 1][0] - x0) / len
+    const uy = (pts[seg + 1][1] - y0) / len
+    pen.forEach(([gx, gy], k) => {
+      const a = mid - done + gx * SP_FS - adv / 2
+      const n = gy * SP_FS
+      d += `${k === 0 ? 'M' : k % 2 ? 'Q' : ' '}${f1(x0 + ux * a + uy * n)} ${f1(y0 + uy * a - ux * n)}`
+    })
+  }
+  return `<path d="${d}"/>`
+}
+function windSpiral(): string {
   // wind lines: runs of tildes with short gaps, deterministic
   const runs = (n: number, seed: number) => {
     let s = ''
@@ -646,11 +700,12 @@ function windSpiral(): { defs: string; body: string } {
   }
   const s1 = runs(110, 81)
   const s2 = runs(80, 82)
-  const body = `<g class="sp"><g><text><textPath href="#wind-a">${s1}</textPath></text><text><textPath href="#wind-b">${s2}</textPath></text></g></g>`
+  const body = `<g class="sp"><g>${spiralArm(s1, 0, 0.6, 4 * Math.PI)}${spiralArm(s2, Math.PI, 0.6, 3.4 * Math.PI)}</g></g>`
   // a circular spiral turning inside a flattening group: the swirl stays an
-  // ellipse lying in the sky while it turns
-  add(`.sp{font-size:16px;letter-spacing:-.12em;fill:var(--sp);opacity:var(--spo);transform:translate(${SP_X}px,${SP_Y}px) scale(1.35,.72)}.sp>g{animation:spin 90s linear infinite}.sp>g>:nth-child(2){opacity:.6}@keyframes spin{to{rotate:360deg}}`)
-  return { defs, body }
+  // ellipse lying in the sky while it turns. That uneven scale makes the browser
+  // redraw it on every frame: cheap for pen strokes, very slow for turned text
+  add(`.sp{fill:none;stroke:var(--sp);stroke-width:1.6px;opacity:var(--spo);transform:translate(${SP_X}px,${SP_Y}px) scale(1.35,.72)}.sp>g{will-change:transform;animation:spin 90s linear infinite}.sp>g>:nth-child(2){opacity:.6}@keyframes spin{to{rotate:360deg}}`)
+  return body
 }
 
 // ------------------------------------------------------------------ build
@@ -682,7 +737,7 @@ export function hiddenVillageSvg(): string {
   const ba = box('.ga')
   emitLayer(ba, 'far', 'mf')
   emitLayer(ba, 'mid', 'mm')
-  emitLayer(ba, 'mid', 'wf', (r) => `filter:var(--wfg);animation:fall 1.4s steps(2,end) -${f1((r % 7) * 0.2)}s infinite`)
+  emitLayer(ba, 'mid', 'wf', () => 'filter:var(--wfg)', [], (r) => `animation:fall 1.4s steps(2,end) -${f1((r % 7) * 0.2)}s infinite`)
   emitLayer(ba, 'mid', 'wm', (_r, i) => `animation:mist 6s ease-in-out -${i * 2}s infinite alternate`)
   emitLayer(ba, 'val', 'hv')
   add('@keyframes fall{0%,100%{opacity:1}50%{opacity:.62}}@keyframes mist{from{opacity:.55;translate:-4px 0}to{opacity:1;translate:4px 0}}')
@@ -704,7 +759,7 @@ export function hiddenVillageSvg(): string {
     '<linearGradient id="sky-grad" x2="0" y2="1"><stop/><stop offset=".3"/><stop offset=".55"/><stop offset="1"/></linearGradient>' +
     '<radialGradient id="sun-glow"><stop/><stop offset="1"/></radialGradient>' +
     '<radialGradient id="haze-grad" cx=".5" cy=".66" r=".44"><stop/><stop offset=".55"/><stop offset="1"/></radialGradient>' +
-    spiral.defs
+    glowDefs()
 
   const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')
   const head =
@@ -717,7 +772,7 @@ export function hiddenVillageSvg(): string {
   const body = [
     `<defs>${defs}</defs>`,
     sky,
-    spiral.body,
+    spiral,
     `<g class="ga">${ba.html()}</g>`,
     '<rect class="hz"/>',
     `<g class="gb">${bb.html()}</g>`,

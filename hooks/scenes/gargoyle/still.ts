@@ -27,6 +27,12 @@
 // Dark: night, near-black stone, sickly yellow windows, bright beam.
 // Motion: rain, cloud drift, beam sweep, lightning every 15 s (sky flash,
 // bolt, stone rims lit for an instant).
+//
+// Speed: only transform, rotate and opacity move. A keyframe on a filter or a
+// fill makes the browser redraw the whole picture on every frame, so the
+// lightning is a second, already lit copy of the clouds and of the stone rims
+// whose opacity flashes. Clouds and rain slide with a rotation too small to
+// see: without it the glyphs are redrawn at each new sub-pixel position.
 // @ts-nocheck
 
 const W = 1600
@@ -214,7 +220,7 @@ function emit(L: Layer, cls: string, decl: (r: number, i: number) => string = ()
 // ------------------------------------------------------------------ palette
 const LIGHT: Record<string, string> = {
   s0: '#8b9790', s1: '#aab4ac', s2: '#dcdcc8', s3: '#cfd3c6',
-  ca: '#76827c', cb: '#87938c', cr: '#b3bdb4', clo: '.9',
+  ca: '#76827c', cb: '#87938c', cr: '#b3bdb4', clo: '.9', cbf: '#ffffff', crf: '#ffffff',
   fb: '#c3cabd', fa: '#a9b3a9', fw: '#ece3b4', hz: '#d9dccd', hzo: '.82',
   md: '#68746f', mw: '#3c4643', rs: '#a8955c', nr: '#323c3a', rm: '#97a39d', rmf: '#ffffff',
   bm: '#fffbe6', bmo: '.2', bo: '#ffffff', fl: '#ffffff', flo: '.32',
@@ -223,7 +229,7 @@ const LIGHT: Record<string, string> = {
 }
 const DARK: Record<string, string> = {
   s0: '#090e0c', s1: '#111814', s2: '#2b3019', s3: '#1b1f13',
-  ca: '#141c18', cb: '#1b241f', cr: '#334136', clo: '.9',
+  ca: '#141c18', cb: '#1b241f', cr: '#334136', clo: '.9', cbf: '#3b4f44', crf: '#708f77',
   fb: '#20261a', fa: '#161b12', fw: '#9a8f38', hz: '#252a1b', hzo: '.86',
   md: '#070a08', mw: '#d6c24e', rs: '#e3ab3c', nr: '#010201', rm: '#3a4a40', rmf: '#d6e4d8',
   bm: '#f4f0c6', bmo: '.62', bo: '#f2f7ff', fl: '#b9cbc0', flo: '.55',
@@ -268,9 +274,11 @@ function buildClouds(): string {
     return n > 0.68 ? '▒' : n > 0.56 ? '▓' : '█'
   }
   lo.tex = (c, r) => (vnoise(c * 0.3, r * 0.8, 44) > 0.7 ? '▓' : '█')
-  add('.ca{animation:cd 90s ease-in-out infinite alternate}.cb,.cr{animation:cd 70s ease-in-out infinite alternate-reverse}@keyframes cd{from{translate:-56px 0}to{translate:56px 0}}')
-  add('.cr{opacity:var(--clo)}.cb>text,.cr>text{animation:cfl 15s linear infinite}@keyframes cfl{0%,84%,88%,100%{filter:none}84.4%,85.6%{filter:brightness(2.2)}}')
-  return emit(hi, 'ca') + emit(lo, 'cb') + emit(lit, 'cr')
+  add('.ca{animation:cd 90s ease-in-out infinite alternate}.cm{animation:cd 70s ease-in-out infinite alternate-reverse}@keyframes cd{from{transform:translate(-56px,0) rotate(.001deg)}to{transform:translate(56px,0) rotate(.001deg)}}')
+  // the low clouds drift as one group; the lightning fades in a lit copy
+  add('.cr{opacity:var(--clo)}.lit{opacity:0;animation:lit 15s linear infinite}@keyframes lit{0%,84%,88%,100%{opacity:0}84.4%,85.6%{opacity:1}}')
+  add('.cfl{--cb:var(--cbf);--cr:var(--crf)}')
+  return emit(hi, 'ca') + `<g class="cm"><g id="low">${emit(lo, 'cb')}${emit(lit, 'cr')}</g><use class="lit cfl" href="#low"/></g>`
 }
 
 // ------------------------------------------------------------------ searchlight
@@ -587,9 +595,10 @@ function buildRain(): { defs: string; body: string } {
     '<mask id="rain-mask"><rect class="rm-k"/></mask>'
   add('#rain-fade>:nth-child(1){stop-color:#fff;stop-opacity:.22}#rain-fade>:nth-child(2){stop-color:#fff;stop-opacity:.45}#rain-fade>:nth-child(3){stop-color:#fff;stop-opacity:1}')
   add('.rm-k{x:0;y:0;width:1600px;height:900px;fill:url(#rain-fade)}')
-  add('.rn{mask:url(#rain-mask);fill:var(--rn)}.rn rect{x:-400px;y:-900px;width:2400px;height:2100px}')
-  add('.ra{opacity:var(--rao)}.ra rect{fill:url(#rain-a);animation:rfa 1.1s linear infinite}@keyframes rfa{to{translate:-136px 640px}}')
-  add('.rb{opacity:var(--rbo)}.rb rect{fill:url(#rain-b);animation:rfb .6s linear infinite}@keyframes rfb{to{translate:-230px 1080px}}')
+  add('.rn{mask:url(#rain-mask);fill:var(--rn)}.rn rect{x:0}')
+  // each sheet is just big enough to cover the scene over its whole run
+  add('.ra{opacity:var(--rao)}.ra rect{y:-640px;width:1736px;height:1540px;fill:url(#rain-a);animation:rfa 1.1s linear infinite}@keyframes rfa{from{transform:rotate(.001deg)}to{transform:translate(-136px,640px) rotate(.001deg)}}')
+  add('.rb{opacity:var(--rbo)}.rb rect{y:-1080px;width:1830px;height:1980px;fill:url(#rain-b);animation:rfb .6s linear infinite}@keyframes rfb{from{transform:rotate(.001deg)}to{transform:translate(-230px,1080px) rotate(.001deg)}}')
   return { defs, body: '<g class="rn"><g class="ra"><rect/></g><g class="rb"><rect/></g></g>' }
 }
 
@@ -632,7 +641,7 @@ export function gargoyleSvg(): string {
   add('#haze-grad>:nth-child(1){stop-color:var(--hz);stop-opacity:0}#haze-grad>:nth-child(2){stop-color:var(--hz);stop-opacity:calc(var(--hzo)*.55)}#haze-grad>:nth-child(3){stop-color:var(--hz);stop-opacity:1}')
   add('.hz{x:0;y:0;width:1600px;height:900px;fill:url(#haze-grad)}')
   add('.fw{filter:var(--gw)}.mw{filter:var(--gw)}')
-  add('.rm{animation:rmf 15s linear infinite}@keyframes rmf{0%,84%,88%,100%{fill:var(--rm)}84.4%,85.6%{fill:var(--rmf)}}')
+  add('.rfl{--rm:var(--rmf)}')
   add(`.lamp{font-size:14px;fill:var(--bm);filter:var(--gl);transform:translate(${LAMP[0] - 6}px,${LAMP[1] + 5}px)}`)
 
   const defs =
@@ -665,7 +674,8 @@ export function gargoyleSvg(): string {
     buildRose(),
     '<text class="lamp">●</text>',
     emit(nr, 'nr'),
-    emit(rmL, 'rm'),
+    `<g id="rims">${emit(rmL, 'rm')}</g>`,
+    '<use class="lit rfl" href="#rims"/>',
     rain.body,
   ]
   const svg =
