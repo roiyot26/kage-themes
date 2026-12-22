@@ -23,6 +23,15 @@
 // geometry (d:path, cx/r, x/width) and paint in the stylesheet; shared
 // gradients, filters and patterns in one <defs>; brush displacement only on
 // static groups.
+//
+// Speed: only transform and opacity move, always through the transform
+// property (the separate translate, rotate and scale properties are not handed
+// to the compositor on SVG). Every still part drawn over a moving one is a
+// layer of its own, up to 23 MB at 2x, and past about 512 MB in all the browser
+// leaves areas unpainted. So the still parts are gathered into four big layers
+// (sky, far, mid to near, front), the moving parts sit between them, and each
+// moving part is only as large as what it draws. No blend modes: the paper and
+// canvas grain are plain washes in the front layer.
 
 const W = 1600
 const H = 900
@@ -43,6 +52,7 @@ const f1 = (v: number) => {
   const s = String(Math.round(v * 10) / 10)
   return s === '-0' ? '0' : s
 }
+const f2 = (v: number) => String(Math.round(v * 100) / 100).replace(/^0\./, '.')
 const ri = (v: number) => {
   const s = String(Math.round(v))
   return s === '-0' ? '0' : s
@@ -106,6 +116,8 @@ function rel(d: string, prec = 0): string {
 let styles = new Map()
 const sty = (c, st) => { if (!st) return; if (!styles.has(st)) styles.set(st, []); styles.get(st).push(c) }
 const P = (d: string, st: string, prec = 0) => { if (!d) return ''; const c = cls(); add(`.${c}{d:path('${rel(d, prec)}')}`); sty(c, st); return `<path class="${c}"/>` }
+// one outline, painted once per style: the geometry is written only once
+const PS = (d: string, sts: string[], prec = 0) => { if (!d) return sts.map(() => ''); const cs = sts.map(cls); add(`.${cs.join(',.')}{d:path('${rel(d, prec)}')}`); return sts.map((st, i) => { sty(cs[i], st); return `<path class="${cs[i]}"/>` }) }
 const C = (cx: number, cy: number, r: number, st: string) => { const c = cls(); add(`.${c}{cx:${ri(cx)}px;cy:${ri(cy)}px;r:${ri(r)}px}`); sty(c, st); return `<circle class="${c}"/>` }
 const E = (cx: number, cy: number, rx: number, ry: number, st: string) => { const c = cls(); add(`.${c}{cx:${ri(cx)}px;cy:${ri(cy)}px;rx:${ri(rx)}px;ry:${ri(ry)}px}`); sty(c, st); return `<ellipse class="${c}"/>` }
 const R = (x: number, y: number, w: number, h: number, st: string) => { const c = cls(); add(`.${c}{x:${ri(x)}px;y:${ri(y)}px;width:${ri(w)}px;height:${ri(h)}px}`); sty(c, st); return `<rect class="${c}"/>` }
@@ -177,10 +189,10 @@ const LIGHT = {
   wa0: '#DCE6DE', wa1: '#88A898', wa2: '#3E5E4D',
   pd0: '#2F6A2C', pd1: '#5E9A3E', pd2: '#A6D068', pdr: '#B9584E',
   o1: '#EE6E9E', o2: '#FFFFFF', o3: '#F9C9DC',
-  lg: '0', lb: '#E9E4CC', lm: '#4A524D',
+  lg: '0', ld: 'none', g1: '#FFF8DC', g2: '#FFF6D4', g3: '#FFF4CC', lb: '#E9E4CC', lm: '#4A524D',
   sh: '.55', shc: '#FFFDF2',
   bd: '#F4FAF7', bdo: '.85', bdh: '#FFFFFF', bdk: '#3E5446',
-  vg: '#2E3A30', vgo: '.24', pp: '.6',
+  vg: '#2E3A30', vgo: '.24', pp: '.6', cv: '.24',
   tr: '#8F8068', tr2: '#5A5040', trh: '#D7CBB0',
   fog: '#F7FAF5', fogo: '.72', fgd: '#FFFFFF', fgo: '.55', wx: '#FFFFFF', sc: '#FFFFFF',
 }
@@ -196,10 +208,10 @@ const DARK = {
   wa0: '#1A2B25', wa1: '#0C1915', wa2: '#040B08',
   pd0: '#081A0B', pd1: '#133018', pd2: '#2C5626', pdr: '#5E2620',
   o1: '#C24E7C', o2: '#D9D0C0', o3: '#8C4862',
-  lg: '1', lb: '#FFD47C', lm: '#151816',
+  lg: '1', ld: 'inline', g1: '#FFE6AD', g2: '#FFD787', g3: '#FFCB70', lb: '#FFD47C', lm: '#151816',
   sh: '0', shc: '#FFFFFF',
   bd: '#7E97A8', bdo: '.6', bdh: '#FFE4B4', bdk: '#000000',
-  vg: '#000000', vgo: '.55', pp: '.45',
+  vg: '#000000', vgo: '.55', pp: '.45', cv: '.08',
   tr: '#2A2721', tr2: '#0E0D0A', trh: '#C8924A',
   fog: '#8A8058', fogo: '.7', fgd: '#D9B57A', fgo: '.3', wx: '#FFE2A8', sc: '#CFE0EE',
 }
@@ -377,16 +389,15 @@ function sharedDefs() {
     '<filter id="k-brush" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>',
     '<filter id="k-brush2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>',
     '<filter id="k-paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="1" seed="2" result="m"/><feDisplacementMap in="d" in2="m" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>',
-    '<filter id="k-paper"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .47 0 0 0 0 .4 0 0 0 -1.1 .62"/></filter>',
-    '<filter id="k-canvas"><feTurbulence type="fractalNoise" baseFrequency=".012 .2" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -.9 .5"/></filter>',
+    '<filter id="k-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .03 0 0 0 0 .02 0 0 0 0 0 0 0 0 -.37 .208"/></filter>',
+    '<filter id="k-canvas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .2" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -.9 .5"/></filter>',
   )
   LG('k-sky', [[0, V('s0')], [0.32, V('s1')], [0.62, V('s2')], [1, V('s3')]])
   RG('k-glow', [[0, V('gw'), V('gwo')], [0.55, V('gw'), 'calc(var(--gwo)*.45)'], [1, V('gw'), 0]])
   RG('k-mist', [[0, V('hz'), 0.85], [0.6, V('hz'), 0.4], [1, V('hz'), 0]])
   LG('k-haze', [[0, V('hz'), 0], [0.35, V('hz'), V('hzo')], [0.8, V('hz'), V('hzo')], [1, V('hz'), 0]])
-  RG('k-lamp', [[0, '#FFD992', 0.62], [0.3, '#FFC260', 0.28], [1, '#FFB040', 0]])
+  RG('k-lamp', [[0, V('g1'), 0.62], [0.3, V('g2'), 0.28], [1, V('g3'), 0]])
   RG('k-lampc', [[0, '#FFFBEA'], [0.5, '#FFD27A'], [1, '#E89A30']])
-  LG('k-pool', [[0, '#FFC864', 0], [0.5, '#FFC864', 0.35], [1, '#FFC864', 0]], ' x2="1" y2="0"')
   LG('k-lfa', [[0, V('n3')], [0.45, V('n2')], [1, V('n1')]])
   LG('k-lfb', [[0, V('n2')], [0.5, V('n1')], [1, V('n0')]])
   RG('k-cra', [[0, V('n1')], [0.45, V('n2')], [1, V('n3')]], ' gradientUnits="userSpaceOnUse" cx="1212" cy="146" r="380"')
@@ -397,9 +408,7 @@ function sharedDefs() {
   LG('k-col', [[0, V('ir2')], [0.55, V('ir')], [0.8, V('irh')], [1, V('ir')]], ' x2="1" y2="0"')
   RG('k-pad', [[0, V('pd2')], [0.7, V('pd1')], [1, V('pd0')]], ' cx=".42" cy=".38" r=".7"')
   RG('k-vig', [[0.55, V('vg'), 0], [1, V('vg'), V('vgo')]], ' r=".78"')
-  RG('k-msk', [[0, '#000'], [0.45, '#111'], [1, '#FFF']], ' cy=".62" r=".62"')
-  defs.push('<mask id="k-mask"><rect class="kmr"/></mask>')
-  add('.kmr{x:0;y:0;width:1600px;height:900px;fill:url(#k-msk)}')
+  defs.push('<clipPath id="k-top"><rect width="1600" height="718"/></clipPath><clipPath id="k-all"><rect width="1600" height="900"/></clipPath>')
   defs.push('<pattern id="k-rain" width="70" height="120" patternUnits="userSpaceOnUse"><path class="kpr"/></pattern>')
   add(`.kpr{d:path('M12 0l-6 26M48 44l-6 26M30 86l-5 22M62 100l-3 14');fill:none;stroke:${V('rc')};stroke-width:1.1px}`)
   defs.push('<pattern id="k-sheet" width="90" height="160" patternUnits="userSpaceOnUse"><path class="kps"/></pattern>')
@@ -555,23 +564,29 @@ function beads() {
 }
 function streaks() {
   const o = []
-  add('@keyframes k-run{0%{translate:0 0;opacity:0}6%{opacity:.9}80%{opacity:.8}100%{translate:0 110px;opacity:0}}')
+  add('@keyframes k-run{0%{transform:translate(0,0);opacity:0}6%{opacity:.9}80%{opacity:.8}100%{transform:translate(0,110px);opacity:0}}')
   for (let g = 0; g < 7; g++) {
-    let d = ''
+    const d = []
     for (let i = 0; i < 6; i++) {
       const x = hash(g, i, 51) * W
-      const y = 20 + hash(i, g, 52) * 480
+      let y = 20 + hash(i, g, 52) * 480
       const dc = Math.abs(x - 800) / 800 + (y < 200 ? 0.5 : 0)
       if (dc < 0.45) continue
-      d += `M${ri(x)} ${ri(y)}v-${ri(8 + hash(g, i, 53) * 16)}`
+      // these run in front of the near plants, so they keep to the open glass
+      if (x > 90 && x < 545) y = 16 + y * 0.15
+      else if (x > 1340 && y > 350) y -= 180
+      d.push(P(`M${ri(x)} ${ri(y)}v-${ri(8 + hash(g, i, 53) * 16)}`, ''))
     }
-    const dur = 4.5 + g * 0.9
-    o.push(P(d, `fill:none;stroke:${V('bd')};stroke-width:2.6px;stroke-linecap:round;opacity:0;animation:k-run ${f1(dur)}s ease-in ${f1(-g * 1.7)}s infinite`))
+    const c = cls()
+    add(`.${c}>*{opacity:0;animation:k-run ${f1(4.5 + g * 0.9)}s ease-in ${f1(-g * 1.7)}s infinite}`)
+    o.push(`<g class="${c}">${d.join('')}</g>`)
   }
-  return o.join('')
+  return G(o, `fill:none;stroke:${V('bd')};stroke-width:2.6px;stroke-linecap:round`)
 }
 
-function nearRain() {
+// beads on the nearest glass (still), and drops running down it: each drop is
+// one small layer, drawn at 0,0 and set in place by its outer group
+function nearBeads() {
   const big = [], mid = [], sm = []
   for (let i = 0; i < 1400 && big.length + mid.length + sm.length < 160; i++) {
     const x = hash(i, 1, 91) * W, y = 6 + hash(i, 2, 91) * 560
@@ -581,32 +596,35 @@ function nearRain() {
     const k = hash(i, 4, 91)
     ;(k < 0.18 ? big : k < 0.55 ? mid : sm).push([x, y])
   }
-  const all = [...big, ...mid]
+  const [shade, shine] = PS(dots([...big, ...mid]), [
+    `fill:none;stroke:${V('bdk')};stroke-width:5.6px;stroke-linecap:round;opacity:.3;transform:translate(.9px,1.6px)`,
+    `fill:none;stroke:${V('bdh')};stroke-width:1.6px;stroke-linecap:round;transform:translate(-1px,-1.2px)`,
+  ])
   const o = [
-    P(dots(all.map((p) => [p[0] + 0.9, p[1] + 1.6])), `fill:none;stroke:${V('bdk')};stroke-width:5.6px;stroke-linecap:round;opacity:.3`),
+    shade,
     P(dots(big), `fill:none;stroke:${V('bd')};stroke-width:6.4px;stroke-linecap:round;opacity:${V('bdo')}`),
     P(dots(mid), `fill:none;stroke:${V('bd')};stroke-width:4px;stroke-linecap:round;opacity:${V('bdo')}`),
     P(dots(sm), `fill:none;stroke:${V('bd')};stroke-width:2.4px;stroke-linecap:round;opacity:${V('bdo')}`),
-    P(dots(all.map((p) => [p[0] - 1, p[1] - 1.2])), `fill:none;stroke:${V('bdh')};stroke-width:1.6px;stroke-linecap:round`),
+    shine,
   ]
-  add('@keyframes k-run2{0%{translate:0 0;opacity:0}5%{opacity:1}85%{opacity:.9}100%{translate:0 150px;opacity:0}}')
+  return o.join('')
+}
+function nearDrops() {
+  const o = []
+  add('@keyframes k-run2{0%{transform:translate(0,0);opacity:0}5%{opacity:1}85%{opacity:.9}100%{transform:translate(0,150px);opacity:0}}')
+  add(`.k-dr path{fill:none;stroke:${V('bd')};stroke-width:4.8px;stroke-linecap:round;d:path('M0 0h0')}.k-dr path:nth-child(1){stroke-width:1.6px;opacity:.55}.k-dr path:nth-child(2){stroke:${V('bdk')};stroke-width:5.4px;opacity:.3;d:path('M.8 1.4h0')}.k-dr path:nth-child(4){stroke:${V('bdh')};stroke-width:1.6px;d:path('M-1-1h0')}`)
   for (let g = 0; g < 7; g++) {
-    let tr = '', hd = []
+    const c = cls(), l = 34 + hash(g, 2, 98) * 40
+    add(`.${c}>g>g{opacity:0;animation:k-run2 ${f1(3.6 + g * 0.7)}s ease-in ${f1(-g * 1.3)}s infinite}.${c} path:nth-child(1){d:path('M0 0q2 ${ri(-l / 2)} 0 ${ri(-l)}')}`)
+    const d = []
     for (let i = 0; i < 5; i++) {
       const left = hash(g, i, 95) < 0.5
       const x = left ? 20 + hash(g, i, 96) * 270 : 1320 + hash(g, i, 96) * 270
-      const y = 40 + hash(i, g, 97) * 380, l = 30 + hash(g, i, 98) * 50
-      tr += `M${ri(x)} ${ri(y)}q2 ${ri(-l / 2)} 0 ${ri(-l)}`
-      hd.push([x, y])
+      d.push(G('<g><path/><path/><path/><path/></g>', `transform:translate(${ri(x)}px,${ri(40 + hash(i, g, 97) * 380)}px)`))
     }
-    o.push(G([
-      P(tr, `fill:none;stroke:${V('bd')};stroke-width:1.6px;stroke-linecap:round;opacity:.55`),
-      P(dots(hd.map((p) => [p[0] + 0.8, p[1] + 1.4])), `fill:none;stroke:${V('bdk')};stroke-width:5.4px;stroke-linecap:round;opacity:.3`),
-      P(dots(hd), `fill:none;stroke:${V('bd')};stroke-width:4.8px;stroke-linecap:round`),
-      P(dots(hd.map((p) => [p[0] - 1, p[1] - 1])), `fill:none;stroke:${V('bdh')};stroke-width:1.6px;stroke-linecap:round`),
-    ], `opacity:0;animation:k-run2 ${f1(3.6 + g * 0.7)}s ease-in ${f1(-g * 1.3)}s infinite`))
+    o.push(`<g class="${c}">${d.join('')}</g>`)
   }
-  return o.join('')
+  return `<g class="k-dr">${o.join('')}</g>`
 }
 
 // ------------------------------------------------------------------ jungle layers
@@ -675,8 +693,7 @@ function midLayer() {
     P(mb.b.join(''), `fill:${V('m1')}`),
     P(mb.c.join(''), `fill:${V('m0')};opacity:.5`),
     P(mb.a.join(''), `fill:${V('m2')}`),
-    P(mb.e.join(''), `fill:none;stroke:${V('rim')};stroke-width:5px;opacity:calc(var(--rimo)*.5)`),
-    P([...mb.r, ...mb.rl].join(''), `fill:none;stroke:${V('rim')};stroke-width:1.5px;opacity:calc(var(--rimo)*.6)`),
+    ...PS(mb.e.join(''), [`fill:none;stroke:${V('rim')};stroke-width:5px;opacity:calc(var(--rimo)*.5)`, `fill:none;stroke:${V('rim')};stroke-width:1.5px;opacity:calc(var(--rimo)*.6)`]),
   ]
   return G(g, 'filter:url(#k-brush)')
 }
@@ -702,6 +719,7 @@ function nearLeftStatic() {
   const ban = bk()
   const B = [[150, 900, -120, 430, 96, -30], [190, 900, -78, 470, 104, 28], [110, 900, -150, 380, 92, -40], [240, 900, -55, 340, 84, 40], [60, 880, -100, 420, 90, -36]]
   for (const [x, y, a, l, w, b] of B) blade(ban, x, y, a, l, w, b, { tear: 0.3, n: 10, veins: true, core: true, prof: (t) => Math.pow(1 - Math.pow(2 * t - 1, 4), 0.6) * (t < 0.08 ? t / 0.08 : 1) })
+  const [edge, rim] = PS(ban.e.join(''), [`fill:none;stroke:${V('n3')};stroke-width:9px;stroke-linejoin:round;opacity:.45`, `fill:none;stroke:${V('rim')};stroke-width:2px;opacity:${V('rimo')}`])
   const g = [
     P(tf.body.join(''), 'fill:url(#k-trunk)'),
     P(tf.ring.join(''), `fill:none;stroke:${V('tr2')};stroke-width:2.5px;opacity:.7`),
@@ -710,9 +728,9 @@ function nearLeftStatic() {
     P(ban.b.join(''), 'fill:url(#k-lfb)'),
     P(ban.c.join(''), `fill:${V('n0')};opacity:.45`),
     P(ban.a.join(''), 'fill:url(#k-lfa)'),
-    P(ban.e.join(''), `fill:none;stroke:${V('n3')};stroke-width:9px;stroke-linejoin:round;opacity:.45`),
+    edge,
     P(ban.v.join(''), `fill:none;stroke:${V('n3')};stroke-width:1.6px;opacity:.55`),
-    P(ban.r.join(''), `fill:none;stroke:${V('rim')};stroke-width:2px;opacity:${V('rimo')}`),
+    rim,
     P(ban.rl.join(''), `fill:none;stroke:${V('riml')};stroke-width:2.4px;opacity:calc(var(--rimo)*1.6)`),
     P(ug2.join(''), `fill:none;stroke:${V('n1')};stroke-width:4px;stroke-linecap:round`),
     P(ug.join(''), `fill:none;stroke:${V('n2')};stroke-width:3px;stroke-linecap:round`),
@@ -727,15 +745,16 @@ function nearRightStatic() {
   const L = [[1600, 900, -110, 460, 70, -30], [1560, 900, -80, 420, 64, 26], [1420, 905, -100, 380, 60, -24], [1640, 760, -150, 300, 56, -30], [1380, 905, -60, 300, 50, 30], [1660, 560, -160, 260, 48, -20], [1520, 905, -128, 330, 56, -20]]
   for (const [x, y, a, l, w, b] of L) blade(o, x, y, a, l, w, b, { n: 8, core: true })
   for (let i = 0; i < 7; i++) blob(i % 2 ? m : m2, 1380 + i * 36, 560 + hash(i, 1, 71) * 300, 70, 90, 10, i + 50)
+  const [edge, rim] = PS(o.e.join(''), [`fill:none;stroke:${V('n3')};stroke-width:8px;stroke-linejoin:round;opacity:.4`, `fill:none;stroke:${V('rim')};stroke-width:2px;opacity:${V('rimo')}`])
   return G([
     P(m2.join(''), `fill:${V('m0')}`),
     P(m.join(''), `fill:${V('n1')}`),
     P(o.b.join(''), 'fill:url(#k-lfb)'),
     P(o.c.join(''), `fill:${V('n0')};opacity:.45`),
     P(o.a.join(''), 'fill:url(#k-lfa)'),
-    P(o.e.join(''), `fill:none;stroke:${V('n3')};stroke-width:8px;stroke-linejoin:round;opacity:.4`),
+    edge,
     P(o.v.join(''), `fill:none;stroke:${V('n0')};stroke-width:2px;opacity:.6`),
-    P(o.r.join(''), `fill:none;stroke:${V('rim')};stroke-width:2px;opacity:${V('rimo')}`),
+    rim,
   ], 'filter:url(#k-paint)')
 }
 
@@ -747,20 +766,21 @@ function heroPalm() {
   const cx = 1212, cy = 146
   const groups = []
   const FR = [[-200, 330, -40], [-170, 365, -50], [-140, 375, -44], [-112, 320, -24], [-84, 310, 20], [-56, 360, 40], [-28, 380, 48], [4, 340, 46], [-155, 250, -70], [-35, 260, 70], [-95, 210, 0]]
-  add('@keyframes k-sway{from{rotate:-1.6deg}to{rotate:1.8deg}}')
+  add('@keyframes k-sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}')
   FR.forEach(([a, l, b], i) => {
     const o = bk()
     frondK(o, cx, cy, a, l, b, 118 * (l / 360), 11, 0.38)
+    const [shade, lit] = PS(o.a.join(''), [`fill:${V('n0')};opacity:.5;transform:translate(3px,5px)`, `fill:url(#k-cra);stroke:${V('n1')};stroke-width:1.6px;paint-order:stroke`])
     groups.push(G([
-      P(o.a.join(''), `fill:${V('n0')};opacity:.5;translate:3px 5px`),
+      shade,
       P(o.b.join(''), `fill:url(#k-crb);stroke:${V('n0')};stroke-width:2.5px;paint-order:stroke`),
-      P(o.a.join(''), `fill:url(#k-cra);stroke:${V('n1')};stroke-width:1.6px;paint-order:stroke`),
+      lit,
       P(o.v.join(''), `fill:none;stroke:${V('n0')};stroke-width:3px`),
       P(o.r.join(''), `fill:none;stroke:${V('rim')};stroke-width:1.6px;opacity:${V('rimo')}`),
       P(o.rl.join(''), `fill:none;stroke:${V('riml')};stroke-width:1.8px;opacity:calc(var(--rimo)*1.6)`),
     ], `transform-origin:${cx}px ${cy}px;animation:k-sway ${f1(3.4 + (i % 4) * 0.7)}s ease-in-out ${f1(-i * 0.9)}s infinite alternate`))
   })
-  add('@keyframes k-gust{0%,40%,100%{rotate:0deg}46%{rotate:3.4deg}52%{rotate:-1.4deg}58%{rotate:1.2deg}66%{rotate:0deg}}')
+  add('@keyframes k-gust{0%,40%,100%{transform:rotate(0deg)}46%{transform:rotate(3.4deg)}52%{transform:rotate(-1.4deg)}58%{transform:rotate(1.2deg)}66%{transform:rotate(0deg)}}')
   const nuts = P(`${cp(cx - 14, cy + 16, 11)}${cp(cx + 6, cy + 20, 12)}${cp(cx - 2, cy + 30, 10)}`, `fill:${V('tr')}`)
   const crown = G([...groups, nuts], `transform-origin:${cx}px ${cy + 40}px;animation:k-gust 12s ease-in-out infinite`)
   const t = G([
@@ -774,7 +794,7 @@ function heroPalm() {
 // hanging vines (sway) and the orchid basket on the left
 function vines() {
   const out = []
-  add('@keyframes k-vine{from{rotate:-1.4deg}to{rotate:1.4deg}}')
+  add('@keyframes k-vine{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}')
   const V0 = [[70, -5, 420], [130, -5, 300], [190, -5, 470], [250, 20, 250], [1340, 10, 260], [1395, -5, 360], [1545, 230, 330], [515, 120, 170], [1085, 110, 160], [300, -5, 180], [40, 200, 380]]
   V0.forEach(([x, y, l], i) => {
     const pts = []
@@ -799,7 +819,7 @@ function orchids() {
   // palm trunk and by the stair foot. A bloom is two round petals, a top
   // sepal, a coloured lip and a gold eye.
   const bx = 150, by = 470
-  const sprays = [], petW = [], petP = [], sep = [], lip = [], eye = [], leaves = bk()
+  let sprays = [], petW = [], petP = [], sep = [], lip = [], eye = [], leaves = bk()
   const bloomAt = (ax, k0, k1, pink) => {
     for (let k = k0; k <= k1; k++) {
       const q = ax(k / k1), [x, y] = q.p
@@ -813,21 +833,14 @@ function orchids() {
     bloomAt(ax, 5, 9, pk)
   })
   ;[[-20, 70, 30], [-160, 70, -30], [-80, 50, 0]].forEach(([a, l, b]) => blade(leaves, bx, by - 14, a, l, 16, b, { n: 6, rim: false }))
-  const st = [[1270, 560, -165, 150, -80, 1], [1290, 520, -150, 120, -80, 0], [1350, 760, -35, 130, 70, 0]]
-  st.forEach(([x, y, a, l, b, pk]) => {
-    const ax = qax(x, y, a, l, b)
-    sprays.push(ax.d)
-    bloomAt(ax, 5, 9, pk)
-    blade(leaves, x, y + 6, a + 30, 54, 13, 20, { n: 6, rim: false })
-  })
-  add('@keyframes k-orc{from{rotate:-2deg}to{rotate:2deg}}')
+  add('@keyframes k-orc{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}')
   const dot = (pts, c, w) => P(dots(pts), `fill:none;stroke:${c};stroke-width:${w}px;stroke-linecap:round`, 1)
-  return G([
-    P(`M${bx} 0V${by - 30}`, `fill:none;stroke:${V('lm')};stroke-width:2px;stroke-dasharray:5 3`),
+  // two groups with one swing, so neither layer spans the picture
+  const bunch = (basket) => G([
+    ...basket.slice(0, 1),
     P(leaves.b.join(''), `fill:${V('n1')}`),
     P(leaves.a.join(''), `fill:${V('n3')}`),
-    P(`M${bx - 46} ${by - 14}Q${bx} ${by + 50} ${bx + 46} ${by - 14}Z`, `fill:${V('tr')};stroke:${V('tr2')};stroke-width:2px`),
-    P(`M${bx - 40} ${by - 6}Q${bx} ${by + 34} ${bx + 40} ${by - 6}M${bx - 30} ${by + 6}Q${bx} ${by + 26} ${bx + 30} ${by + 6}`, `fill:none;stroke:${V('tr2')};stroke-width:1.5px`),
+    ...basket.slice(1),
     P(sprays.join(''), `fill:none;stroke:${V('n1')};stroke-width:1.6px`),
     dot(sep, V('o3'), 6),
     dot(petW, V('o2'), 9.5),
@@ -835,6 +848,20 @@ function orchids() {
     dot(lip, V('o1'), 4.5),
     dot(eye, '#F2C445', 2),
   ], `transform-origin:${bx}px 0px;animation:k-orc 7s ease-in-out infinite alternate`)
+  const hung = bunch([
+    P(`M${bx} 0V${by - 30}`, `fill:none;stroke:${V('lm')};stroke-width:2px;stroke-dasharray:5 3`),
+    P(`M${bx - 46} ${by - 14}Q${bx} ${by + 50} ${bx + 46} ${by - 14}Z`, `fill:${V('tr')};stroke:${V('tr2')};stroke-width:2px`),
+    P(`M${bx - 40} ${by - 6}Q${bx} ${by + 34} ${bx + 40} ${by - 6}M${bx - 30} ${by + 6}Q${bx} ${by + 26} ${bx + 30} ${by + 6}`, `fill:none;stroke:${V('tr2')};stroke-width:1.5px`),
+  ])
+  sprays = []; petW = []; petP = []; sep = []; lip = []; eye = []; leaves = bk()
+  const st = [[1270, 560, -165, 150, -80, 1], [1290, 520, -150, 120, -80, 0], [1350, 760, -35, 130, 70, 0]]
+  st.forEach(([x, y, a, l, b, pk]) => {
+    const ax = qax(x, y, a, l, b)
+    sprays.push(ax.d)
+    bloomAt(ax, 5, 9, pk)
+    blade(leaves, x, y + 6, a + 30, 54, 13, 20, { n: 6, rim: false })
+  })
+  return hung + bunch([])
 }
 
 // ------------------------------------------------------------------ spiral stair + gallery
@@ -887,7 +914,7 @@ function stair() {
 // ------------------------------------------------------------------ lanterns
 function lamps() {
   const out = []
-  add('@keyframes k-lamp{from{rotate:-1.8deg}to{rotate:1.8deg}}@keyframes k-flick{0%,100%{opacity:1}40%{opacity:.86}55%{opacity:.97}70%{opacity:.9}}')
+  add('@keyframes k-lamp{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}@keyframes k-flick{0%,100%{opacity:1}40%{opacity:.86}55%{opacity:.97}70%{opacity:.9}}')
   LAMPS.forEach((l, i) => {
     const { x, y, s } = l
     const k = (v) => v * s
@@ -896,7 +923,7 @@ function lamps() {
     const frame = `M${x - k(4)} ${y - k(18)}L${x - k(3)} ${y + k(16)}M${x + k(4)} ${y - k(18)}L${x + k(3)} ${y + k(16)}`
     const inner = [
       P(`M${x} ${l.top}V${ri(y - k(34))}`, `fill:none;stroke:${V('lm')};stroke-width:${f1(2.6 * s)}px;stroke-dasharray:${f1(6 * s)} ${f1(3 * s)}`),
-      C(x, y, 260 * s, `fill:url(#k-lamp);opacity:${V('lg')};mix-blend-mode:screen;animation:k-flick ${f1(3.3 + i * 0.6)}s ease-in-out infinite`),
+      C(x, y, 260 * s, `fill:url(#k-lamp);opacity:${V('lg')};animation:k-flick ${f1(3.3 + i * 0.6)}s ease-in-out infinite`),
       P(body, `fill:${V('lb')};stroke:${V('lm')};stroke-width:1.5px`),
       C(x, y, 9 * s, `fill:url(#k-lampc);opacity:${V('lg')}`),
       P(frame, `fill:none;stroke:${V('lm')};stroke-width:1.5px`),
@@ -919,12 +946,16 @@ function pond() {
   o.push(P(refl.join(''), `fill:${V('gw')};opacity:.35;filter:blur(14px)`))
   o.push(P('M440 716h40l-8 190h-24ZM1150 716h44l-10 190h-24Z', `fill:${V('n0')};opacity:.45;filter:blur(10px)`))
   // lamp pools on the water
-  o.push(P('M380 716h50l14 190h-78ZM1104 716h48l12 190h-72ZM646 716h18l5 60h-28ZM950 716h18l5 60h-28Z', `fill:#FFC864;opacity:calc(var(--lg)*.45);filter:blur(12px);mix-blend-mode:screen`))
-  add('@keyframes k-shim{from{opacity:.3}to{opacity:1}}')
-  o.push(G(P('M398 732h14M384 751h30M402 770h22M378 796h18M408 798h26M388 826h44M372 858h20M404 862h36M1120 730h14M1108 750h26M1130 770h20M1100 794h22M1130 796h20M1112 828h40M1098 860h30M1136 864h24M650 728h10M654 744h8M954 728h10M958 744h8', `fill:none;stroke:#FFD488;stroke-width:2px;stroke-linecap:round;animation:k-shim 1.9s ease-in-out infinite alternate`), `opacity:calc(var(--lg)*.8);mix-blend-mode:screen`))
+  o.push(P('M380 716h50l14 190h-78ZM1104 716h48l12 190h-72ZM646 716h18l5 60h-28ZM950 716h18l5 60h-28Z', `fill:#FFC864;opacity:calc(var(--lg)*.45);filter:blur(12px)`))
   // sheen lines
   o.push(P('M520 742h140M700 752h220M980 744h120M600 770h120M860 782h200M560 812h90M760 826h160', `fill:none;stroke:${V('wx')};stroke-width:1.6px;opacity:.35;stroke-linecap:round`))
   return o.join('')
+}
+// lamp light on the water, drawn over the pads and leaves, so only the
+// glints on open water are here
+function shimmer() {
+  add('@keyframes k-shim{from{opacity:.3}to{opacity:1}}')
+  return G(P('M1120 730h14M1108 750h26M1130 770h20M1100 794h22M1130 796h20M650 728h10M654 744h8M954 728h10M958 744h8', `fill:none;stroke:#FFD488;stroke-width:2px;stroke-linecap:round;animation:k-shim 1.9s ease-in-out infinite alternate`), `opacity:calc(var(--lg)*.8);display:var(--ld)`)
 }
 function pads() {
   // giant pads with upturned rims, plain notched pads, flowers
@@ -954,8 +985,7 @@ function pads() {
     P(shadow.join(''), `fill:${V('wa2')};opacity:.5`),
     P(fill.join(''), 'fill:url(#k-pad)'),
     P(vein.join(''), `fill:none;stroke:${V('pd0')};stroke-width:1.4px;opacity:.6`),
-    P(rimp.join(''), `fill:none;stroke:${V('pdr')};stroke-width:7px;opacity:.9`),
-    P(rimp.join(''), `fill:none;stroke:${V('pd2')};stroke-width:2px;opacity:.8`),
+    ...PS(rimp.join(''), [`fill:none;stroke:${V('pdr')};stroke-width:7px;opacity:.9`, `fill:none;stroke:${V('pd2')};stroke-width:2px;opacity:.8`]),
     P(small.join(''), `fill:${V('pd1')};stroke:${V('pd2')};stroke-width:1px`),
     P(flw.join(''), `fill:${V('o3')};stroke:${V('o2')};stroke-width:1px`),
   ].join('')
@@ -963,16 +993,17 @@ function pads() {
 // drips from the roof / vines and their rings
 function drips() {
   const out = []
-  add('@keyframes k-drop{0%{translate:0 0;opacity:0}3%{opacity:.9}24%{translate:0 440px;opacity:.9}25%,100%{translate:0 440px;opacity:0}}')
-  add('@keyframes k-ring{0%,24%{scale:.1;opacity:0}26%{opacity:.85}70%,100%{scale:1;opacity:0}}')
+  add('@keyframes k-drop{0%{transform:translate(0,0);opacity:0}3%{opacity:.9}24%{transform:translate(0,440px);opacity:.9}25%,100%{transform:translate(0,440px);opacity:0}}')
+  add('@keyframes k-ring{0%,24%{transform:scale(.1);opacity:0}26%{opacity:.85}70%,100%{transform:scale(1);opacity:0}}')
   const D = [[560, 820, 420, 3.6], [935, 790, 470, 4.4], [700, 860, 520, 5.2], [1050, 840, 430, 3.9], [470, 870, 500, 4.8]]
   D.forEach(([x, y, fall, dur], i) => {
     const del = f1(-i * 1.37)
-    out.push(P(`M${x} ${y - 440}v-7`, `fill:none;stroke:${V('bd')};stroke-width:2.4px;stroke-linecap:round;animation:k-drop ${dur}s ease-in ${del}s infinite`))
-    out.push(E(x, y, 40, 11, `fill:none;stroke:${V('wx')};stroke-width:1.5px;transform-box:fill-box;transform-origin:center;opacity:0;animation:k-ring ${dur}s ease-out ${del}s infinite`))
-    out.push(E(x, y, 24, 6.5, `fill:none;stroke:${V('wx')};stroke-width:1.2px;transform-box:fill-box;transform-origin:center;opacity:0;animation:k-ring ${dur}s ease-out ${f1(-i * 1.37 - 0.35)}s infinite`))
+    out.push(P(`M${x} ${y - 440}v-7`, `animation:k-drop ${dur}s ease-in ${del}s infinite`))
+    out.push(E(x, y, 40, 11, `animation:k-ring ${dur}s ease-out ${del}s infinite`))
+    out.push(E(x, y, 24, 6.5, `animation:k-ring ${dur}s ease-out ${f1(-i * 1.37 - 0.35)}s infinite`))
   })
-  return out.join('')
+  add(`.k-dp>*{fill:none;stroke:${V('wx')};stroke-width:1.4px;transform-box:fill-box;transform-origin:center;opacity:0}.k-dp>path{stroke:${V('bd')};stroke-width:2.4px;stroke-linecap:round}`)
+  return `<g class="k-dp">${out.join('')}</g>`
 }
 
 // ------------------------------------------------------------------ atmosphere
@@ -981,21 +1012,37 @@ function shafts() {
   return P(d, `fill:url(#k-shaft);opacity:${V('sh')};filter:blur(20px)`)
 }
 function mistDrift(y0) {
-  add('@keyframes k-drift{from{translate:-90px 0}to{translate:110px 0}}')
+  add('@keyframes k-drift{from{transform:translate(-90px,0)}to{transform:translate(110px,0)}}')
   return [
     E(640, y0, 300, 60, `fill:url(#k-mist);opacity:.5;animation:k-drift 34s ease-in-out infinite alternate`),
     E(1000, y0 + 50, 280, 50, `fill:url(#k-mist);opacity:.45;animation:k-drift 41s ease-in-out -20s infinite alternate-reverse`),
   ].join('')
 }
-// gust: a sheet of rain sweeps across the glass, condensation clears and returns
+// gust: a sheet of rain sweeps across the glass, condensation clears and
+// returns. The sheet is cut in squares that travel together; each fades by
+// where it is, so the middle of the picture stays clear without a mask
 function gust() {
-  add('@keyframes k-sheet{0%,38%{translate:-700px -200px;opacity:0}42%{opacity:.8}52%{opacity:.6}60%{translate:500px 160px;opacity:0}100%{translate:500px 160px;opacity:0}}')
-  const sheet = G(R(-200, -300, 2000, 1400, `fill:url(#k-sheet);animation:k-sheet 12s linear infinite`), 'mask:url(#k-mask)')
-  return sheet
+  const TW = 360, TH = 320, o = []
+  add('@keyframes k-sheet{0%,38%{transform:translate(-700px,-200px)}60%,100%{transform:translate(500px,160px)}}')
+  add(`.k-gu{animation:k-sheet 12s linear infinite}.k-gu>*{width:${TW}px;height:${TH}px;fill:url(#k-sheet);opacity:0}`)
+  const T = [[42, 0.8], [47, 0.7], [53, 0.55]]
+  for (let x = -180; x < 1800; x += TW) for (let y = -320; y < 1100; y += TH) {
+    const op = T.map(([t, a]) => {
+      const u = (t - 38) / 22, X = x - 700 + 1200 * u, Y = y - 200 + 360 * u
+      if (X > W || Y > H || X + TW < 0 || Y + TH < 0) return 0
+      const cx = Math.min(W - 40, Math.max(40, X + TW / 2)), cy = Math.min(H - 40, Math.max(40, Y + TH / 2))
+      const r = Math.hypot((cx - 800) / 992, (cy - 558) / 558)
+      return a * (r < 0.45 ? r * 0.15 : Math.min(1, 0.067 + ((r - 0.45) / 0.55) * 0.933))
+    })
+    if (Math.max(...op) < 0.1) continue
+    const c = cls()
+    add(`@keyframes ${c}{0%,38%,60%,100%{opacity:0}${op.map((v, i) => `${T[i][0]}%{opacity:${f2(v)}}`).join('')}}.${c}{x:${x}px;y:${y}px;animation:${c} 12s linear infinite}`)
+    o.push(`<rect class="${c}"/>`)
+  }
+  return `<g class="k-gu">${o.join('')}</g>`
 }
 function condensation() {
   add('@keyframes k-fog{0%,40%{opacity:1}50%,66%{opacity:0}92%,100%{opacity:1}}')
-  const anim = 'animation:k-fog 12s ease-in-out infinite'
   const blobs = [E(450, 250, 170, 130, `fill:${V('fog')}`), E(610, 170, 180, 110, `fill:${V('fog')}`), E(640, 340, 130, 100, `fill:${V('fog')}`)]
   const dr = []
   for (let i = 0; i < 400 && dr.length < 100; i++) {
@@ -1003,8 +1050,10 @@ function condensation() {
     if (Math.hypot((x - 540) / 260, (y - 250) / 170) > 1) continue
     dr.push([x, y])
   }
-  return G(G(blobs, `filter:blur(28px);${anim}`), `opacity:${V('fogo')}`) +
-    G(G([P(dots(dr), `fill:none;stroke:${V('fgd')};stroke-width:3px;stroke-linecap:round`), P(dots(dr.filter((_, i) => i % 3 === 0).map((p) => [p[0] + 9, p[1] + 5])), `fill:none;stroke:${V('fgd')};stroke-width:5px;stroke-linecap:round`)], anim), `opacity:${V('fgo')}`)
+  return G([
+    G(blobs, `filter:blur(28px);opacity:${V('fogo')}`),
+    G([P(dots(dr), `fill:none;stroke:${V('fgd')};stroke-width:3px;stroke-linecap:round`), P(dots(dr.filter((_, i) => i % 3 === 0).map((p) => [p[0] + 9, p[1] + 5])), `fill:none;stroke:${V('fgd')};stroke-width:5px;stroke-linecap:round`)], `opacity:${V('fgo')}`),
+  ], 'animation:k-fog 12s ease-in-out infinite')
 }
 
 // ------------------------------------------------------------------ build
@@ -1015,48 +1064,60 @@ export function glasshouseSvg(): string {
   uid = 0
   seed = 1
   sharedDefs()
-  add('@keyframes k-rainf{from{translate:30px -120px}to{translate:0 0}}')
+  add('@keyframes k-rainf{from{transform:translate(30px,-120px)}to{transform:translate(0,0)}}')
   const body = [
     R(0, 0, W, H, 'fill:url(#k-sky)'),
-    R(-60, -120, 1720, 900, `fill:url(#k-rain);opacity:${V('ro')};animation:k-rainf .7s linear infinite`),
-    glazing(),
-    rib(4.45),
-    rib(3.95),
-    rib(3.45),
-    farLayer(true),
-    R(0, 0, W, H, 'fill:url(#k-haze);opacity:.75'),
-    rib(3.0),
-    rib(2.62),
-    rib(2.28),
-    farLayer(false),
-    R(0, 0, W, H, 'fill:url(#k-haze);opacity:.8'),
+    R(-30, 0, 1630, 830, `fill:url(#k-rain);opacity:${V('ro')};animation:k-rainf .7s linear infinite`),
+    // still: the far house, down to the pond
+    G([
+      glazing(),
+      rib(4.45),
+      rib(3.95),
+      rib(3.45),
+      farLayer(true),
+      R(0, 0, W, H, 'fill:url(#k-haze);opacity:.75'),
+      rib(3.0),
+      rib(2.62),
+      rib(2.28),
+      farLayer(false),
+      R(0, 0, W, H, 'fill:url(#k-haze);opacity:.8'),
+    ], 'clip-path:url(#k-top)'),
     mistDrift(470),
-    midLayer(),
-    R(0, 0, W, H, 'fill:url(#k-haze);opacity:.4'),
-    shafts(),
-    rib(1.74),
-    rib(1.32),
-    beads(),
+    // still: mid plants, pond, near plants
+    G([
+      midLayer(),
+      R(0, 0, W, H, 'fill:url(#k-haze);opacity:.4'),
+      shafts(),
+      rib(1.74),
+      rib(1.32),
+      beads(),
+      E(800, 470, 470, 330, 'fill:url(#k-glow)'),
+      pond(),
+      pads(),
+      nearLeftStatic(),
+      nearRightStatic(),
+    ], 'clip-path:url(#k-all)'),
     streaks(),
-    E(800, 470, 470, 330, 'fill:url(#k-glow)'),
-    pond(),
-    pads(),
-    nearLeftStatic(),
-    nearRightStatic(),
+    shimmer(),
     vines(),
+    // still, right side only
     stair(),
     heroPalm(),
     orchids(),
     condensation(),
     lamps(),
-    nearRain(),
-    rib(1),
+    // still: the nearest glass and rib, grain and vignette
+    G([
+      nearBeads(),
+      rib(1),
+      R(0, 0, W, H, `filter:url(#k-canvas);opacity:${V('cv')}`),
+      R(0, 0, W, H, `filter:url(#k-paper);opacity:${V('pp')}`),
+      R(0, 0, W, H, 'fill:url(#k-vig)'),
+    ], 'clip-path:url(#k-all)'),
+    nearDrops(),
     mistDrift(640),
     drips(),
     gust(),
-    R(0, 0, W, H, 'filter:url(#k-canvas);opacity:.24;mix-blend-mode:overlay'),
-    R(0, 0, W, H, `filter:url(#k-paper);opacity:${V('pp')};mix-blend-mode:multiply`),
-    R(0, 0, W, H, 'fill:url(#k-vig)'),
   ].join('')
   const vars = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')
   const head = `svg{${vars(LIGHT)}}@media (prefers-color-scheme:dark){svg{${vars(DARK)}}}`
