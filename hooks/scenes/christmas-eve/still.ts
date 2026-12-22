@@ -14,6 +14,12 @@
 //  - chat column below the top band: a soft snowfield and a faint far village
 //  - two layers of falling snow (glyph patterns), lighter over the chat column
 //
+// Speed: only `transform` and `opacity` move, on groups of finished glyphs that
+// carry their own glow. Slides carry a rotation too small to see: without it
+// the glyphs are redrawn at each new sub-pixel position. A changing size does
+// redraw its glyph, so flames, stars and smoke grow in steps of a fraction of
+// a pixel. The hearth dims under a dark copy of the wall.
+//
 // Host budget (same as forest.ts): every glyph row is one attribute-less
 // <text> whose position, color and motion come from a `parent>:nth-child(i)`
 // rule. No ( ) [ ] { } and no comment markers may reach the markup after
@@ -34,10 +40,34 @@ const f1 = (v: number) => {
   const s = String(Math.round(v * 10) / 10)
   return s === '-0' ? '0' : s
 }
+const r3 = (v: number) => Math.round(v * 1000) / 1000
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 let css: string[] = []
 const add = (s: string) => css.push(s)
+
+// A slow scale or tilt redraws its text at every new value. Stepped keyframes
+// redraw it only when it has moved a fraction of a pixel: the eased curve is
+// cut in `n` parts of `m` steps each.
+function bezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
+  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2
+    if (at(x1, x2, m) < x) lo = m
+    else hi = m
+  }
+  return at(y1, y2, lo)
+}
+const inOut = (x: number) => bezier(0.42, 0, 0.58, 1, x)
+const out = (x: number) => bezier(0, 0, 0.58, 1, x)
+function stepped(name: string, n: number, m: number, ease: (x: number) => number, decl: (t: number) => string) {
+  let s = ''
+  for (let k = 0; k <= n; k++) s += `${f1((k / n) * 100)}%{transform:${decl(ease(k / n))};animation-timing-function:steps(${m},end)}`
+  add(`@keyframes ${name}{${s}}`)
+}
+
 
 // 2x2 bitmap cells to quadrant blocks (UL=1, UR=2, LL=4, LR=8)
 const QUAD = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
@@ -554,14 +584,15 @@ function buildRoom(): string {
   G.str('g1', 29, 4, '∞', true)
   // tree lights twinkle in sequence, fire flickers, star pulses
   const html = G.emit(['ifl', 'it', 'ip', 'fs', 'fo', 'fm', 'fi', 'fj', 'g1', 'g2', 'g3', 'gr', 'cuf', 'l1', 'l2', 'l3', 'l4', 'ist'], (n, r, i) => {
-    if (/^l\d$/.test(n)) return `filter:var(--lg);color:var(--${n});animation:tw 2.4s ease-in-out ${f1(-(+n[1] * 0.6 + r * 0.17))}s infinite`
-    if (n === 'fi' || n === 'fj') return `transform-box:fill-box;transform-origin:50% 100%;animation:fire ${f1(0.9 + i * 0.23)}s ease-in-out ${f1(-i * 0.4)}s infinite alternate`
-    if (n === 'ist') return 'transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px var(--ist));animation:pulse 2.6s ease-in-out infinite'
+    if (/^l\d$/.test(n)) return `will-change:opacity;filter:var(--lg);color:var(--${n});animation:tw 2.4s ease-in-out ${f1(-(+n[1] * 0.6 + r * 0.17))}s infinite`
+    if (n === 'fi' || n === 'fj') return `transform-box:fill-box;transform-origin:50% 100%;animation:${['fire', 'heat'].map((k) => `${k} ${f1(0.9 + i * 0.23)}s ${k === 'fire' ? 'linear' : 'ease-in-out'} ${f1(-i * 0.4)}s infinite alternate`).join()};will-change:transform,opacity`
+    if (n === 'ist') return 'transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px var(--ist));animation:pulse 2.6s linear infinite,shine 2.6s ease-in-out infinite;will-change:transform,opacity'
     return ''
   })
-  const bg = `<rect class="rbg"/>`
+  // the glow of the hearth: the wall, and a dark copy over it that comes and goes
+  const bg = `<rect class="rbg"/><rect class="rbg rdm"/>`
   add(`.rbg{x:${f1(ox)}px;y:${f1(oy)}px;width:${f1(25 * CW)}px;height:${12 * LH}px;fill:url(#room-grad)}`)
-  add('.rbg{animation:hearth 3.1s steps(8,end) infinite}@keyframes hearth{0%{filter:brightness(1)}17%{filter:brightness(.9)}33%{filter:brightness(1.04)}50%{filter:brightness(.86)}67%{filter:brightness(1)}83%{filter:brightness(.93)}}')
+  add('.rdm{fill:#000;opacity:0;will-change:opacity;animation:hearth 3.1s steps(8,end) infinite}@keyframes hearth{0%,33%,67%,100%{opacity:0}17%{opacity:.1}50%{opacity:.14}83%{opacity:.07}}')
   return bg + html
 }
 
@@ -684,7 +715,7 @@ function buildSprite(): { html: string; w: number; h: number } {
   const fills: Record<string, string> = { lx: 'var(--rd)', ly: 'var(--rd)', lxk: 'var(--bk)', lyk: 'var(--bk)', g3: 'var(--sg)' }
   const html = G.emit(
     ['sp', 'g3', 'sl', 'go', 'su', 'fu', 'bk', 'rd', 'an', 'lx', 'lxk', 'ly', 'lyk'],
-    (n) => (n[0] === 'l' ? `animation:${n.slice(0, 2)} .5s steps(1,end) infinite${n[1] === 'y' ? ';opacity:0' : ''}` : ''),
+    (n) => (n[0] === 'l' ? `will-change:opacity;animation:${n.slice(0, 2)} .5s steps(1,end) infinite${n[1] === 'y' ? ';opacity:0' : ''}` : ''),
     (n) => fills[n] || `var(--${n})`,
   )
   return { html, w: WIDTH * 3.6, h: HGT * 3.6 }
@@ -706,7 +737,7 @@ function buildTrail(): string {
     const y = 72 + i * 6 + Math.sin(i * 0.9) * 7
     add(`.trl>:nth-child(${i + 1}){transform:translate(${f1(x)}px,${f1(y)}px);fill-opacity:${f1(1 - i / (segs + 2))};font-size:${f1(fs)}px;animation:spk ${f1(0.9 + (i % 3) * 0.3)}s ease-in-out ${f1(-i * 0.31)}s infinite alternate}`)
   }
-  add('.trl{fill:var(--tr);filter:var(--trg)}')
+  add('.trl{fill:var(--tr)}.trl>text{filter:var(--trg);will-change:opacity}')
   return `<g class="trl">${kids.join('')}</g>`
 }
 
@@ -719,12 +750,22 @@ function buildSmoke(): string {
   const kids: string[] = []
   chim.forEach(([x, y], ci) => {
     for (let p = 0; p < 3; p++) {
-      kids.push('<text>●</text>')
-      add(`.smk>:nth-child(${kids.length}){transform:translate(${f1(x - 6)}px,${f1(y + 6)}px);animation-delay:${f1(-(p * 2.4 + ci * 1.3))}s}`)
+      kids.push('<g><g><text>●</text></g></g>')
+      add(`.smk>:nth-child(${kids.length}){--at:translate(${f1(x - 6)}px,${f1(y + 6)}px);--dl:${f1(-(p * 2.4 + ci * 1.3))}s}`)
     }
   })
-  add('.smk{fill:var(--sm);filter:blur(3px)}.smk>text{opacity:0;animation:puff 7.2s ease-out infinite}')
-  add('@keyframes puff{0%{translate:0 0;font-size:22px;opacity:0}12%{opacity:var(--smo)}35%{translate:2px -50px;font-size:40px}60%{translate:-16px -96px;font-size:58px}100%{translate:-6px -170px;font-size:92px;opacity:0}}')
+  // the puff slides and fades as a layer; its glyph grows in steps inside it
+  add('.smk{fill:var(--sm)}.smk>g{opacity:0;transform:var(--at);will-change:transform,opacity;animation:puff 7.2s ease-out var(--dl) infinite}.smk>g>g{filter:blur(3px)}.smk text{font-size:22px;animation:grow 7.2s linear var(--dl) infinite}')
+  const go = (x: number, y: number) => `transform:var(--at) translate(${x}px,${y}px) rotate(.001deg)`
+  add(`@keyframes puff{0%{${go(0, 0)};opacity:0}12%{opacity:var(--smo)}35%{${go(2, -50)}}60%{${go(-16, -96)}}100%{${go(-6, -170)};opacity:0}}`)
+  const SIZE = [[0, 22], [35, 40], [60, 58], [100, 92]]
+  let grow = ''
+  for (let k = 0; k < 3; k++) {
+    const [p0, s0] = SIZE[k]
+    const [p1, s1] = SIZE[k + 1]
+    for (let i = 0; i < 4; i++) grow += `${f1(p0 + ((p1 - p0) * i) / 4)}%{font-size:${f1(s0 + (s1 - s0) * out(i / 4))}px;animation-timing-function:steps(${k < 2 ? 4 : 6},end)}`
+  }
+  add(`@keyframes grow{${grow}100%{font-size:92px}}`)
   return `<g class="smk">${kids.join('')}</g>`
 }
 
@@ -762,10 +803,10 @@ export function christmasEveSvg(): string {
   const main = M.emit(
     ['st', 'fv', 'fw', 'sd', 'wa', 'wb', 'ch', 'rf', 'wy', 'wf', 'ss', 'sn', 'sa', 'g1', 'g2', 'g3', 'gr', 'pt', 'tk', 'hk', 'sc', 'cr', ...LIGHTS, 'ist'],
     (n, r, i) => {
-      if (n === 'st') return `animation:tw ${f1(2.2 + (i % 4) * 0.7)}s ease-in-out ${f1(-i * 0.9)}s infinite;opacity:var(--sto)`
-      if (n === 'wy') return `filter:var(--gw);animation:flick ${f1(2.3 + (i % 5) * 0.41)}s steps(6,end) ${f1(-i * 0.7)}s infinite`
-      if (LIGHTS.includes(n)) return `color:var(--${n});filter:var(--lg);animation:tw 2.8s ease-in-out ${f1(-(LIGHTS.indexOf(n) * 0.7 + r * 0.23))}s infinite`
-      if (n === 'ist') return 'transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px var(--ist));animation:pulse 2.6s ease-in-out infinite'
+      if (n === 'st') return `will-change:opacity;animation:tw ${f1(2.2 + (i % 4) * 0.7)}s ease-in-out ${f1(-i * 0.9)}s infinite;opacity:var(--sto)`
+      if (n === 'wy') return `will-change:opacity;filter:var(--gw);animation:flick ${f1(2.3 + (i % 5) * 0.41)}s steps(6,end) ${f1(-i * 0.7)}s infinite`
+      if (LIGHTS.includes(n)) return `will-change:opacity;color:var(--${n});filter:var(--lg);animation:tw 2.8s ease-in-out ${f1(-(LIGHTS.indexOf(n) * 0.7 + r * 0.23))}s infinite`
+      if (n === 'ist') return 'transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px var(--ist));animation:pulse 2.6s linear infinite,shine 2.6s ease-in-out infinite;will-change:transform,opacity'
       if (n === 'fw') return 'opacity:.75'
       return ''
     },
@@ -782,14 +823,14 @@ export function christmasEveSvg(): string {
     [100, 1700, 136],
   ]
   const P0 = 33.5 // the still: the sleigh in front of the moon
-  add(`@keyframes fly{${path.map(([p, x, y]) => `${p}%{translate:${x}px ${y}px}`).join('')}}`)
+  add(`@keyframes fly{${path.map(([p, x, y]) => `${p}%{transform:translate(${x}px,${y}px) rotate(.001deg)}`).join('')}}`)
   // the still (also the reduced-motion pose): interpolate the path at P0
   const k = path.findIndex(([p]) => p > P0)
   const [pa, xa, ya] = path[k - 1]
   const [pb, xb, yb] = path[k]
   const u = (P0 - pa) / (pb - pa)
-  add(`.fly{translate:${f1(xa + (xb - xa) * u)}px ${f1(ya + (yb - ya) * u)}px;animation:fly ${T}s linear ${f1((-P0 / 100) * T)}s infinite}`)
-  add('.bob{animation:bob 1.3s ease-in-out infinite alternate}@keyframes bob{from{translate:0 -3px}to{translate:0 4px}}')
+  add(`.fly{will-change:transform;transform:translate(${f1(xa + (xb - xa) * u)}px,${f1(ya + (yb - ya) * u)}px);animation:fly ${T}s linear ${f1((-P0 / 100) * T)}s infinite}`)
+  add('.bob{will-change:transform;animation:bob 1.3s ease-in-out infinite alternate}@keyframes bob{from{transform:translate(0,-3px) rotate(.001deg)}to{transform:translate(0,4px) rotate(.001deg)}}')
   add(`.sp{transform:scale(1.661,1)}`)
   add('@keyframes lx{0%{opacity:1}50%{opacity:0}}@keyframes ly{0%{opacity:0}50%{opacity:1}}')
 
@@ -813,18 +854,20 @@ export function christmasEveSvg(): string {
   add('.sky{width:1600px;height:900px;fill:url(#sky-grad)}')
   add('.field{y:688px;width:1600px;height:212px;fill:url(#field-grad)}')
   add('.halo{cx:800px;cy:168px;r:290px;fill:url(#halo-grad)}')
-  add(`.spill{cx:${f1(126.5 * CW)}px;cy:772px;rx:230px;ry:46px;fill:url(#spill-grad);animation:flick 3.1s steps(8,end) infinite}`)
+  add(`.spill{will-change:opacity;cx:${f1(126.5 * CW)}px;cy:772px;rx:230px;ry:46px;fill:url(#spill-grad);animation:flick 3.1s steps(8,end) infinite}`)
   add('.smr{x:0;y:0;width:1600px;height:900px;fill:url(#snow-fade)}')
-  add('.snw{mask:url(#snow-mask);fill:var(--fl);opacity:var(--flo)}.snw rect{x:-400px;y:-700px;width:2400px;height:1900px}')
-  add('.sa1 rect{fill:url(#snow-a);animation:sa 15s linear infinite}@keyframes sa{to{translate:-190px 380px}}')
-  add('.sb1{animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{translate:-14px 0}to{translate:14px 0}}')
-  add('.sb1 rect{fill:url(#snow-b);animation:sb 11s linear infinite}@keyframes sb{to{translate:0 640px}}')
+  add('.snw{mask:url(#snow-mask);fill:var(--fl);opacity:var(--flo)}.snw *{will-change:transform}.sa1 rect{x:0;y:-380px;width:1800px;height:1290px}.sb1 rect{x:-20px;y:-640px;width:1640px;height:1550px}')
+  add('.sa1 rect{fill:url(#snow-a);animation:sa 15s linear infinite}@keyframes sa{from{transform:translate(0,0) rotate(.001deg)}to{transform:translate(-190px,380px) rotate(.001deg)}}')
+  add('.sb1{animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:translate(-14px,0) rotate(.001deg)}to{transform:translate(14px,0) rotate(.001deg)}}')
+  add('.sb1 rect{fill:url(#snow-b);animation:sb 11s linear infinite}@keyframes sb{from{transform:translate(0,0) rotate(.001deg)}to{transform:translate(0,640px) rotate(.001deg)}}')
   add('.mo{filter:drop-shadow(0 0 10px var(--hl))}')
   // shared keyframes
   add('@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}')
   add('@keyframes flick{0%{opacity:1}17%{opacity:.82}33%{opacity:.95}50%{opacity:.78}67%{opacity:1}83%{opacity:.88}}')
-  add('@keyframes fire{from{scale:1 .82;opacity:.85}to{scale:1.04 1.12;opacity:1}}')
-  add('@keyframes pulse{0%,100%{scale:1;opacity:.85}50%{scale:1.28;opacity:1}}')
+  stepped('fire', 6, 2, inOut, (t) => `scale(${r3(1 + 0.04 * t)},${r3(0.82 + 0.3 * t)})`)
+  add('@keyframes heat{from{opacity:.85}to{opacity:1}}')
+  stepped('pulse', 12, 3, (x) => inOut(1 - Math.abs(2 * x - 1)), (t) => `scale(${r3(1 + 0.28 * t)})`)
+  add('@keyframes shine{0%,100%{opacity:.85}50%{opacity:1}}')
   add('@keyframes spk{from{opacity:.4}to{opacity:1}}')
 
   const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')

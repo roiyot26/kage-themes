@@ -15,13 +15,20 @@
 //    scalloped cloud wisps
 //  - EARTH, bottom-left: hand-stacked stone pillars on strata, moss on top,
 //    rock chunks hovering above them
-//  - FIRE, bottom-right: S-curved tongues in quadrant blocks masking a radial
-//    heat gradient, carets sparking at the tips, embers rising on the wind
+//  - FIRE, bottom-right: S-curved tongues in quadrant blocks filled with a
+//    radial heat gradient, carets sparking at the tips, embers rising on the wind
 //  - a thin elliptical ring of all four glyph families in the top band
 //  - neighbours mingle: drips fall from the water onto the stones, smoke
 //    puffs rise off the fire and turn into cloud, a faint seam joins strata
 //    and fire along the floor, water and wind meet the ring's ends
 // Light: painted scroll on warm paper. Dark: night, each element glowing.
+//
+// Speed: only `transform` and `opacity` move, always on a <g> around finished
+// glyphs that carry their own glow, never inside a mask or a filtered group.
+// Slides carry a rotation too small to see: without it the glyphs are redrawn
+// at each new sub-pixel position. A scale or tilt does redraw its glyphs, so
+// those run in steps under half a pixel, or are built from slides: the fire
+// stretches row by row. Still parts are drawn first, as one picture.
 // @ts-nocheck
 
 const W = 1600
@@ -69,6 +76,28 @@ const pick = (s: string, h: number) => {
   return a[Math.floor(h * a.length) % a.length]
 }
 
+// A slow scale or tilt redraws its text at every new value. Stepped keyframes
+// redraw it only when it has moved a fraction of a pixel: the eased curve is
+// cut in `n` parts of `m` steps each.
+function bezier(x1: number, y1: number, x2: number, y2: number, x: number): number {
+  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2
+    if (at(x1, x2, m) < x) lo = m
+    else hi = m
+  }
+  return at(y1, y2, lo)
+}
+const inOut = (x: number) => bezier(0.42, 0, 0.58, 1, x)
+const out = (x: number) => bezier(0, 0, 0.58, 1, x)
+function stepped(name: string, n: number, m: number, ease: (x: number) => number, decl: (t: number) => string) {
+  let s = ''
+  for (let k = 0; k <= n; k++) s += `${f1((k / n) * 100)}%{transform:${decl(ease(k / n))};animation-timing-function:steps(${m},end)}`
+  add(`@keyframes ${name}{${s}}`)
+}
+
 // ------------------------------------------------------------------ CSS sink
 let css: string[] = []
 let defs: string[] = []
@@ -99,9 +128,11 @@ function put(name: string, c: number, r: number, ch: string) {
 }
 const cellX = (c: number) => (c + 0.5) * CW
 const cellY = (r: number) => r * LH + LH * 0.5
-function emitLayer(name: string, decl: (r: number) => string = () => '', fill = `var(--${name})`): string {
+// With `page` set a row is placed by x and y instead of a transform, so a page
+// gradient can fill it straight, without a mask.
+function emitLayer(name: string, decl: (r: number) => string = () => '', fill = `var(--${name})`, page = false, cls = name): string {
   const g = L(name)
-  const b = box(`.l-${name}`)
+  const b = box(`.l-${cls}`)
   for (let r = 0; r < ROWS; r++) {
     let a = -1
     let e = -1
@@ -111,10 +142,12 @@ function emitLayer(name: string, decl: (r: number) => string = () => '', fill = 
       e = c
     }
     if (a < 0) continue
-    b.at(a * CW, r * LH + BL, g.slice(r * COLS + a, r * COLS + e + 1).join(''), decl(r))
+    const row = g.slice(r * COLS + a, r * COLS + e + 1).join('')
+    if (page) b.raw(`<g><text x="${f1(a * CW)}" y="${f1(r * LH + BL)}">${esc(row)}</text></g>`, decl(r))
+    else b.at(a * CW, r * LH + BL, row, decl(r))
   }
-  add(`.l-${name}{fill:${fill}}`)
-  return `<g class="l-${name}">${b.html()}</g>`
+  add(`.l-${cls}{fill:${fill}}`)
+  return `<g class="l-${cls}">${b.html()}</g>`
 }
 
 // polyline path data, one decimal
@@ -127,7 +160,7 @@ const pathLen = (pts: number[][]) => {
 // glyphs along a path: one <path> in defs, one text + textPath in the body
 function onPath(id: string, pts: number[][], text: string): string {
   defs.push(`<path id="${id}" d="${pathD(pts)}"/>`)
-  return `<text><textPath href="#${id}">${esc(text)}</textPath></text>`
+  return `<g><text><textPath href="#${id}">${esc(text)}</textPath></text></g>`
 }
 // archimedean spiral from radius r0 to r1 over `turns`, starting at angle a0
 function spiral(cx: number, cy: number, r0: number, r1: number, a0: number, turns: number, dir: number, ex = 0.85): number[][] {
@@ -151,6 +184,8 @@ function fillTo(len: number, fs: number, cycle: string, tail = ''): string {
 }
 
 // ------------------------------------------------------------------ palette
+// h0..h4 fire, tip to base (in light already mixed with the paper behind it),
+// gf whether the fire's glow copy shows, gr2 glow of the ring's lit arcs.
 const LIGHT: Record<string, string> = {
   p0: '#f5eddc', p1: '#efe4cc', p2: '#e6d6b6',
   xw: '#7dbcb4', xwo: '.30', xa: '#a6c7e4', xao: '.38', xe: '#cfa868', xeo: '.30', xf: '#ee9a66', xfo: '.30',
@@ -158,9 +193,9 @@ const LIGHT: Record<string, string> = {
   wf: '#1f6570', wfs: '#f3ead6', wfw: '3px', gw: 'none',
   a1: '#7fa8cc', a2: '#4f81b2', a3: '#8db4d6', ac: '#fbf8f0', acs: '#6f95bb', ga: 'none',
   el: '#c39350', el2: '#a37637', ed: '#6f5233', ed2: '#55402a', em: '#6c8b37', ge: 'none', gm: 'none',
-  f0: '#9c2a1c', f1: '#c9361f', f2: '#e2602a', f3: '#ee9636', f4: '#f5c860', fo: '.92', fe: '#d64a24', gf: 'none', gc: 'none',
+  f2: '#e2602a', h0: '#a23728', h1: '#cc422b', h2: '#e36935', h3: '#ee9b40', h4: '#f4c966', fe: '#d64a24', gf: 'none', gc: 'none',
   sm: '#e9e3d6', sms: '#9aa6b2',
-  rw: '#2a8188', ra: '#4f81b2', rf: '#d0442a', re: '#a6762f', rd: '#b9a98a', gr: 'none',
+  rw: '#2a8188', ra: '#4f81b2', rf: '#d0442a', re: '#a6762f', rd: '#b9a98a', gr: 'none', gr2: 'none',
   seam: '.42', calm: '1',
 }
 const DARK: Record<string, string> = {
@@ -170,9 +205,9 @@ const DARK: Record<string, string> = {
   wf: '#b6fff3', wfs: '#0b1019', wfw: '3px', gw: 'drop-shadow(0 0 3px #2fe3d2) drop-shadow(0 0 10px #2fe3d266)',
   a1: '#4f7fb2', a2: '#8cc4f6', a3: '#6c9fd4', ac: '#1a2a40', acs: '#86bdf0', ga: 'drop-shadow(0 0 4px #7fbfff99)',
   el: '#c99a52', el2: '#946c36', ed: '#5c4529', ed2: '#3d2e1d', em: '#97de5c', ge: 'drop-shadow(0 0 1px #ffd07a99) drop-shadow(0 0 10px #e0a24a77)', gm: 'drop-shadow(0 0 4px #8fe05a)',
-  f0: '#a8221a', f1: '#ff4428', f2: '#ff762c', f3: '#ffad42', f4: '#ffe7a0', fo: '1', fe: '#ffb14a', gf: 'drop-shadow(0 0 4px #ff5a2a) drop-shadow(0 0 14px #ff5a2a88)', gc: 'drop-shadow(0 0 6px #ffc350)',
+  f2: '#ff762c', h0: '#a8221a', h1: '#ff4428', h2: '#ff762c', h3: '#ffad42', h4: '#ffe7a0', fe: '#ffb14a', gf: 'inline', gc: 'drop-shadow(0 0 6px #ffc350)',
   sm: '#202c3c', sms: '#6d7f96',
-  rw: '#3fd2c8', ra: '#8cc4f6', rf: '#ff6a3c', re: '#e0aa58', rd: '#4a5a72', gr: 'drop-shadow(0 0 4px #ffffff55)',
+  rw: '#3fd2c8', ra: '#8cc4f6', rf: '#ff6a3c', re: '#e0aa58', rd: '#4a5a72', gr: 'drop-shadow(0 0 4px #ffffff55)', gr2: 'drop-shadow(0 0 4px #ffffff22)',
   seam: '.55', calm: '.9',
 }
 
@@ -218,7 +253,7 @@ const swellPt = (k: number, th: number) => {
   return [WA * r * Math.cos(th), WB * r * Math.sin(th)]
 }
 
-function buildWater(): { mask: string; foam: string; lines: string; curls: string; drips: string } {
+function buildWater(): { body: string; foam: string; lines: string; curls: string; drips: string } {
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const x = cellX(c)
@@ -252,12 +287,10 @@ function buildWater(): { mask: string; foam: string; lines: string; curls: strin
   const roll = (r: number) => `animation-delay:${f1(-r * 0.41)}s`
   defs.push('<radialGradient id="water-grad" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="820"><stop/><stop offset=".3"/><stop offset=".62"/><stop offset="1"/></radialGradient>')
   add('#water-grad>:nth-child(1){stop-color:var(--w0)}#water-grad>:nth-child(2){stop-color:var(--w1)}#water-grad>:nth-child(3){stop-color:var(--w2)}#water-grad>:nth-child(4){stop-color:var(--w3)}')
-  const body = emitLayer('wv', roll, '#fff')
-  defs.push(`<mask id="water-mask">${body}</mask>`)
-  add('.wvr{x:0;y:0;width:1600px;height:900px;fill:url(#water-grad);mask:url(#water-mask)}')
-  add('.l-wv>text,.l-wf>text{animation:roll 6.5s ease-in-out infinite alternate}@keyframes roll{from{translate:-6px 0}to{translate:6px 0}}')
-  const foam = emitLayer('wf', roll)
-  add('.l-wf,.wline,.curl{fill:var(--wf);stroke:var(--wfs);stroke-width:var(--wfw);paint-order:stroke;filter:var(--gw)}')
+  const body = emitLayer('wv', roll, 'url(#water-grad)', true)
+  add('.l-wv>g,.l-wf>g{animation:roll 6.5s ease-in-out infinite alternate}@keyframes roll{from{transform:translate(-6px,0) rotate(.001deg)}to{transform:translate(6px,0) rotate(.001deg)}}')
+  const foam = emitLayer('wf', roll, 'var(--wf)', true)
+  add('.l-wf,.wline,.curl{fill:var(--wf);stroke:var(--wfs);stroke-width:var(--wfw);paint-order:stroke}.l-wf>g>text,.wline>g>text,.curl>g>text{filter:var(--gw)}')
 
   // crest lines: scallops along each swell edge, from the top edge to the left edge
   const lb = box('.wline')
@@ -286,11 +319,13 @@ function buildWater(): { mask: string; foam: string; lines: string; curls: strin
       const a0 = Math.atan2(ty - cy, tx - cx)
       const pts2 = spiral(cx, cy, cr.r, cr.r * 0.1, a0, cr.turns, 1, 0.75)
       const cfs = cr.r > 30 ? 15 : cr.r > 20 ? 13 : 11
-      cb.raw(onPath(`curl-${k + 1}-${j + 1}`, pts2, fillTo(pathLen(pts2), cfs, '~', '·')), `font-size:${cfs}px;transform-origin:${f1(tx)}px ${f1(ty)}px;animation-delay:${f1(-(k * 3 + j) * 1.3)}s`)
+      cb.raw(onPath(`curl-${k + 1}-${j + 1}`, pts2, fillTo(pathLen(pts2), cfs, '~', '·')), `font-size:${cfs}px;--nx:${f1(nx * cr.r * 0.055)}px;--ny:${f1(ny * cr.r * 0.055)}px;transform-origin:${f1(tx)}px ${f1(ty)}px;animation-delay:${f1(-(k * 3 + j) * 1.3)}s`)
     })
   })
-  add('.wline>text{animation:swell 6.5s ease-in-out infinite alternate}@keyframes swell{from{translate:-5px -2px}to{translate:5px 2px}}')
-  add('.curl>text{animation:surge 5.2s ease-in-out infinite alternate}@keyframes surge{from{rotate:-6deg;scale:.94}to{rotate:4deg;scale:1.05}}')
+  add('.wline>g{animation:swell 6.5s ease-in-out infinite alternate}@keyframes swell{from{transform:translate(-5px,-2px) rotate(.001deg)}to{transform:translate(5px,2px) rotate(.001deg)}}')
+  // each hook tips over and pushes out from its crest, in steps under half a pixel
+  add('.curl>g{animation:surge 5.2s linear infinite alternate}')
+  stepped('surge', 8, 8, inOut, (t) => `rotate(${Math.round((t * 10 - 6) * 100) / 100}deg) translate(calc(${Math.round((2 * t - 1) * 100) / 100}*var(--nx)),calc(${Math.round((2 * t - 1) * 100) / 100}*var(--ny)))`)
 
   // drips from the water onto the stones: rotated rows sliding down
   const db = box('.drip')
@@ -302,12 +337,13 @@ function buildWater(): { mask: string; foam: string; lines: string; curls: strin
   drips.forEach(([x, y, n], i) => {
     let s = ''
     for (let q = 0; q < n; q++) s += q % 3 === 0 ? '╎' : q % 3 === 1 ? '˙' : ' '
-    db.at(x, y, s + '·  ˙', `animation-delay:${f1(-i * 0.6)}s`, 90)
+    db.raw(`<g><text>${s}·  ˙</text></g>`, `animation-delay:${f1(-i * 0.6)}s`)
+    add(`.drip>:nth-child(${i + 1})>text{transform:translate(${x}px,${y}px) rotate(90deg)}`)
   })
-  add(`.drip{font-size:13px;fill:var(--w2);opacity:.8}.drip>text{animation:drip 1.4s linear infinite}@keyframes drip{to{translate:0 ${f1(3 * 13 * 0.602)}px}}`)
+  add(`.drip{font-size:13px;fill:var(--w2);fill-opacity:.8}.drip>g{animation:drip 1.4s linear infinite}@keyframes drip{from{transform:translate(0,0) rotate(.001deg)}to{transform:translate(0,${f1(3 * 13 * 0.602)}px) rotate(.001deg)}}`)
 
   return {
-    mask: '<rect class="wvr"/>',
+    body,
     foam,
     lines: `<g class="wline">${lb.html()}</g>`,
     curls: `<g class="curl">${cb.html()}</g>`,
@@ -335,7 +371,7 @@ function buildAir(): string {
   ribbons.forEach(([pts, cyc, fs, o], i) => {
     wb.raw(onPath(`wind-${i + 1}`, pts, fillTo(pathLen(pts), fs, cyc, ' ·')), `font-size:${fs}px;opacity:${o};animation-delay:${f1(-i * 1.7)}s`)
   })
-  add('.wind{fill:var(--a3);filter:var(--ga)}.wind>text{animation:gust 8s ease-in-out infinite alternate}@keyframes gust{from{translate:8px 2px}to{translate:-10px -3px}}')
+  add('.wind{fill:var(--a3)}.wind>g>text{filter:var(--ga)}.wind>g{animation:gust 8s ease-in-out infinite alternate}@keyframes gust{from{transform:translate(8px,2px) rotate(.001deg)}to{transform:translate(-10px,-3px) rotate(.001deg)}}')
 
   // spirals: open curls of wind turning on their own centers
   const sb = box('.whirl')
@@ -350,7 +386,7 @@ function buildAir(): string {
     const fs = s.r > 60 ? 16 : s.r > 30 ? 14 : 12
     sb.raw(onPath(`whirl-${i + 1}`, pts, fillTo(pathLen(pts), fs, '~~∿~', '·')), `font-size:${fs}px;transform-origin:${s.x}px ${s.y}px;animation-duration:${s.d}s`)
   })
-  add('.whirl{fill:var(--a2);filter:var(--ga)}.whirl>text{animation:turn 40s linear infinite}@keyframes turn{to{rotate:-360deg}}')
+  add('.whirl{fill:var(--a2)}.whirl>g>text{filter:var(--ga)}.whirl>g{animation:turn 40s linear infinite}@keyframes turn{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}')
 
   // scalloped clouds: two shapes in defs, placed with <use>
   const cloud = (id: string, rows: string[]) => {
@@ -363,7 +399,7 @@ function buildAir(): string {
   }
   cloud('cloud-a', ['   ◠◠◠', ' ◠◠◠◠◠◠◠ ◠◠', '◠◠◠◠◠◠◠◠◠◠◠◠◠', ' ~~~~~~~~~~~~'])
   cloud('cloud-b', ['  ◠◠', '◠◠◠◠◠◠◠', ' ~~~~~~~'])
-  add('#cloud-a,#cloud-b{font-size:18px;fill:var(--ac);stroke:var(--acs);stroke-width:.8px;paint-order:stroke}')
+  add('#cloud-a,#cloud-b{font-size:18px;fill:var(--ac);stroke:var(--acs);stroke-width:.8px;paint-order:stroke;filter:var(--ga)}')
   const CL = [
     ['cloud-a', 1220, 58, 1.1, 23],
     ['cloud-b', 1470, 236, 1, 17],
@@ -373,11 +409,11 @@ function buildAir(): string {
   ]
   let clouds = '<g class="cloud">'
   CL.forEach(([id, x, y, s, d], i) => {
-    clouds += `<use href="#${id}"/>`
-    add(`.cloud>:nth-child(${i + 1}){transform:translate(${x}px,${y}px) scale(${s});animation:drift ${d}s ease-in-out ${f1(-i * 3)}s infinite alternate}`)
+    clouds += `<g><use href="#${id}"/></g>`
+    add(`.cloud>:nth-child(${i + 1})>use{transform:translate(${x}px,${y}px) scale(${s})}.cloud>:nth-child(${i + 1}){animation:drift ${d}s ease-in-out ${f1(-i * 3)}s infinite alternate}`)
   })
   clouds += '</g>'
-  add('.cloud{filter:var(--ga)}@keyframes drift{from{translate:14px 0}to{translate:-22px 0}}')
+  add('@keyframes drift{from{transform:translate(14px,0) rotate(.001deg)}to{transform:translate(-22px,0) rotate(.001deg)}}')
 
   return clouds + `<g class="wind">${wb.html()}</g>` + `<g class="whirl">${sb.html()}</g>`
 }
@@ -407,7 +443,7 @@ const PILLARS = [
 ]
 const STRATA_Y = 842
 
-function buildEarth(): string {
+function buildEarth(): { still: string; rocks: string } {
   PILLARS.forEach((p, pi) => {
     const r0 = Math.round(p.top / LH)
     const rEnd = Math.ceil(STRATA_Y / LH)
@@ -471,26 +507,31 @@ function buildEarth(): string {
     ['rock-a', 410, 586, 0.7, 5.1],
   ]
   let rocks = '<g class="rock">'
+  // each one tilts about the page corner: that is a slide plus a small tilt
+  const tilt = (1.5 * Math.PI) / 180
+  const slide = (x: number, y: number) => `--bx:${f1(-y * tilt)}px;--by:${f1(x * tilt + 7)}px`
   RK.forEach(([id, x, y, s, d], i) => {
-    rocks += `<use href="#${id}"/>`
-    add(`.rock>:nth-child(${i + 1}){transform:translate(${x}px,${y}px) scale(${s});animation:bob ${d}s ease-in-out ${f1(-i * 1.3)}s infinite alternate}`)
+    rocks += `<g><use href="#${id}"/></g>`
+    const t = `${d}s linear ${f1(-i * 1.3)}s infinite alternate`
+    add(`.rock>:nth-child(${i + 1})>use{--at:translate(${x}px,${y}px);--sc:scale(${s});transform:var(--at) var(--sc);animation:tilt ${t}}.rock>:nth-child(${i + 1}){${slide(x, y)};animation:bob ${d}s ease-in-out ${f1(-i * 1.3)}s infinite alternate}`)
   })
+  stepped('tilt', 6, 3, inOut, (t) => `var(--at) rotate(${Math.round((t * 3 - 1.5) * 1000) / 1000}deg) var(--sc)`)
   // pebbles orbiting loose under the chunks
   const PB = [[250, 488], [168, 470], [366, 540], [300, 430], [430, 650]]
   PB.forEach(([x, y], i) => {
-    rocks += `<text>${i % 2 ? '▪' : '▴'}</text>`
-    add(`.rock>:nth-child(${RK.length + i + 1}){transform:translate(${x}px,${y}px);font-size:${10 + (i % 3) * 2}px;fill:var(--el2);animation:bob ${f1(3.4 + i * 0.7)}s ease-in-out ${f1(-i)}s infinite alternate}`)
+    rocks += `<g><text x="${x}" y="${y}">${i % 2 ? '▪' : '▴'}</text></g>`
+    add(`.rock>:nth-child(${RK.length + i + 1}){${slide(x, y)};font-size:${10 + (i % 3) * 2}px;fill:var(--el2);animation:bob ${f1(3.4 + i * 0.7)}s ease-in-out ${f1(-i)}s infinite alternate}`)
   })
   rocks += '</g>'
-  add('#rock-a,#rock-b{font-size:16px}.rock{filter:var(--ge)}@keyframes bob{from{translate:0 -7px;rotate:-1.5deg}to{translate:0 7px;rotate:1.5deg}}')
-  return out + rocks
+  add('#rock-a,#rock-b{font-size:16px}.rock>g>*{filter:var(--ge)}@keyframes bob{from{transform:translate(calc(-1*var(--bx)),calc(-1*var(--by))) rotate(.001deg)}to{transform:translate(var(--bx),var(--by)) rotate(.001deg)}}')
+  return { still: out, rocks }
 }
 
 // ------------------------------------------------------------------ FIRE
 // leaning tongues as one block-glyph layer: eighth blocks round off each
 // column's top, an inner tongue outline is traced in a lighter shade, carets
-// spark above the tips. The layer masks a rect painted with a radial heat
-// gradient from the corner, so tips run red and the base burns yellow.
+// spark above the tips. Rows are filled with one radial heat gradient from the
+// corner, so tips run red and the base burns yellow.
 const FX0 = 1150
 const LEAN = 0.05
 const QUAD = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'
@@ -535,14 +576,41 @@ function buildFire(): string {
       if (xm >= FX0 && inside(xm, upB - LH * 0.6) && hash(c, r, 52) < 0.5) put('fm', c, r, pick('ʌ^ʌ⌃', hash(c, r, 54)))
     }
   }
-  const flick = (r: number) => `animation-delay:${f1(-hash(r, 5, 53) * 2)}s;animation-duration:${f1(0.8 + hash(r, 6, 53) * 0.8)}s`
-  const mass = emitLayer('fm', flick, '#fff')
-  defs.push(`<mask id="fire-mask">${mass}</mask>`)
+  // the fire breathes: it stretches up from the floor and settles. Every row
+  // slides by its own share of that stretch (--u, --v), and is drawn a touch
+  // tall so no gap opens between rows. Inside, the row flickers sideways.
+  const flick = (r: number) => {
+    const row = L('fm').slice(r * COLS, (r + 1) * COLS)
+    const cells = row.map((ch, c) => (ch === ' ' ? -1 : c)).filter((c) => c >= 0)
+    const mid = ((cells[0] + cells[cells.length - 1] + 1) / 2) * CW
+    return `--u:${f1(H - r * LH - LH)}px;--v:${f1(mid - 1480)}px;--fd:${f1(-hash(r, 5, 53) * 2)}s;--fu:${f1(0.8 + hash(r, 6, 53) * 0.8)}s`
+  }
+  const mass = emitLayer('fm', flick, 'url(#fire-grad)', true).replace(/<g><text/g, '<g><g><text').replace(/<\/text><\/g>/g, '</text></g></g>')
+  // the glow is a still, blurred copy of the tongues underneath, night only:
+  // four heights between settled and stretched, fading into one another
+  const HEAT = 4
+  let glow = `<g class="fgl"><g><g id="fire-low">${emitLayer('fm', () => '', '#ff5a2a', true, 'fg')}</g></g>`
+  add('.fgl{display:var(--gf)}.fgl>g{transform-origin:1480px 900px;will-change:opacity}')
+  for (let k = 0; k < HEAT; k++) {
+    if (k) glow += '<g><use href="#fire-low"/></g>'
+    const t = k / (HEAT - 1)
+    let kf = ''
+    for (let i = 0; i <= 12; i++) {
+      const w = Math.max(0, 1 - Math.abs(inOut(i / 12) - t) * (HEAT - 1)) ** 0.8
+      kf += `${f1((i / 12) * 100)}%{opacity:${Math.round(w * 100) / 100}}`
+    }
+    add(`.fgl>:nth-child(${k + 1}){transform:scale(${Math.round((1 + 0.01 * t) * 1000) / 1000},${Math.round((0.97 + 0.07 * t) * 1000) / 1000});opacity:${k ? 0 : 1};animation:glow-${k} 2.6s linear infinite alternate}@keyframes glow-${k}{${kf}}`)
+  }
+  glow += '</g>'
+  defs.push(
+    '<filter id="fire-glow"><feGaussianBlur stdDeviation="4" result="a"/><feMerge result="b"><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '<feGaussianBlur in="b" stdDeviation="14"/><feComponentTransfer result="c"><feFuncA type="linear" slope=".53"/></feComponentTransfer>' +
+      '<feMerge><feMergeNode in="c"/><feMergeNode in="a"/></feMerge></filter>',
+  )
   defs.push('<radialGradient id="fire-grad" gradientUnits="userSpaceOnUse" cx="1500" cy="940" r="500"><stop/><stop offset=".28"/><stop offset=".52"/><stop offset=".78"/><stop offset="1"/></radialGradient>')
-  add('#fire-grad>:nth-child(1){stop-color:var(--f4)}#fire-grad>:nth-child(2){stop-color:var(--f3)}#fire-grad>:nth-child(3){stop-color:var(--f2)}#fire-grad>:nth-child(4){stop-color:var(--f1)}#fire-grad>:nth-child(5){stop-color:var(--f0)}')
-  add('.l-fm{font-size:17.2px;letter-spacing:-.72px}.l-fm>text{animation:flick 1.2s steps(3,end) infinite alternate}@keyframes flick{0%{translate:0 0}50%{translate:-2px 0}100%{translate:1.5px 0}}')
-  add('.fmr{x:0;y:0;width:1600px;height:900px;fill:url(#fire-grad);mask:url(#fire-mask);opacity:var(--fo)}')
-  add('.fire{transform-origin:1480px 900px;animation:breathe 2.6s ease-in-out infinite alternate;filter:var(--gf)}@keyframes breathe{from{scale:1 .97}to{scale:1.01 1.04}}')
+  add('#fire-grad>:nth-child(1){stop-color:var(--h4)}#fire-grad>:nth-child(2){stop-color:var(--h3)}#fire-grad>:nth-child(3){stop-color:var(--h2)}#fire-grad>:nth-child(4){stop-color:var(--h1)}#fire-grad>:nth-child(5){stop-color:var(--h0)}')
+  add('.l-fm,.l-fg{font-size:17.2px;letter-spacing:-.72px}.l-fg{filter:url(#fire-glow)}.l-fm text{transform-box:fill-box;transform-origin:0 100%;transform:scale(1,1.045)}.l-fm>g>g{animation:flick var(--fu) steps(3,end) var(--fd) infinite alternate}@keyframes flick{0%{transform:translate(0,0) rotate(.001deg)}50%{transform:translate(-2px,0) rotate(.001deg)}100%{transform:translate(1.5px,0) rotate(.001deg)}}')
+  add('.l-fm>g{animation:breathe 2.6s ease-in-out infinite alternate}@keyframes breathe{from{transform:translate(0,calc(.03*var(--u))) rotate(.001deg)}to{transform:translate(calc(.01*var(--v)),calc(-.04*var(--u))) rotate(.001deg)}}')
 
   // embers drift up and left on the wind
   const eb = box('.ember')
@@ -551,9 +619,9 @@ function buildFire(): string {
     const y = 900 - fireEnv(x) * (0.5 + 0.35 * hash(i, 2, 61))
     const dx = -40 - hash(i, 3, 61) * 110
     const dy = -150 - hash(i, 4, 61) * 170
-    eb.at(x, y, pick('•·˙∙•·', hash(i, 5, 61)), `--dx:${f1(dx)}px;--dy:${f1(dy)}px;animation-duration:${f1(4.5 + hash(i, 6, 61) * 4)}s;animation-delay:${f1(-hash(i, 7, 61) * 8)}s;font-size:${12 + Math.round(hash(i, 8, 61) * 8)}px`)
+    eb.raw(`<g><text x="${f1(x)}" y="${f1(y)}">${pick('•·˙∙•·', hash(i, 5, 61))}</text></g>`, `--dx:${f1(dx)}px;--dy:${f1(dy)}px;animation-duration:${f1(4.5 + hash(i, 6, 61) * 4)}s;animation-delay:${f1(-hash(i, 7, 61) * 8)}s;font-size:${12 + Math.round(hash(i, 8, 61) * 8)}px`)
   }
-  add('.ember{fill:var(--fe);filter:var(--gc)}.ember>text{animation:rise 6s ease-out infinite;opacity:0}@keyframes rise{0%{opacity:0;translate:0 0}12%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy)}}')
+  add('.ember{fill:var(--fe)}.ember>g>text{filter:var(--gc)}.ember>g{animation:rise 6s ease-out infinite;opacity:0}@keyframes rise{0%{opacity:0;transform:translate(0,0) rotate(.001deg)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(.001deg)}}')
 
   // smoke: grey scalloped puffs rising off the tallest tongues, turning to cloud
   const PUFF = [
@@ -563,13 +631,15 @@ function buildFire(): string {
   ]
   let smoke = '<g class="smoke">'
   PUFF.forEach(([x, y, dl], i) => {
-    smoke += '<use href="#cloud-b"/>'
-    add(`.smoke>:nth-child(${i + 1}){transform:translate(${x}px,${y}px);animation-delay:${-dl}s}`)
+    smoke += '<g><use href="#cloud-b"/></g>'
+    add(`.smoke>:nth-child(${i + 1})>use{animation-delay:${-dl}s}.smoke>:nth-child(${i + 1}){--px:${x}px;--py:${y}px;animation-delay:${-dl}s}`)
   })
   smoke += '</g>'
-  add('.smoke{fill:var(--sm)}.smoke>use{opacity:0;animation:puff 7.2s ease-out infinite;--ac:var(--sm);--acs:var(--sms)}@keyframes puff{0%{opacity:0;translate:0 0;scale:.5}20%{opacity:.85}100%{opacity:0;translate:-90px -170px;scale:1.25}}')
+  add('.smoke{fill:var(--sm)}.smoke>g{opacity:0;animation:puff 7.2s ease-out infinite;--ac:var(--sm);--acs:var(--sms);--ga:none}@keyframes puff{0%{opacity:0;transform:translate(calc(.5*var(--px)),calc(.5*var(--py))) rotate(.001deg)}20%{opacity:.85}100%{opacity:0;transform:translate(calc(1.25*var(--px) - 90px),calc(1.25*var(--py) - 170px)) rotate(.001deg)}}')
+  add('.smoke use{animation:billow 7.2s linear infinite}')
+  stepped('billow', 12, 8, out, (t) => `scale(${Math.round((0.5 + 0.75 * t) * 1000) / 1000})`)
 
-  return `<g class="fire"><rect class="fmr"/></g>${smoke}<g class="ember">${eb.html()}</g>`
+  return `<g class="fire">${glow}${mass}</g>${smoke}<g class="ember">${eb.html()}</g>`
 }
 
 // ------------------------------------------------------------------ seam
@@ -612,10 +682,15 @@ function buildRing(): string {
     const cyc = [...fam[g]]
     spans[k] += i % 3 === 2 ? ' ' : cyc[i % cyc.length]
   }
-  add('.ring{transform:translate(800px,64px)}.ring text{font-size:14px;font-weight:700;filter:var(--gr);animation:breath 9s ease-in-out infinite alternate}@keyframes breath{from{scale:.985}to{scale:1.015}}')
-  add('.ring tspan{animation:pulse 8s ease-in-out infinite}@keyframes pulse{0%,60%,100%{fill-opacity:.7}20%{fill-opacity:1}}')
-  ;['rw', 'ra', 'rf', 're'].forEach((v, i) => add(`.ring tspan:nth-child(${i + 1}){fill:var(--${v});animation-delay:${-8 + i * 2}s}`))
-  return '<g class="ring"><text><textPath href="#ring-path">' + spans.map(s => `<tspan>${esc(s)}</tspan>`).join('') + '</textPath></text></g>'
+  // the arcs rest at .7; four copies on top, each showing one arc, fade in turn
+  add('.ring{transform:translate(800px,64px)}.breath{animation:breath 9s linear infinite alternate}')
+  stepped('breath', 8, 5, inOut, (t) => `scale(${Math.round((0.985 + 0.03 * t) * 10000) / 10000})`)
+  add('.breath>text{font-size:14px;font-weight:700;filter:var(--gr)}.breath>:nth-child(1){fill-opacity:.7}')
+  add('.breath>:nth-child(n+2){--gr:var(--gr2);opacity:0;animation:pulse 8s ease-in-out infinite}@keyframes pulse{0%,60%,100%{opacity:0}20%{opacity:1}}')
+  const arc = ['rw', 'ra', 'rf', 're']
+  arc.forEach((v, i) => add(`.ring tspan:nth-child(${i + 1}){fill:var(--${v})}.breath>:nth-child(${i + 2}){animation-delay:${-8 + i * 2}s}.breath>:nth-child(${i + 2}) tspan:not(:nth-child(${i + 1})){fill:none}`))
+  const line = '<text><textPath href="#ring-path">' + spans.map(s => `<tspan>${esc(s)}</tspan>`).join('') + '</textPath></text>'
+  return `<g class="ring"><g class="breath">${line.repeat(5)}</g></g>`
 }
 
 // ------------------------------------------------------------------ build
@@ -637,20 +712,23 @@ export function fourElementsSvg(): string {
     `svg{${vars(LIGHT)}}` +
     `@media (prefers-color-scheme:dark){svg{${vars(DARK)}}}` +
     'text{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre}' +
-    `[class^=l-]{font-size:${FS}px}`
+    `[class^=l-]{font-size:${FS}px}` +
+    '.l-wv>g,.l-wf>g,.wline>g,.curl>g,.drip>g,.wind>g,.whirl>g,.cloud>g,.rock>g,.l-fm>g,.l-fm>g>g,.breath{will-change:transform}.ember>g,.smoke>g{will-change:transform,opacity}'
   const reduce = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 
+  // still parts first, so they stay one picture under everything that moves
   const body = [
     back,
+    seam,
+    earth.still,
     ring,
     air,
     water.drips,
-    water.mask,
+    water.body,
     water.lines,
     water.foam,
     water.curls,
-    earth,
-    seam,
+    earth.rocks,
     fire,
   ]
   const svg =
