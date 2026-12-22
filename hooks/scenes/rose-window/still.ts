@@ -20,6 +20,15 @@
 //    crawl over a 96 s loop (hours passing); dust motes drift inside the shafts.
 //  - event every 14 s: a cloud passes, beams and pools fade, glass darkens,
 //    then all return brighter. A sanctuary lamp swings now and then.
+//
+// Speed: only transform and opacity move, and nothing that moves sits inside a
+// mask or a clip. The browser then slides finished layers; any other motion
+// makes it redraw the picture on every frame. So the center fade is painted
+// into each shaft and the pools, the dust is cut to the shaft's shape and fades
+// in and out as it drifts, the glass darkens under a dark copy of itself,
+// glows are a still part plus a small pulsing one, and each candle rack's
+// flames cross-fade between two still shapes.
+//
 // Light: midday sun on warm limestone. Dark: moonlight, cool faint shafts,
 // candles are the warm light, gold glints at the far altar.
 // @ts-nocheck
@@ -90,6 +99,24 @@ const f1 = (v: number) => {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const DEG = 180 / Math.PI
+// ease-in-out, solved for x
+function ease(x: number): number {
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2
+    if (1.26 * m * (1 - m) ** 2 + 1.74 * m * m * (1 - m) + m ** 3 < x) lo = m
+    else hi = m
+  }
+  return 3 * lo * lo - 2 * lo ** 3
+}
+// how much light a passing cloud lets through, over the 14 s loop
+const CLOUD = [[0, 0.92], [26, 0.92], [36, 0.12], [50, 0.12], [62, 1], [76, 0.92], [100, 0.92]]
+function cloud(p: number): number {
+  const i = Math.max(1, CLOUD.findIndex(k => k[0] >= p))
+  const [a, b] = [CLOUD[i - 1], CLOUD[i]]
+  return a[1] + (b[1] - a[1]) * ease((p - a[0]) / (b[0] - a[0]))
+}
 const pa = (t: number) => Math.pow(Math.max(0, 1 - Math.abs(t)), 0.55) // pointed arch
 const vaultY = (X: number) => YS + RISE * pa(X / NW)
 
@@ -122,7 +149,7 @@ function put(g: Grid, name: string, c: number, r: number, ch: string) {
   if (cc < 0 || rr < 0 || cc >= g.cols || rr >= g.rows) return
   ;(g.layers[name] ||= Array(g.cols * g.rows).fill(' '))[rr * g.cols + cc] = ch
 }
-function emit(g: Grid, name: string, decl: string): string {
+function emit(g: Grid, name: string, decl: string, id = ''): string {
   const a = g.layers[name]
   if (!a) return ''
   let out = ''
@@ -138,7 +165,7 @@ function emit(g: Grid, name: string, decl: string): string {
     out += `<text x="${f1((g.c0 + s) * g.cw)}" y="${f1((g.r0 + r) * g.lh + g.bl)}">${esc(a.slice(r * g.cols + s, r * g.cols + e + 1).join(''))}</text>`
   }
   add(`.${g.pre}-${name}{${decl}}`)
-  return `<g class="${g.pre}-${name}">${out}</g>`
+  return `<g${id && ` id="${id}"`} class="${g.pre}-${name}">${out}</g>`
 }
 
 // ------------------------------------------------------------------ palette
@@ -855,10 +882,14 @@ function buildLight(): { defs: string; body: string } {
   add('#k-cf>:nth-child(odd){stop-color:#fff}#k-cf>:nth-child(2),#k-cf>:nth-child(4){stop-color:#aaa}#k-cf>:nth-child(3){stop-color:#777}.cfr{width:1600px;height:900px;fill:url(#k-cf)}')
 
   const skew = (cls: string, ox: number, oy: number, ly: number) =>
-    add(`.${cls}{transform-origin:${Math.round(ox)}px ${Math.round(oy)}px;animation:${cls} 96s ease-in-out infinite alternate}@keyframes ${cls}{to{transform:skewX(${f1(Math.atan(CRAWL / (ly - oy)) * DEG)}deg)}}`)
+    add(`.${cls}{transform-origin:${Math.round(ox)}px ${Math.round(oy)}px;will-change:transform;animation:${cls} 96s ease-in-out infinite alternate}@keyframes ${cls}{to{transform:skewX(${f1(Math.atan(CRAWL / (ly - oy)) * DEG)}deg)}}`)
   const outer = roseShaft(1.06)
-  defs += `<mask id="k-mask-r"><polygon class="mk" points="${ptsAttr(roseShaft(0.95))}"/></mask>`
-  let body = `<g class="sh-r"><polygon class="so" points="${ptsAttr(outer)}"/><polygon class="so" points="${ptsAttr(roseShaft(0.78))}"/><polygon class="sc" points="${ptsAttr(roseShaft(0.4))}"/><g class="mt-r"><rect class="da"/><rect class="db"/></g></g>`
+  const fade = (cls: string, x: string) => `<g class="cs"><g class="${cls}">${x}</g></g>`
+  let body = fade('sh-r', `<g class="shf"><polygon class="so" points="${ptsAttr(outer)}"/><polygon class="so" points="${ptsAttr(roseShaft(0.78))}"/><polygon class="sc" points="${ptsAttr(roseShaft(0.4))}"/></g>`)
+  // dust: two fields per tile size, each cut to the shaft, half a cycle apart
+  // plain polygons: as <use> copies the browser keeps redrawing them
+  const dust = ptsAttr(roseShaft(0.88).filter((_, i) => i % 3 === 0))
+  for (const d of ['da', 'da d2', 'db', 'db d2']) body += fade('sh-r', `<g class="${d}"><polygon points="${dust}"/></g>`)
   skew('sh-r', RX, RY, axis1[1])
   for (const j of [0, 1]) {
     const cs = lancetCols(1, 0, j)
@@ -872,12 +903,20 @@ function buildLight(): { defs: string; body: string } {
     defs += `<linearGradient id="k-sl-${j}" gradientUnits="userSpaceOnUse" x1="${Math.round(mx2 - ux * w2)}" y1="${Math.round(my2 - uy * w2)}" x2="${Math.round(mx2 + ux * w2)}" y2="${Math.round(my2 + uy * w2)}">${cols.map((_, i) => `<stop offset="${f1(i / 3)}"/>`).join('')}</linearGradient>`
     cols.forEach((c, i) => add(`#k-sl-${j}>:nth-child(${i + 1}){stop-color:var(--b${c})}`))
     add(`.sl${j}{fill:url(#k-sl-${j})}`)
-    body += `<g class="sh-${j}"><polygon class="so sl${j}" points="${ptsAttr(lancetShaftR(j, 1.12))}"/><polygon class="so sl${j}" points="${ptsAttr(lancetShaftR(j, 0.8))}"/><polygon class="sc" points="${ptsAttr(lancetShaftR(j, 0.38))}"/></g>`
+    body += fade(`sh-${j}`, `<g class="shf"><polygon class="so sl${j}" points="${ptsAttr(lancetShaftR(j, 1.12))}"/><polygon class="so sl${j}" points="${ptsAttr(lancetShaftR(j, 0.8))}"/><polygon class="sc" points="${ptsAttr(lancetShaftR(j, 0.38))}"/></g>`)
     skew(`sh-${j}`, c0[0], c0[1], c1[1])
   }
   add('.so{fill:url(#k-sr);opacity:.36}.sc{fill:var(--b6);opacity:.42}.lo{opacity:.5}.lc{fill:var(--b6);opacity:.45}.b1{fill:var(--b1)}.b2{fill:var(--b2)}.b3{fill:var(--b3)}.b4{fill:var(--b4)}.b5{fill:var(--b5)}')
-  add('.shf{opacity:var(--bmo);animation:brt 7s ease-in-out infinite alternate}@keyframes brt{from{opacity:calc(var(--bmo)*.75)}to{opacity:var(--bmo)}}.mk{fill:#fff;opacity:.85}.mt-r{mask:url(#k-mask-r)}')
-  add('.da,.db{x:-500px;y:-600px;width:2600px;height:1800px;opacity:var(--duo)}.da{fill:url(#k-dust-a);animation:dua 40s linear infinite}.db{fill:url(#k-dust-b);animation:dub 75s linear infinite}@keyframes dua{to{translate:70px 160px}}@keyframes dub{to{translate:-130px 150px}}')
+  add('.shf{opacity:var(--bmo);mask:url(#k-cmask)}')
+  // the beams' slow 14 s breath times the cloud, as one opacity
+  const kf: string[] = []
+  for (let k = 0; k <= 28; k++) {
+    const p = Math.round((k / 28) * 1000) / 10
+    kf.push(`${p}%{opacity:${Math.round((0.75 + 0.25 * ease(p < 50 ? p / 50 : 2 - p / 50)) * cloud(p) * 100) / 100}}`)
+  }
+  add(`.cs{animation:cs 14s linear infinite}@keyframes cs{${kf.join('')}}`)
+  add('.da,.db{will-change:transform,opacity}.da{fill:url(#k-dust-a);animation:dua 20s linear infinite}.db{fill:url(#k-dust-b);animation:dub 37.5s linear infinite}.da>*,.db>*{mask:url(#k-cmask);opacity:calc(var(--duo)*var(--bmo)*.85)}.d2{opacity:0}.da.d2{animation-delay:-10s}.db.d2{animation-delay:-18.75s}')
+  add('@keyframes dua{0%{opacity:0;transform:translate(-17.5px,-40px) rotate(.001deg)}50%{opacity:1}100%{opacity:0;transform:translate(17.5px,40px) rotate(.001deg)}}@keyframes dub{0%{opacity:0;transform:translate(32.5px,-37.5px) rotate(.001deg)}50%{opacity:1}100%{opacity:0;transform:translate(-32.5px,37.5px) rotate(.001deg)}}')
 
   // pools: per-cell sun trace onto floor, pews, the far wall; shaft-lit stone faces
   const q = mkGrid('q', 12, 0, 380, W, H)
@@ -925,22 +964,24 @@ function buildLight(): { defs: string; body: string } {
   }
   let pools = ''
   for (let i = 1; i <= 6; i++) pools += emit(q, 'q' + i, `fill:var(--p${i})`)
-  add(`.q{font-size:12px;opacity:var(--plo);animation:crw 96s ease-in-out infinite alternate}@keyframes crw{to{translate:${CRAWL}px 0}}`)
-  body = `<g class="cld"><g class="shf">${body}</g><g class="q">${pools}</g></g>`
-  add('.cld{mask:url(#k-cmask);animation:cld 14s ease-in-out infinite}@keyframes cld{0%,26%{opacity:.92}36%,50%{opacity:.12}62%{opacity:1}76%,100%{opacity:.92}}')
+  add(`.q{font-size:12px;will-change:transform;animation:crw 96s ease-in-out infinite alternate}.qo{opacity:var(--plo);mask:url(#k-cmask)}@keyframes crw{from{transform:translate(0,0) rotate(.001deg)}to{transform:translate(${CRAWL}px,0) rotate(.001deg)}}`)
+  body += `<g class="cld"><g class="q"><g class="qo">${pools}</g></g></g>`
+  add(`.cld{animation:cld 14s ease-in-out infinite}@keyframes cld{${CLOUD.map(([p, o]) => `${p}%{opacity:${o}}`).join('')}}`)
   return { defs, body }
 }
 
 // ------------------------------------------------------------------ candles
 // a wrought-iron votive stand: centre post on a splayed tripod, three tiered
 // rails, tapers of mixed heights and red glass cups, flames with halos
-function rack(id: string, cx: number, base: number, seed: number): string {
+function rack(id: string, cx: number, base: number, seed: number): { still: string; live: string } {
   const g = mkGrid(id, 10, cx - 100, base - 140, cx + 100, base + 40)
   const cw = g.cw
   const lh = g.lh
   const cc = Math.round(cx / cw)
   const rb = Math.round(base / lh)
-  let flames = ''
+  // flames flicker in four rhythms
+  const halos = ['', '', '', '']
+  const flames = ['', '', '', '']
   for (let rr = rb - 12; rr <= rb + 1; rr++) put(g, 'ir', cc, rr, '┃')
   put(g, 'ir', cc, rb - 13, '♦')
   for (let i = 1; i <= 3; i++) {
@@ -975,20 +1016,27 @@ function rack(id: string, cx: number, base: number, seed: number): string {
         const fx = (c + 0.5) * cw
         const fy = (top - 0.5) * lh + 2
         const k = n++ % 4
-        flames += `<circle class="fh f${k}" cx="${f1(fx)}" cy="${f1(fy - 3)}" r="9"/><text class="fl f${k}" x="${f1(fx - 2.6)}" y="${f1(fy)}">♦</text>`
+        halos[k] += `<circle cx="${Math.round(fx)}" cy="${Math.round(fy - 3)}" r="9"/>`
+        flames[k] += `<text x="${f1(fx - 2.6)}" y="${f1(fy)}">♦</text>`
       }
     }
   }
-  return `<ellipse class="cg" cx="${cx}" cy="${base - 50}" rx="200" ry="140"/><g class="rk">${emit(g, 'ir', 'fill:var(--rk)')}${emit(g, 'vc', 'fill:var(--vc)')}${emit(g, 'wx', 'fill:var(--wx)')}</g><g class="fls">${flames}</g>`
+  const glow = (c: string) => `<ellipse class="${c}" cx="${cx}" cy="${base - 50}" rx="200" ry="140"/>`
+  return {
+    still: `${glow('cg')}<g class="rk">${emit(g, 'ir', 'fill:var(--rk)')}${emit(g, 'vc', 'fill:var(--vc)')}${emit(g, 'wx', 'fill:var(--wx)')}</g><g class="fh">${halos.map((h, k) => `<g id="${id}h${k}">${h}</g>`).join('')}</g>`,
+    live: glow('cg cg2') + flames.map((t, k) => `<g class="fl f${k}"><use class="fh2" href="#${id}h${k}"/><g id="${id}f${k}">${t}</g></g><g class="fl fb f${k}"><use href="#${id}f${k}"/></g>`).join(''),
+  }
 }
-function buildCandles(): { defs: string; body: string } {
+function buildCandles(): { defs: string; still: string; live: string } {
   const defs = '<radialGradient id="k-cg"><stop/><stop offset=".4"/><stop offset="1"/></radialGradient><radialGradient id="k-fh"><stop/><stop offset="1"/></radialGradient>'
   add('#k-cg>:nth-child(1){stop-color:var(--gw);stop-opacity:.9}#k-cg>:nth-child(2){stop-color:var(--gw);stop-opacity:.35}#k-cg>:nth-child(3){stop-color:var(--gw);stop-opacity:0}#k-fh>:nth-child(1){stop-color:var(--fa);stop-opacity:.85}#k-fh>:nth-child(2){stop-color:var(--fa);stop-opacity:0}')
-  add('.cg{fill:url(#k-cg);opacity:var(--gwo);animation:cgl 3.1s ease-in-out infinite alternate}@keyframes cgl{to{opacity:calc(var(--gwo)*.8)}}')
-  add('.rk{font-size:10px}.fh{fill:url(#k-fh);animation:fhp 1.3s ease-in-out infinite}@keyframes fhp{0%,100%{opacity:.9}40%{opacity:.6}}')
-  add('.fls text{font-size:8px;fill:var(--fa)}.fl{transform-box:fill-box;transform-origin:50% 90%;animation:fk 1.3s ease-in-out infinite}.f1{animation-duration:1.1s;animation-delay:-.4s}.f2{animation-duration:1.6s;animation-delay:-.9s}.fls text.f2{fill:var(--fc)}.f3{animation-duration:.95s;animation-delay:-.2s}')
-  add('@keyframes fk{0%,100%{opacity:1;scale:1 1}30%{opacity:.78;scale:.85 1.18}60%{opacity:.95;scale:1.08 .9}}')
-  return { defs, body: rack('ca', 138, 790, 81) + rack('cb', 1464, 788, 82) }
+  // the glow: four fifths of it stays, the rest pulses on top
+  add('.cg{fill:url(#k-cg);opacity:calc(var(--gwo)*.8)}.cg2,.lg2{fill-opacity:calc(var(--gwo)*.25);opacity:1;animation:cgl 3.1s ease-in-out infinite alternate}@keyframes cgl{to{opacity:0}}')
+  add('.rk{font-size:10px}.fh{fill:url(#k-fh);opacity:.6}.fh2{fill:url(#k-fh);opacity:.5}')
+  add('.fl{font-size:8px;fill:var(--fa);animation:fk 1.3s ease-in-out infinite}.fl text{transform-box:fill-box;transform-origin:50% 90%;scale:var(--fs,1 1)}.fb{--fs:.85 1.18;opacity:0;animation-name:fkb}.f1{animation-duration:1.1s;animation-delay:-.4s}.f2{animation-duration:1.6s;animation-delay:-.9s;fill:var(--fc)}.f3{animation-duration:.95s;animation-delay:-.2s}')
+  add('@keyframes fk{0%,100%{opacity:1}30%{opacity:0}60%{opacity:.9}}@keyframes fkb{0%,60%,100%{opacity:0}30%{opacity:.8}}')
+  const [a, b] = [rack('ca', 138, 790, 81), rack('cb', 1464, 788, 82)]
+  return { defs, still: a.still + b.still, live: a.live + b.live }
 }
 
 // ------------------------------------------------------------------ hanging lamps
@@ -1008,20 +1056,23 @@ function lamp(x: number, len: number, cls: string, big: boolean): string {
   let s = ''
   rows.forEach(([role, t, off], i) => (s += `<text class="${role === 'gw' ? 'lmr' : 'lmb'}" x="${f1(x - 2 * cw + off * cw)}" y="${f1(y + (i + 1) * fsl * 0.92)}">${t}</text>`))
   s += `<text class="lmf" x="${f1(x - 0.5 * cw)}" y="${f1(y + fsl * 1.88)}">♦</text>`
-  add(`.${cls}{font-size:${fsl}px;transform-origin:${x}px 0px;animation:lsw 6.4s ease-in-out infinite alternate}.${cls}>g{transform-origin:${x}px 0px}`)
-  return `<g class="${cls}"><g class="${big ? 'swg' : ''}"><circle class="lgl" cx="${x}" cy="${f1(y + fsl * 1.6)}" r="${big ? 46 : 36}"/><g class="${cls}c">${b.html()}</g>${s}</g></g>`
+  add(`.${cls}{font-size:${fsl}px;transform-origin:${x}px 0px;will-change:transform;animation:lsw 6.4s ease-in-out infinite alternate}.${cls}>g{transform-origin:${x}px 0px}`)
+  const glow = (c: string) => `<circle class="${c}" cx="${x}" cy="${f1(y + fsl * 1.6)}" r="${big ? 46 : 36}"/>`
+  return `<g class="${cls}"><g class="${big ? 'swg' : ''}">${glow('lgl')}<g class="${cls}c">${b.html()}</g>${s}${glow('lgl lg2')}</g></g>`
 }
 function buildLamps(): { defs: string; body: string } {
   const defs = '<radialGradient id="k-lg"><stop/><stop offset="1"/></radialGradient>'
   add('#k-lg>:nth-child(1){stop-color:#ff6a3a;stop-opacity:.55}#k-lg>:nth-child(2){stop-color:#ff6a3a;stop-opacity:0}')
-  add('.lgl{fill:url(#k-lg);animation:cgl 2.3s ease-in-out infinite alternate}.lmb{fill:var(--ch)}.lmr{fill:#c8323a}.lmf{fill:#ff5a3a;font-size:9px}.lp1c,.lp2c{fill:var(--ch)}')
-  add('@keyframes lsw{from{rotate:-1.2deg}to{rotate:1.2deg}}.swg{animation:swg 23s ease-in-out infinite}@keyframes swg{0%,52%,100%{rotate:0deg}56%{rotate:9deg}61%{rotate:-7deg}66%{rotate:5deg}71%{rotate:-3deg}76%{rotate:1.5deg}81%{rotate:0deg}}')
+  add('.lgl{fill:url(#k-lg)}.lgl:not(.lg2){opacity:calc(var(--gwo)*.8)}.lg2{fill-opacity:calc(1 - var(--gwo)*.5);animation-duration:2.3s}.lmb{fill:var(--ch)}.lmr{fill:#c8323a}.lmf{fill:#ff5a3a;font-size:9px}.lp1c,.lp2c{fill:var(--ch)}')
+  add('@keyframes lsw{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}.swg{will-change:transform;animation:swg 23s ease-in-out infinite}@keyframes swg{0%,52%,100%{transform:rotate(0deg)}56%{transform:rotate(9deg)}61%{transform:rotate(-7deg)}66%{transform:rotate(5deg)}71%{transform:rotate(-3deg)}76%{transform:rotate(1.5deg)}81%{transform:rotate(0deg)}}')
   return { defs, body: lamp(560, 186, 'lp1', true) + lamp(1046, 150, 'lp2', false) }
 }
 
 // ------------------------------------------------------------------ sparkles and glints
 function buildSparkles(): string {
-  let s = ''
+  // four rhythms, each one layer over the rose and one at the altar
+  const s = ['', '', '', '']
+  const g = ['', '', '', '']
   let n = 0
   for (let i = 0; n < 14 && i < 400; i++) {
     const a = hash(i, 1, 95) * 360
@@ -1030,17 +1081,17 @@ function buildSparkles(): string {
     const y = RY - rho * RR * Math.cos(a / DEG)
     const reg = roseAt(x, y)
     if (!reg || reg.kind !== 'glass' || x < 4 || y < 4) continue
-    s += `<text class="t${n % 4}" x="${f1(x)}" y="${f1(y)}">▪</text>`
+    s[n % 4] += `<text x="${f1(x)}" y="${f1(y)}">▪</text>`
     n++
   }
   // gold glints on the far altar
   const gl = [[-60, -200], [-22, -150], [0, -120], [24, -152], [58, -200], [0, -205], [-90, -205], [92, -205]]
   gl.forEach(([X, Y], i) => {
     const [x, y] = proj(X, Y, ZEND)
-    s += `<text class="t${i % 4} gg" x="${f1(x - 2)}" y="${f1(y)}">${i % 3 ? '·' : '▪'}</text>`
+    g[i % 4] += `<text x="${f1(x - 2)}" y="${f1(y)}">${i % 3 ? '·' : '▪'}</text>`
   })
-  add('.spk{font-size:9px;fill:#fffbe8}.gg{fill:var(--gd);font-size:11px}.spk text{opacity:0;animation:tw 5s ease-in-out infinite}.t1{animation-delay:-1.3s!important}.t2{animation-delay:-2.6s!important;animation-duration:6.5s!important}.t3{animation-delay:-3.9s!important;animation-duration:4.2s!important}@keyframes tw{0%,100%{opacity:0}45%{opacity:.95}60%{opacity:.2}}')
-  return `<g class="spk">${s}</g>`
+  add('.spk{font-size:9px;fill:#fffbe8}.gg{fill:var(--gd);font-size:11px}.spk>g{opacity:0;animation:tw 5s ease-in-out infinite}.t1{animation-delay:-1.3s!important}.t2{animation-delay:-2.6s!important;animation-duration:6.5s!important}.t3{animation-delay:-3.9s!important;animation-duration:4.2s!important}@keyframes tw{0%,100%{opacity:0}45%{opacity:.95}60%{opacity:.2}}')
+  return `<g class="spk">${s.map((t, i) => `<g class="t${i}">${t}</g>`).join('')}${g.map((t, i) => `<g class="gg t${i}">${t}</g>`).join('')}</g>`
 }
 
 // ------------------------------------------------------------------ build
@@ -1054,10 +1105,13 @@ export function roseWindowSvg(): string {
   const candles = buildCandles()
   const lamps = buildLamps()
 
-  const L = (g: Grid, names: [string, string][]) => `<g class="${g.pre}">` + names.map(([n, d]) => emit(g, n, d)).join('') + '</g>'
+  const L = (g: Grid, names: [string, string][]) => `<g class="${g.pre}">` + names.map(([n, d]) => emit(g, n, d, n === 'gl' ? `k-${g.pre}` : '')).join('') + '</g>'
   add('.a{font-size:15px}.r,.f{font-size:10px}')
-  const gfill = 'fill:url(#k-glass);animation:glc 14s ease-in-out infinite'
-  add('@keyframes glc{0%,26%{opacity:1}36%,50%{opacity:.55}62%,100%{opacity:1}}')
+  const gfill = 'fill:var(--gf,url(#k-glass))'
+  // the cloud: a dark copy of the glass comes up over it. The nave's copy has
+  // the haze painted in, because it lies above the haze
+  add('.ve{--gf:var(--wb);opacity:0;animation:glc 14s ease-in-out infinite}.ve>.a{--gf:url(#k-dk)}.dk{width:1600px;height:900px;fill:var(--wb)}@keyframes glc{0%,26%{opacity:0}36%,50%{opacity:.45}62%,100%{opacity:0}}')
+  const veil = '<g class="ve">' + ['a', 'r', 'f'].map(n => `<use class="${n}" href="#k-${n}"/>`).join('') + '</g>'
   const v = (n: string) => `fill:var(--${n})`
   const dg = (n: string) => `fill:url(#k-v-${n})`
   const naveSvg = L(nave, [['vt', dg('vt')], ['sh', v('sh')], ['aw', v('aw')], ['sd', dg('sd')], ['sm', dg('sm')], ['sl', dg('sd')], ['sk', dg('sk')], ['ap', v('ap')], ['fl', dg('fl')], ['pw', v('pw')], ['pt', v('pt')], ['wb', v('wb')], ['gl', gfill]])
@@ -1070,6 +1124,7 @@ export function roseWindowSvg(): string {
     '<radialGradient id="k-halo"><stop/><stop offset=".7"/><stop offset="1"/></radialGradient>' +
     ['sk', 'sm', 'sd', 'vt', 'fl', 'bg'].map(n => `<radialGradient id="k-v-${n}" gradientUnits="userSpaceOnUse" cx="800" cy="470" r="860"><stop/><stop offset=".36"/><stop offset="1"/></radialGradient>`).join('') +
     '<linearGradient id="k-rib" x2="0" y2="1"><stop/><stop offset=".42"/><stop offset="1"/></linearGradient>' +
+    `<pattern id="k-dk" width="${W}" height="${H}" patternUnits="userSpaceOnUse"><rect class="dk"/><rect class="hz"/></pattern>` +
     glass + light.defs + candles.defs + lamps.defs
   add('#k-haze>:nth-child(1){stop-color:var(--hz);stop-opacity:var(--hzo)}#k-haze>:nth-child(2){stop-color:var(--hz);stop-opacity:calc(var(--hzo)*.55)}#k-haze>:nth-child(3){stop-color:var(--hz);stop-opacity:0}')
   add('.hz{x:300px;y:60px;width:1000px;height:860px;fill:url(#k-haze)}')
@@ -1095,8 +1150,10 @@ export function roseWindowSvg(): string {
     light.body,
     roseSvg,
     lanSvg,
+    candles.still,
+    veil,
     buildSparkles(),
-    candles.body,
+    candles.live,
     lamps.body,
   ]
   const svg =
