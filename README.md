@@ -33,6 +33,18 @@ The themes draw in the Claude desktop app. A terminal session shows nothing: ter
 
 Keep one theme plugin enabled at a time. A session shows one theme, so another theme plugin can clear this one's, or this one can replace another's.
 
+## Update
+
+New versions do not arrive on their own: Claude Code leaves auto-update off for plugins from outside Anthropic. To get the latest one, run this in a terminal, then quit and reopen the app:
+
+```
+claude plugin update kage-themes@kage-themes
+```
+
+If you limited the install to one project, run it in that project's folder and add `--scope project` (or `--scope local`). `claude plugin list` shows which version and scope you have. No `claude` command yet? [Install Claude Code](https://code.claude.com/docs/en/setup) first.
+
+To get new versions automatically, open `/plugin` in a terminal session of Claude Code, go to **Marketplaces**, select **kage-themes** and turn on auto-update. They then download in the background and load the next time you start Claude Code.
+
 ## Commands
 
 - `/kage-themes` shows a card with every theme, each with Apply, This session and Preview buttons. A preview lasts 20 seconds, then the session goes back to its own theme.
