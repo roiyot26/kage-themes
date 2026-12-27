@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2GOzPZXNoeoD02OmiLNu9tWphy+aMflNoCSIqkRloS0='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2GOzPZXNoeoD02OmiLNu9tWphy+aMflNoCSIqkRloS0='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preload" as="image" imagesrcset="assets/shots/in-the-app-gargoyle-1000.webp 1000w, assets/shots/in-the-app-gargoyle.webp 2000w" imagesizes="(min-width: 1060px) 1000px, calc(100vw - 32px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
@@ -58,7 +58,7 @@
     <div class="sm-body">
     <div class="sm-frame">
       <img class="sm-still" src="thumbs/kage-sumi-dark.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Kage Sumi, by night: A 41-second ninja run through a moonlit ASCII forest: flips, shuriken, a wall-run, a smoke teleport. Washi paper by day, ink by night.">
-      <img class="sm-live" alt="" aria-hidden="true" hidden>
+      <div class="sm-live scene" aria-hidden="true" hidden></div>
     </div>
     <div class="sm-side">
     <div class="sm-bar">
@@ -73,7 +73,7 @@
     <div class="toolbar">
       <label class="vh" for="q">Search the themes</label>
       <input id="q" class="search" type="search" placeholder="Search 34 themes, by name or what is in them" autocomplete="off">
-      <div class="filters" role="group" aria-label="Show"><button type="button" class="filter" data-filter="all" aria-pressed="true">All<span class="count">34</span></button><button type="button" class="filter" data-filter="blocks" aria-pressed="false">Blocks<span class="count">29</span></button><button type="button" class="filter" data-filter="box" aria-pressed="false">Box lines<span class="count">23</span></button><button type="button" class="filter" data-filter="ascii" aria-pressed="false">ASCII<span class="count">11</span></button><button type="button" class="filter" data-filter="still" aria-pressed="false">Still<span class="count">4</span></button></div>
+      <div class="filters" role="group" aria-label="Show"><button type="button" class="filter" data-filter="all" aria-pressed="true">All<span class="count">34</span></button><button type="button" class="filter" data-filter="blocks" aria-pressed="false">Blocks<span class="count">29</span></button><button type="button" class="filter" data-filter="box" aria-pressed="false">Box lines<span class="count">22</span></button><button type="button" class="filter" data-filter="ascii" aria-pressed="false">ASCII<span class="count">11</span></button><button type="button" class="filter" data-filter="still" aria-pressed="false">Still<span class="count">4</span></button></div>
     </div>
     <p class="shown" aria-live="polite"></p>
     <ul class="grid">
@@ -230,7 +230,7 @@
           </div>
         </div>
       </li>
-      <li class="card" id="theme-hyperspace" data-id="hyperspace" data-no="11" data-title="Hyperspace" data-blurb="Mid-jump through streaking stars by night; arrived over a twin-sun desert by day." data-families="blocks box other" data-search="hyperspace hyperspace mid-jump through streaking stars by night; arrived over a twin-sun desert by day. blocks+box+other" data-drawn="drawn in blocks, box lines and symbols" data-chips="█─━·▅▁▄">
+      <li class="card" id="theme-hyperspace" data-id="hyperspace" data-no="11" data-title="Hyperspace" data-blurb="Mid-jump through streaking stars by night; arrived over a twin-sun desert by day." data-families="blocks other" data-search="hyperspace hyperspace mid-jump through streaking stars by night; arrived over a twin-sun desert by day. blocks+other" data-drawn="drawn in blocks and symbols" data-chips="█─▅▁▄━▇">
         <button type="button" class="thumb" aria-label="Preview Hyperspace, moving">
           <img src="thumbs/hyperspace-dark-640.webp" srcset="thumbs/hyperspace-dark-640.webp 640w, thumbs/hyperspace-dark.webp 1280w" sizes="(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw" width="1280" height="720" loading="lazy" decoding="async" alt="Hyperspace, by night: Mid-jump through streaking stars by night; arrived over a twin-sun desert by day.">
         </button>
@@ -290,7 +290,7 @@
           </div>
         </div>
       </li>
-      <li class="card" id="theme-four-elements" data-id="four-elements" data-no="15" data-title="Four Elements" data-blurb="Water, earth, fire and air, each moving its own way." data-families="blocks other ascii" data-search="four elements four-elements water, earth, fire and air, each moving its own way. blocks+other+ascii" data-drawn="drawn in blocks, symbols and ASCII" data-chips="█~≈▄▀▖▓">
+      <li class="card" id="theme-four-elements" data-id="four-elements" data-no="15" data-title="Four Elements" data-blurb="Water, earth, fire and air, each moving its own way." data-families="blocks other ascii" data-search="four elements four-elements water, earth, fire and air, each moving its own way. blocks+other+ascii" data-drawn="drawn in blocks, symbols and ASCII" data-chips="█~≈▄▐▪ʌ">
         <button type="button" class="thumb" aria-label="Preview Four Elements, moving">
           <img src="thumbs/four-elements-dark-640.webp" srcset="thumbs/four-elements-dark-640.webp 640w, thumbs/four-elements-dark.webp 1280w" sizes="(min-width: 1060px) 400px, (min-width: 720px) 50vw, 100vw" width="1280" height="720" loading="lazy" decoding="async" alt="Four Elements, by night: Water, earth, fire and air, each moving its own way.">
         </button>
@@ -1113,7 +1113,7 @@
     <div class="rolled" id="rolled" hidden>
       <div class="rl-frame">
         <img class="rl-still" width="1280" height="720" alt="">
-        <img class="rl-live" alt="" aria-hidden="true" hidden>
+        <div class="rl-live scene" aria-hidden="true" hidden></div>
       </div>
       <div class="rl-text">
         <h3 class="rl-title"></h3>
@@ -1164,7 +1164,7 @@
 </dialog>
 
 <dialog class="sheet-dlg" aria-labelledby="dlg-title">
-  <div class="dlg-media"><img class="dlg-img" alt=""></div>
+  <div class="dlg-media"><img class="dlg-img" alt=""><div class="dlg-live scene" aria-hidden="true" hidden></div></div>
   <div class="dlg-body">
     <div class="dlg-head">
       <div>

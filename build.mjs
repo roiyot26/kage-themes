@@ -452,9 +452,9 @@ function previewCrop(png, background) {
 /**
  * The page's Content-Security-Policy, as a meta tag in place of <!--CSP-->. Every inline script that runs gets its
  * sha256 hash, computed here from the page as written, so a change to the script can never drift from the policy;
- * JSON data blocks do not run and need none. The page has no inline styles: style-src stays 'self'. Scenes and
- * thumbnails are images (img-src covers the blob: copies used under reduced motion); the only other host is the
- * GitHub API for the star count.
+ * JSON data blocks do not run and need none. The page has no inline styles: style-src stays 'self', and site.js
+ * attaches a scene's styles as a sheet, which that allows. Scenes are fetched from the site itself; the only other
+ * host is the GitHub API for the star count.
  */
 function withCsp(html) {
   const hashes = []
@@ -468,7 +468,7 @@ function withCsp(html) {
     `script-src 'self' ${hashes.join(' ')}`.trim(),
     "style-src 'self'",
     "font-src 'self'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data:",
     "connect-src 'self' https://api.github.com",
     "object-src 'none'",
     "base-uri 'none'",
@@ -751,7 +751,7 @@ ${terminal ? `      <a href="#terminal">Terminal</a>
     <div class="sm-body">
     <div class="sm-frame">
       <img class="sm-still" src="thumbs/${esc(sample[0].id)}-dark.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${esc(sample[0].title)}, by night: ${esc(sample[0].blurb)}">
-      <img class="sm-live" alt="" aria-hidden="true" hidden>
+      <div class="sm-live scene" aria-hidden="true" hidden></div>
     </div>
     <div class="sm-side">
     <div class="sm-bar">
@@ -862,7 +862,7 @@ ${terminal ? `
     <div class="rolled" id="rolled" hidden>
       <div class="rl-frame">
         <img class="rl-still" width="1280" height="720" alt="">
-        <img class="rl-live" alt="" aria-hidden="true" hidden>
+        <div class="rl-live scene" aria-hidden="true" hidden></div>
       </div>
       <div class="rl-text">
         <h3 class="rl-title"></h3>
@@ -913,7 +913,7 @@ ${terminal ? `
 </dialog>
 
 <dialog class="sheet-dlg" aria-labelledby="dlg-title">
-  <div class="dlg-media"><img class="dlg-img" alt=""></div>
+  <div class="dlg-media"><img class="dlg-img" alt=""><div class="dlg-live scene" aria-hidden="true" hidden></div></div>
   <div class="dlg-body">
     <div class="dlg-head">
       <div>

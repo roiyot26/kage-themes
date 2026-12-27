@@ -17,27 +17,51 @@
   // Night first: day only when someone picks it here (the choice is remembered).
   const pageMode = () => (root.dataset.theme === 'light' ? 'light' : 'dark')
 
-  // Chrome does not reliably pass reduced motion into an SVG shown as an image, so under it a scene is fetched and
-  // shown as a copy with every animation switched off.
-  const stills = new Map()
-  function sceneUrl(id, mode) {
-    const url = `scenes/${id}-${mode}.svg`
-    if (!reduce.matches) return Promise.resolve(url)
+  // A scene plays as a live drawing in its own shadow tree, not as an <img>: only there does the browser move its layers
+  // on the graphics chip, which is what lets it hold 60 frames a second. Its styles are attached as a sheet, so the
+  // page's policy needs no inline styles. Under reduced motion it is shown with every animation switched off.
+  const scenes = new Map()
+  function sceneText(id, mode) {
     const key = `${id}-${mode}`
-    if (!stills.has(key)) {
-      stills.set(
+    if (!scenes.has(key)) {
+      scenes.set(
         key,
-        fetch(url)
+        fetch(`scenes/${key}.svg`)
           .then(r => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-          .then(svg => {
-            const at = svg.lastIndexOf('</style>')
-            const still = at < 0 ? svg : `${svg.slice(0, at)}*{animation:none!important}${svg.slice(at)}`
-            return URL.createObjectURL(new Blob([still], { type: 'image/svg+xml' }))
-          })
-          .catch(() => url),
+          .catch(() => {
+            scenes.delete(key)
+            return ''
+          }),
       )
     }
-    return stills.get(key)
+    return scenes.get(key)
+  }
+  function stop(box) {
+    box.hidden = true
+    box.toggleAttribute('data-on', false)
+    if (box.shadowRoot) {
+      box.shadowRoot.replaceChildren()
+      box.shadowRoot.adoptedStyleSheets = []
+    }
+  }
+  /** Puts a scene in its box; a scene that did not load leaves the still beneath in view. */
+  function play(box, text) {
+    stop(box)
+    const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
+    if (svg.localName !== 'svg') return
+    let css = ':host{all:initial}svg{display:block;width:100%;height:100%}'
+    for (const s of $$('style', svg)) {
+      css += s.textContent
+      s.replaceWith('')
+    }
+    if (reduce.matches) css += '*{animation:none!important}'
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(css)
+    const tree = box.shadowRoot || box.attachShadow({ mode: 'open' })
+    tree.adoptedStyleSheets = [sheet]
+    tree.append(document.importNode(svg, true))
+    box.toggleAttribute('data-on', true)
+    box.hidden = false
   }
 
   function press(group, mode) {
@@ -228,16 +252,11 @@
     }
     const want = smSeen && !dialogOpen && !rollLive && !document.hidden
     const mine = ++smTicket
-    if (want && (force || !smLive.getAttribute('src'))) {
-      smLive.hidden = true
-      const src = await sceneUrl(id, smMode)
-      if (mine !== smTicket) return
-      smLive.onload = () => { if (mine === smTicket) smLive.hidden = false }
-      smLive.src = src
-    } else if (!want && smLive.getAttribute('src')) {
-      smLive.hidden = true
-      smLive.removeAttribute('src')
-    }
+    if (want && (force || !smLive.hasAttribute('data-on'))) {
+      stop(smLive)
+      const text = await sceneText(id, smMode)
+      if (mine === smTicket) play(smLive, text)
+    } else if (!want) stop(smLive)
   }
   function smShow(tab) {
     smTab = tab
@@ -285,16 +304,11 @@
     const mine = ++rlTicket
     rollLive = want
     smSync() // the sampler rests while this one plays, and wakes when it stops
-    if (want && (force || !rlLive.getAttribute('src'))) {
-      rlLive.hidden = true
-      const src = await sceneUrl(id, rlMode)
-      if (mine !== rlTicket) return
-      rlLive.onload = () => { if (mine === rlTicket) rlLive.hidden = false }
-      rlLive.src = src
-    } else if (!want && rlLive.getAttribute('src')) {
-      rlLive.hidden = true
-      rlLive.removeAttribute('src')
-    }
+    if (want && (force || !rlLive.hasAttribute('data-on'))) {
+      stop(rlLive)
+      const text = await sceneText(id, rlMode)
+      if (mine === rlTicket) play(rlLive, text)
+    } else if (!want) stop(rlLive)
   }
   function roll() {
     const pool = cards.filter(c => c !== rlCard)
@@ -330,6 +344,7 @@
 
   const dlg = $('.sheet-dlg')
   const dImg = $('.dlg-img', dlg)
+  const dLive = $('.dlg-live', dlg)
   const dDn = $('.dlg-dn', dlg)
   const dCmd = $('.dlg-cmd', dlg)
   const dCmdCopy = $('.dlg-cmd-copy', dlg)
@@ -359,7 +374,7 @@
     dCmdCopy.dataset.copy = `/kage-themes ${id}`
     dCmdCopy.setAttribute('aria-label', `Copy /kage-themes ${id}`)
     if (dlg.dataset.kind === 'preview') setDialogMode(card.dataset.mode || pageMode())
-    else { dTicket++; dImg.removeAttribute('src') }
+    else { dTicket++; stop(dLive); dImg.removeAttribute('src') }
   }
   async function setDialogMode(mode) {
     const { id, title, blurb } = current.dataset
@@ -367,8 +382,10 @@
     press(dDn, mode)
     dImg.dataset.mode = mode
     dImg.alt = `${title}, ${byDay(mode)}, ${current.hasAttribute('data-held') ? 'still' : 'moving'}: ${blurb}`
-    const src = await sceneUrl(id, mode)
-    if (mine === dTicket && dlg.open && dlg.dataset.kind === 'preview') dImg.src = src
+    stop(dLive)
+    dImg.src = thumb(id, mode)
+    const text = await sceneText(id, mode)
+    if (mine === dTicket && dlg.open && dlg.dataset.kind === 'preview') play(dLive, text)
   }
   function open(card, kind, from) {
     opener = from || $('.thumb', card)
@@ -407,6 +424,7 @@
   })
   dlg.addEventListener('close', () => {
     dTicket++
+    stop(dLive)
     dImg.removeAttribute('src')
     dialogOpen = false
     rollSync()

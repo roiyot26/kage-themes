@@ -446,6 +446,8 @@ section.install > p code { font-size: 11px; background: var(--sunk); padding: 2p
   width: min(100%, calc((var(--vh) - 230px) * 16 / 9)); min-width: 200px; aspect-ratio: 16 / 9;
   background: var(--sunk); border-bottom: 1px solid var(--line);
 }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.scene[hidden] { display: none; }
 .dlg-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 20px; align-self: stretch; }
 /* Wide and short screens: the scene on the left at the full dialog height, the info in a column beside it. */
