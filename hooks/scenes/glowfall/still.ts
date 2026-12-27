@@ -3,8 +3,8 @@
 // glowfallSvg() returns the same string on every call.
 //
 // Built for the host budget in forest.ts: glyph rows are attribute-less
-// <text> elements placed and colored by `parent>:nth-child(i)` rules, repeats
-// are <use>, glows are CSS drop-shadow, and no bracket characters reach the
+// <text> elements placed and colored by `parent>:nth-child(i)` rules,
+// glows are CSS drop-shadow, and no bracket characters reach the
 // markup. The stylesheet does the work.
 //
 // Composition (1600x900):
@@ -12,12 +12,15 @@
 //    "shader" turns each cell inside an island into moss, lit stone, shaded
 //    stone or underside (▓▒░), with vines hanging from the underside
 //  - waterfalls are two glyph <pattern> tiles (a still texture and moving
-//    streaks) shown through one mask whose rects fade each fall into mist
+//    streaks); each fall has its own small mask that fades it into mist
 //  - the rainforest fills the bottom corners: fronds and fiddleheads are
 //    rasterised onto the grid; their leaf tips are the bioluminescent layers,
 //    which pulse in a slow wave rolling up the canopy
 //  - the chat column (x 450-1150) below the top band holds only mist, a faint
 //    far canopy and a few dim spores
+// Speed: only transform and opacity move, always on a <g> around still text, so
+// each glow is drawn once. The pulsing leaf tips glow row by row, not as one
+// filtered layer, and no mask is larger than the fall it fades.
 // Light: misty daylight, jade greens, pale sky, white water.
 // Dark: night, stars, cyan / violet / magenta glows, faintly lit water.
 // Grid metrics follow Menlo: advance .602em. Every glyph in a grid row is in
@@ -76,7 +79,14 @@ function box(sel: string) {
       `<text>${esc(s)}</text>`,
       `transform:translate(${f1(x)}px,${f1(y)}px)${rot === undefined ? '' : ` rotate(${f1(rot)}deg)`}${decl ? ';' + decl : ''}`,
     )
-  return { sel, kids, raw, at, html: () => kids.join('') }
+  // a moving piece: the <g> carries the motion, the text in it (and its glow)
+  // stays still, so it is drawn once and only slid or faded after that
+  const mv = (x: number, y: number, s: string, motion: string) => {
+    kids.push(`<g><text>${esc(s)}</text></g>`)
+    const k = `${sel}>:nth-child(${kids.length})`
+    add(`${k}{${motion}}${k}>text{transform:translate(${f1(x)}px,${f1(y)}px)}`)
+  }
+  return { sel, kids, raw, at, mv, html: () => kids.join('') }
 }
 
 // ------------------------------------------------------------------ char layers
@@ -121,6 +131,22 @@ function emitLayer(name: string, decl: (r: number, i: number) => string = () => 
     b.at(a * CW, r * LH + BL, s, decl(r, i++))
   }
   add(`.l-${name}{fill:var(--${name})}`)
+  return `<g class="l-${name}">${b.html()}</g>`
+}
+
+// a layer whose rows pulse: each row is its own piece with its own glow, cut in
+// a left and a right half so the empty middle costs nothing
+function emitPulse(name: string, decl: (r: number) => string): string {
+  const g = L(name)
+  const b = box(`.l-${name}`)
+  const mid = COLS >> 1
+  for (let r = 0; r < ROWS; r++)
+    for (const [from, to] of [[0, mid], [mid, COLS]]) {
+      const row = g.ch.slice(r * COLS + from, r * COLS + to).join('')
+      const s = row.trim()
+      if (s) b.mv((from + row.length - row.trimStart().length) * CW, r * LH + BL, s, decl(r))
+    }
+  add(`.l-${name}{fill:var(--${name})}.l-${name} text{filter:var(--f${name})}.l-${name}>g{animation:pulse 7s ease-in-out infinite}`)
   return `<g class="l-${name}">${b.html()}</g>`
 }
 
@@ -283,17 +309,24 @@ function buildIsles() {
 }
 
 // ------------------------------------------------------------------ falls
-// mask rects (one per fall) carry a vertical fade; behind them a soft water
-// column, a still stream texture and moving streaks
+// each fall is a soft water column, a slow stream texture and quick streaks,
+// behind its own small mask that fades it into mist
 function buildFalls() {
-  const mrects: string[] = []
+  const masks: string[] = []
+  const falls: string[] = []
   FALLS.forEach((f, i) => {
-    const x = f.c0 * CW
     const far = ISLES[f.isle].far
-    mrects.push('<rect/>')
-    add(`#fall-mask>:nth-child(${i + 1}){x:${f1(x)}px;y:${f1(f.y0)}px;width:${f1(f.w * CW)}px;height:${f1(f.end - f.y0)}px${far ? ';fill-opacity:.45' : ''}}`)
+    const n = i + 1
+    masks.push(`<mask id="fall-m${n}" class="fm"><rect/></mask>`)
+    falls.push('<g><rect/><g><rect/></g><g><rect/></g></g>')
+    const w = f.w * CW
+    const h = f.end - f.y0
+    const area = (y: number, hh: number) => `x:${f1(f.c0 * CW)}px;y:${f1(y)}px;width:${f1(w)}px;height:${f1(hh)}px`
+    add(`#fall-m${n}>rect{${area(f.y0, h)}${far ? ';fill-opacity:.45' : ''}}`)
+    add(`.fw>:nth-child(${n}){mask:url(#fall-m${n})}.fw>:nth-child(${n})>rect{${area(f.y0, h)}}`)
+    add(`.fw>:nth-child(${n})>:nth-child(2)>rect{${area(f.y0 - 80, h + 80)}}.fw>:nth-child(${n})>:nth-child(3)>rect{${area(f.y0 - 120, h + 120)}}`)
   })
-  add('#fall-mask>rect{fill:url(#fall-fade)}')
+  add('.fm>rect{fill:url(#fall-fade)}')
   add('#fall-fade>:nth-child(1){stop-color:#fff}#fall-fade>:nth-child(2){stop-color:#fff;stop-opacity:.85}#fall-fade>:nth-child(3){stop-color:#fff;stop-opacity:0}')
   // still texture tile: 2 columns x 80px
   const tex = box('#fall-tex')
@@ -312,12 +345,11 @@ function buildFalls() {
     `<pattern id="fall-tex" width="${f1(CW * 2)}" height="80" patternUnits="userSpaceOnUse">${tex.html()}</pattern>` +
     `<pattern id="fall-pat" width="${f1(CW * 3)}" height="120" patternUnits="userSpaceOnUse">${pat.html()}</pattern>` +
     '<linearGradient id="fall-fade" x2="0" y2="1"><stop/><stop offset=".55"/><stop offset="1"/></linearGradient>' +
-    `<mask id="fall-mask">${mrects.join('')}</mask>`
-  add('.fw{mask:url(#fall-mask)}.fw>rect{x:0;y:0;width:1600px;height:900px}')
-  add('.fw>:nth-child(1){fill:var(--wb);opacity:var(--wbo)}.fw>:nth-child(2){y:-80px;height:980px;fill:url(#fall-tex);animation:flow2 4.8s linear infinite}')
-  add('.fw>:nth-child(3){y:-120px;height:1020px;fill:url(#fall-pat);filter:var(--fwh);animation:flow 1.3s linear infinite}')
-  add('@keyframes flow{from{translate:0 0}to{translate:0 120px}}')
-  add('@keyframes flow2{from{translate:0 0}to{translate:0 80px}}')
+    masks.join('')
+  add('.fw>g>:nth-child(1){fill:var(--wb);opacity:var(--wbo)}.fw>g>:nth-child(2){fill:url(#fall-tex);animation:flow2 4.8s linear infinite}')
+  add('.fw>g>:nth-child(3){fill:url(#fall-pat);animation:flow 1.3s linear infinite}.fw>g>:nth-child(3)>rect{filter:var(--fwh)}')
+  add('@keyframes flow{from{transform:translate(0,0)}to{transform:translate(0,120px)}}')
+  add('@keyframes flow2{from{transform:translate(0,0)}to{transform:translate(0,80px)}}')
   // mist puffs where the falls dissolve
   FALLS.forEach((f, fi) => {
     if (ISLES[f.isle].far || f.end < 600) return // the cascade onto the lower island needs no plume
@@ -337,7 +369,7 @@ function buildFalls() {
       }
     }
   })
-  return { defs, body: '<g class="fw"><rect/><rect/><rect/></g>' }
+  return { defs, body: `<g class="fw">${falls.join('')}</g>` }
 }
 
 // ------------------------------------------------------------------ forest
@@ -513,28 +545,22 @@ function buildMist() {
       const v = (vnoise(k * 0.16, i * 2.3, 95) * 0.7 + hash(k, i, 96) * 0.3) * env
       s += v > 0.4 ? '░' : ' '
     }
-    b.at(x, y, s.replace(/\s+$/, ''), `animation-delay:-${i * 7}s;animation-duration:${60 + (i % 5) * 11}s`)
+    b.mv(x, y, s.replace(/\s+$/, ''), `animation-delay:-${i * 7}s;animation-duration:${60 + (i % 5) * 11}s`)
   })
-  add('.mi{font-size:18px;fill:var(--mi);opacity:var(--mio)}.mi>text{animation:drift 70s ease-in-out infinite alternate}@keyframes drift{from{translate:-60px 0}to{translate:60px 0}}')
+  add('.mi{font-size:18px;fill:var(--mi);fill-opacity:var(--mio)}.mi>g{animation:drift 70s ease-in-out infinite alternate}@keyframes drift{from{transform:translate(-60px,0) rotate(.001deg)}to{transform:translate(60px,0) rotate(.001deg)}}')
   return `<g class="mi">${b.html()}</g>`
 }
 
 // ------------------------------------------------------------------ spores
-// three bell shapes with trailing threads in <defs>; each spore is a <use>
-// that rises, sways and fades on its own clock
+// three bell shapes with trailing threads; each spore is a <g> that rises,
+// sways and fades on its own clock, around a still, glowing <g> of three glyphs
 function buildSpores() {
   const kinds = [
     ['✲', '╎', '⁞'],
     ['⁂', '¦', '˙'],
     ['∗', '┆', '·'],
   ]
-  const defs = kinds
-    .map((k, i) => {
-      const id = `spore-${'abc'[i]}`
-      add(`#${id}>:nth-child(1){font-size:20px;transform:translate(-2px,0)}#${id}>:nth-child(2){transform:translate(.5px,13px);opacity:.75}#${id}>:nth-child(3){transform:translate(.5px,24px);opacity:.5}`)
-      return `<g id="${id}">${k.map((g) => `<text>${g}</text>`).join('')}</g>`
-    })
-    .join('')
+  add('.sp text:nth-child(1){font-size:20px;transform:translate(-2px,0)}.sp text:nth-child(2){transform:translate(.5px,13px);opacity:.75}.sp text:nth-child(3){transform:translate(.5px,24px);opacity:.5}')
   // x, y, kind, color, scale
   const S: [number, number, number, string, number][] = [
     [70, 590, 0, 'sc', 1.1], [196, 520, 1, 'sv', 1], [330, 610, 2, 'sm', 0.9], [420, 470, 0, 'sc', 0.8],
@@ -548,13 +574,15 @@ function buildSpores() {
     const dur = 22 + hash(i, 1, 100) * 16
     const mid = x > 470 && x < 1130
     b.raw(
-      `<use href="#spore-${'abc'[k]}"/>`,
-      `transform:translate(${x}px,${y}px) scale(${sc});color:var(--${col});animation-duration:${f1(dur)}s;animation-delay:-${f1(hash(i, 2, 100) * dur)}s${mid ? ';--k:.4' : ''}`,
+      `<g><g>${kinds[k].map((g) => `<text>${g}</text>`).join('')}</g></g>`,
+      `animation-duration:${f1(dur)}s;animation-delay:-${f1(hash(i, 2, 100) * dur)}s${mid ? ';--k:.4' : ''}`,
     )
+    add(`.sp>:nth-child(${i + 1})>g{transform:translate(${x}px,${y}px) scale(${sc});color:var(--${col})}`)
   })
-  add('.sp{font-size:13px}.sp>use{fill:currentColor;filter:var(--fsp);opacity:calc(var(--spo)*var(--k,1));animation:rise 28s ease-in-out infinite}')
-  add('@keyframes rise{0%{translate:0 30px;opacity:0}12%{opacity:calc(var(--spo)*var(--k,1))}30%{translate:9px -20px}55%{translate:-7px -80px}80%{translate:8px -140px;opacity:calc(var(--spo)*var(--k,1))}100%{translate:0 -190px;opacity:0}}')
-  return { defs, body: `<g class="sp">${b.html()}</g>` }
+  add('.sp{font-size:13px}.sp>g{opacity:calc(var(--spo)*var(--k,1));animation:rise 28s ease-in-out infinite}.sp>g>g{fill:currentColor;filter:var(--fsp)}')
+  const go = (x: number, y: number) => `transform:translate(${x}px,${y}px) rotate(.001deg)`
+  add(`@keyframes rise{0%{${go(0, 30)};opacity:0}12%{opacity:calc(var(--spo)*var(--k,1))}30%{${go(9, -20)}}55%{${go(-7, -80)}}80%{${go(8, -140)};opacity:calc(var(--spo)*var(--k,1))}100%{${go(0, -190)};opacity:0}}`)
+  return `<g class="sp">${b.html()}</g>`
 }
 
 // ------------------------------------------------------------------ build
@@ -583,8 +611,7 @@ export function glowfallSvg(): string {
     '<linearGradient id="mist-band" x2="0" y2="1"><stop offset=".48"/><stop offset=".76"/><stop offset="1"/></linearGradient>' +
     '<radialGradient id="col-haze" cx=".5" cy=".64" r=".38"><stop offset=".2"/><stop offset="1"/></radialGradient>' +
     '<linearGradient id="canopy-grad" x2="800" gradientUnits="userSpaceOnUse" spreadMethod="reflect"><stop/><stop offset=".3"/><stop offset="1"/></linearGradient>' +
-    falls.defs +
-    spores.defs
+    falls.defs
 
   const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';')
   const head =
@@ -597,7 +624,7 @@ export function glowfallSvg(): string {
   // layer emission (and their per-layer CSS)
   const pulse = (n: number, d: number) => (r: number) => `animation-duration:${d}s;animation-delay:-${f1(((ROWS - r) * 0.42 + n) % d)}s`
   const stars = emitLayer('st', (r, i) => `animation-duration:${3 + (i % 4)}s;animation-delay:-${f1(i * 0.7)}s`)
-  add('.l-st{opacity:var(--sto)}.l-st>text{animation:tw 4s steps(2,end) infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}')
+  add('.l-st{fill-opacity:var(--sto)}.l-st>text{animation:tw 4s steps(2,end) infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}')
   const far = emitLayer('rf')
   const canopy = emitLayer('fs')
   add('.l-fs{fill:url(#canopy-grad)}')
@@ -613,9 +640,8 @@ export function glowfallSvg(): string {
   const puffs = emitLayer('mp')
   add('.l-mp{opacity:var(--mpo)}')
   const fronds = emitLayer('fb') + emitLayer('fa')
-  const glow = emitLayer('gc', pulse(0, 7)) + emitLayer('gv', pulse(2.3, 8)) + emitLayer('gm', pulse(4.1, 9))
-  add('.l-gc{filter:var(--fgc)}.l-gv{filter:var(--fgv)}.l-gm{filter:var(--fgm)}')
-  add('[class=l-gc]>text,[class=l-gv]>text,[class=l-gm]>text{animation:pulse 7s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:var(--plo)}45%{opacity:1}}')
+  const glow = emitPulse('gc', pulse(0, 7)) + emitPulse('gv', pulse(2.3, 8)) + emitPulse('gm', pulse(4.1, 9))
+  add('@keyframes pulse{0%,100%{opacity:var(--plo)}45%{opacity:1}}')
 
   const body = [
     `<defs>${defs}</defs>`,
@@ -632,7 +658,7 @@ export function glowfallSvg(): string {
     '<rect class="full haze"/>',
     fronds,
     glow,
-    spores.body,
+    spores,
     buildMist(),
   ]
   let svg =

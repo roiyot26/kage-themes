@@ -14,8 +14,11 @@
 //  - the busy, bright detail is the top band (wires with paper lanterns) and
 //    the margins (blade signs, shop lanterns, a cat on a sill, puddle
 //    reflections)
-//  - rain is two glyph <pattern> tiles on moving rects, faded over the middle
-//    by a mask.
+//  - rain is two glyph <pattern> tiles; every tile is its own falling piece
+//    that dims on its way over the middle.
+// Speed: only transform and opacity move, always on a <g> around still text, so
+// each glow is drawn once. Turning text is redrawn all the time, so inside a
+// swaying lantern the glowing text has its own layer. No mask over the rain, still parts are together.
 // Light: overcast grey-blue morning, unlit colored signs, drizzle.
 // Dark: night, glowing red/amber/teal signs, lit windows, heavier rain.
 // Grid metrics follow Menlo (the macOS face of the monospace stack): advance
@@ -81,7 +84,14 @@ function box(sel: string) {
       `<text>${esc(s)}</text>`,
       `transform:translate(${f1(x)}px,${f1(y)}px)${rot === undefined ? '' : ` rotate(${f1(rot)}deg)`}${decl ? ';' + decl : ''}`,
     )
-  return { sel, kids, raw, at, html: () => kids.join('') }
+  // a moving piece: the <g> carries the motion, the text in it (and its glow)
+  // stays still, so it is drawn once and only slid, turned or faded after that
+  const mv = (x: number, y: number, s: string, own: string, motion: string) => {
+    kids.push(`<g><text>${esc(s)}</text></g>`)
+    const k = `${sel}>:nth-child(${kids.length})`
+    add(`${k}{${motion}}${k}>text{transform:translate(${f1(x)}px,${f1(y)}px)${own ? ';' + own : ''}}`)
+  }
+  return { sel, kids, raw, at, mv, html: () => kids.join('') }
 }
 
 // 2x2 bitmap cells to quadrant blocks (UL=1, UR=2, LL=4, LR=8)
@@ -371,9 +381,9 @@ function buildSky(): string {
       const v = vnoise(k * 0.08, i * 1.7, 50) * 0.8 + vnoise(k * 0.3, i, 51) * 0.2
       s += v > 0.58 ? '░' : ' '
     }
-    b.at(420 - (i % 2) * 50, 20 + i * 34, s.replace(/\s+$/, ''), `animation-delay:-${i * 9}s`)
+    b.mv(420 - (i % 2) * 50, 20 + i * 34, s.replace(/\s+$/, ''), '', `animation-delay:-${i * 9}s`)
   }
-  add('.cl{font-size:13px;fill:var(--cl);opacity:var(--clo)}.cl>text{animation:cld 60s ease-in-out infinite alternate}@keyframes cld{from{translate:-30px 0}to{translate:30px 0}}')
+  add('.cl{font-size:13px;fill:var(--cl);fill-opacity:var(--clo)}.cl>g{animation:cld 60s ease-in-out infinite alternate}@keyframes cld{from{transform:translate(-30px,0) rotate(.001deg)}to{transform:translate(30px,0) rotate(.001deg)}}')
   o.push(`<g class="cl">${b.html()}</g>`)
   return o.join('')
 }
@@ -418,15 +428,16 @@ function buildLanterns(): string {
       const y = wireY(w, t)
       const red = (i + wi) % 2 === 0
       const fs = w.fs
-      b.at(
+      b.mv(
         x - fs * 0.5,
         y + fs * 0.98,
         '◖◗',
-        `font-size:${fs}px;fill:var(--${red ? 'lr' : 'la'});filter:var(--${red ? 'gr' : 'ga'});transform-origin:${f1(x)}px ${f1(y)}px;animation-delay:-${f1(hash(i, wi, 60) * 5)}s`,
+        `font-size:${fs}px;fill:var(--${red ? 'lr' : 'la'});filter:var(--${red ? 'gr' : 'ga'})`,
+        `transform-origin:${f1(x)}px ${f1(y)}px;animation-delay:-${f1(hash(i, wi, 60) * 5)}s`,
       )
     }
   })
-  add('.ln>text{letter-spacing:-.2em;animation:sway 4.6s ease-in-out infinite alternate}@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}')
+  add('.ln text{letter-spacing:-.2em;will-change:transform}.ln>g{will-change:transform;animation:sway 4.6s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}')
   return `<g class="ln">${b.html()}</g>`
 }
 
@@ -445,7 +456,7 @@ function bigLantern(x: number, y: number, fs: number, red: boolean, delay: numbe
     ['lt', '╏', 1.5],
   ]
   rows.forEach(([role, s, off], i) => b.at(x - 2 * cw + off * cw, y + i * fs * 0.9, s, `fill:var(--${role})`))
-  add(`.${cls}{font-size:${fs}px;transform-origin:${x}px ${f1(y - fs)}px;animation:sway 5.2s ease-in-out ${-delay}s infinite alternate}.${cls}>:nth-child(n+2):nth-child(-n+4){filter:var(--${red ? 'gr' : 'ga'})}`)
+  add(`.${cls}{font-size:${fs}px;transform-origin:${x}px ${f1(y - fs)}px;will-change:transform;animation:sway 5.2s ease-in-out ${-delay}s infinite alternate}.${cls}>:nth-child(n+2):nth-child(-n+4){filter:var(--${red ? 'gr' : 'ga'});will-change:transform}`)
   return `<g class="${cls}">${b.html()}</g>`
 }
 
@@ -493,7 +504,7 @@ function buildOpen(): string {
   b.at(x, y, '┌────┐', 'fill:var(--sf)')
   b.at(x, y + fs * 1.05, '│    │', 'fill:var(--sf)')
   b.at(x, y + fs * 2.1, '└────┘', 'fill:var(--sf)')
-  b.at(x + cw, y + fs * 1.05, 'OPEN', 'fill:var(--sa);filter:var(--ga);animation:flk 7s steps(1,end) infinite')
+  b.mv(x + cw, y + fs * 1.05, 'OPEN', 'fill:var(--sa);filter:var(--ga)', 'animation:flk 7s steps(1,end) infinite')
   add(`.op{font-size:${fs}px;font-weight:700}`)
   add('@keyframes flk{0%,100%{opacity:1}61%{opacity:var(--fk)}62%{opacity:1}64%{opacity:var(--fk)}66%{opacity:1}83%{opacity:var(--fk)}84%{opacity:1}}')
   return `<g class="op">${b.html()}</g>`
@@ -523,12 +534,12 @@ function buildReflections(): string {
       }
       const role = cols[r % cols.length]
       const lead = s.length - s.trimStart().length
-      b.at(sx - half + shift + lead * cw, y, s.trim(), `fill:var(--${role});animation-delay:-${f1(r * 0.37 + seed * 0.1)}s;animation-duration:${f1(2.2 + hash(r, seed, 3) * 1.6)}s`)
+      b.mv(sx - half + shift + lead * cw, y, s.trim(), `fill:var(--${role})`, `animation-delay:-${f1(r * 0.37 + seed * 0.1)}s;animation-duration:${f1(2.2 + hash(r, seed, 3) * 1.6)}s`)
     }
   }
   refl(PUDDLES[0], 392, 40, ['rr', 'rr', 'ra', 'rr'], 1)
   refl(PUDDLES[1], 1214, 44, ['rc', 'rc', 'ra', 'rc'], 2)
-  add(`.rf{font-size:${fs}px;opacity:var(--rro)}.rf>text{animation:wob 2.6s ease-in-out infinite alternate}@keyframes wob{from{translate:-6px 0}to{translate:6px 0}}`)
+  add(`.rf{font-size:${fs}px;fill-opacity:var(--rro)}.rf>g{animation:wob 2.6s ease-in-out infinite alternate}@keyframes wob{from{transform:translate(-6px,0) rotate(.001deg)}to{transform:translate(6px,0) rotate(.001deg)}}`)
   return `<g class="rf">${b.html()}</g>`
 }
 
@@ -553,7 +564,7 @@ const CAT_BM = [
 ]
 const TAIL_BM = ['.#', '.#', '.#', '#.', '#.', '.#']
 
-function buildCat(): string {
+function buildCat(): { cat: string; tail: string } {
   const fs = 14
   const cw = fs * 0.602
   const lh = fs * 0.97 // quadrant rows overlap a hair: no seams through the body
@@ -575,8 +586,8 @@ function buildCat(): string {
   const tr = quads(TAIL_BM)
   const tx = x0 + 6 * cw
   tr.forEach((s, i) => b && t.at(tx, sy + i * lh + fs * 0.77, s, ''))
-  add(`.tail{font-size:${fs}px;fill:var(--ct);transform-origin:${f1(tx + cw * 0.5)}px ${f1(sy)}px;animation:tl 6s ease-in-out infinite}@keyframes tl{0%,70%,100%{rotate:0deg}76%{rotate:18deg}82%{rotate:-8deg}88%{rotate:12deg}94%{rotate:0deg}}`)
-  return `<g class="cat">${b.html()}</g><g class="tail">${t.html()}</g>`
+  add(`.tail{font-size:${fs}px;fill:var(--ct);transform-origin:${f1(tx + cw * 0.5)}px ${f1(sy)}px;will-change:transform;animation:tl 6s ease-in-out infinite}@keyframes tl{0%,70%,100%{transform:rotate(0deg)}76%{transform:rotate(18deg)}82%{transform:rotate(-8deg)}88%{transform:rotate(12deg)}94%{transform:rotate(0deg)}}`)
+  return { cat: `<g class="cat">${b.html()}</g>`, tail: `<g class="tail">${t.html()}</g>` }
 }
 
 // ------------------------------------------------------------------ rain
@@ -596,25 +607,48 @@ function rainTile(id: string, w: number, hgt: number, n: number, fs: number, gly
 }
 
 function buildRain(): { defs: string; body: string } {
-  const defs =
-    rainTile('rain-a', 150, 160, 4, 11, ['|', "'", ',', '|', '¦'], 31) +
-    rainTile('rain-b', 240, 260, 3, 18, ['|', '|', '│'], 32) +
-    '<radialGradient id="rain-fade" cx=".5" cy=".74" r=".5"><stop/><stop offset=".6"/><stop offset="1"/></radialGradient>' +
-    '<mask id="rain-mask"><rect class="rm"/></mask>'
-  add('#rain-fade>:nth-child(1){stop-color:#fff;stop-opacity:.2}#rain-fade>:nth-child(2){stop-color:#fff;stop-opacity:.42}#rain-fade>:nth-child(3){stop-color:#fff;stop-opacity:1}')
-  add('.rm{x:0;y:0;width:1600px;height:900px;fill:url(#rain-fade)}')
-  add('.rn{mask:url(#rain-mask);fill:var(--rn)}.rn rect{x:-400px;y:-900px;width:2400px;height:2100px}')
-  add('.ra{opacity:var(--rao)}.ra rect{fill:url(#rain-a);animation:rfa 1.5s linear infinite}@keyframes rfa{to{translate:-150px 480px}}')
-  add('.rb{opacity:var(--rbo)}.rb rect{fill:url(#rain-b);animation:rfb .8s linear infinite}@keyframes rfb{to{translate:-240px 780px}}')
-  return { defs, body: '<g class="rn"><g class="ra"><rect/></g><g class="rb"><rect/></g></g>' }
+  const defs = rainTile('rain-a', 150, 160, 4, 11, ['|', "'", ',', '|', '¦'], 31) + rainTile('rain-b', 240, 260, 3, 18, ['|', '|', '│'], 32)
+  // how strong the rain is at a point: thin over the middle, full at the edges
+  const fade = (x: number, y: number) => {
+    const d = Math.hypot((x - 800) / 800, (y - 666) / 450)
+    return d < 0.6 ? 0.2 + (d / 0.6) * 0.22 : d < 1 ? 0.42 + ((d - 0.6) / 0.4) * 0.58 : 1
+  }
+  // one <g> per pattern tile that crosses the picture on its way: it falls a
+  // whole number of tiles, so the loop has no seam, and fades as it goes
+  const field = (cls: string, w: number, h: number, dx: number, dy: number) => {
+    const o: string[] = []
+    for (let r = -Math.ceil(dy / h); r * h < H; r++)
+      for (let c = 0; c * w < W - dx; c++) {
+        const x = c * w
+        const y = r * h
+        // on screen at some moment of the fall?
+        const t0 = Math.max(0, (x - W) / -dx, (-h - y) / dy)
+        const t1 = Math.min(1, (x + w) / -dx, (H - y) / dy)
+        if (t0 >= t1) continue
+        const at = (t: number) => String(Math.round(fade(x + w / 2 + dx * t, y + h / 2 + dy * t) * 100) / 100)
+        o.push(`<g><rect x="${x}" y="${y}"/></g>`)
+        add(`.${cls}>:nth-child(${o.length}){--a:${at(0)};--b:${at(1 / 3)};--c:${at(2 / 3)};--d:${at(1)}}`)
+      }
+    add(`.${cls} rect{width:${w}px;height:${h}px}`)
+    return `<g class="${cls}">${o.join('')}</g>`
+  }
+  const body = field('ra', 150, 160, -150, 480) + field('rb', 240, 260, -240, 780)
+  const fall = (n: string, dx: number, dy: number) => {
+    const at = (t: number) => `opacity:var(--${'abcd'[t]});transform:translate(${(dx * t) / 3}px,${(dy * t) / 3}px)`
+    return `@keyframes ${n}{0%{${at(0)}}33.333%{${at(1)}}66.667%{${at(2)}}100%{${at(3)}}}`
+  }
+  add('.rn{fill:var(--rn)}.rn>g>g{opacity:var(--a)}')
+  add(`.ra rect{fill:url(#rain-a);fill-opacity:var(--rao)}.ra>g{animation:rfa 1.5s linear infinite}${fall('rfa', -150, 480)}`)
+  add(`.rb rect{fill:url(#rain-b);fill-opacity:var(--rbo)}.rb>g{animation:rfb .8s linear infinite}${fall('rfb', -240, 780)}`)
+  return { defs, body: `<g class="rn">${body}</g>` }
 }
 
 // splashes: small rings popping on the near puddles
 function buildSplash(): string {
   const b = box('.spl')
   const pts = [[330, 840], [440, 856], [390, 874], [1170, 834], [1290, 856], [1340, 830], [1210, 872], [290, 862]]
-  pts.forEach(([x, y], i) => b.at(x, y, '◦', `transform-origin:${x + 3}px ${y - 3}px;animation-delay:-${f1(hash(i, 9, 70) * 2.4)}s;animation-duration:${f1(1.6 + hash(i, 8, 70))}s`))
-  add('.spl{font-size:12px;fill:var(--rn)}.spl>text{animation:spl 2s ease-out infinite;opacity:0}@keyframes spl{0%{opacity:0;scale:.3 .2}10%{opacity:.9}60%{opacity:0;scale:2.2 .9}100%{opacity:0}}')
+  pts.forEach(([x, y], i) => b.mv(x, y, '◦', '', `transform-origin:${x + 3}px ${y - 3}px;animation-delay:-${f1(hash(i, 9, 70) * 2.4)}s;animation-duration:${f1(1.6 + hash(i, 8, 70))}s`))
+  add('.spl{font-size:12px;fill:var(--rn)}.spl text{will-change:transform}.spl>g{animation:spl 2s ease-out infinite;opacity:0}@keyframes spl{0%{opacity:0;transform:scale(.3,.2)}10%{opacity:.9}60%{opacity:0;transform:scale(2.2,.9)}100%{opacity:0;transform:scale(1,1)}}')
   return `<g class="spl">${b.html()}</g>`
 }
 
@@ -657,6 +691,7 @@ export function lanternRainSvg(): string {
     `[class^=l-]{font-size:${FS}px}`
   const reduce = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 
+  const cat = buildCat()
   const body = [
     `<defs>${defs}</defs>`,
     sky,
@@ -667,14 +702,17 @@ export function lanternRainSvg(): string {
     farSigns,
     '<rect class="hz"/>',
     buildWires(),
-    buildLanterns(),
     nearSigns,
+    cat.cat,
+    // everything above holds still (but for the clouds) and is drawn once;
+    // from here on it is all small moving pieces
     buildOpen(),
+    buildLanterns(),
     bigLantern(300, 568, 17, true, 1.2),
     bigLantern(412, 556, 15, false, 2.9),
     bigLantern(1196, 560, 15, true, 0.4),
     buildReflections(),
-    buildCat(),
+    cat.tail,
     rain.body,
     buildSplash(),
   ]
