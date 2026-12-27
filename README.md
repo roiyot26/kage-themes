@@ -4,6 +4,8 @@ Thirty-four animated backdrops behind your Claude desktop chat, from an ASCII ni
 
 **See all 34, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
 
+Or look inside the toy viewer and pull the lever: [roiyot26.github.io/kage-themes/viewer](https://roiyot26.github.io/kage-themes/viewer/)
+
 | | |
 |---|---|
 | <img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp?v=2" alt="Kage Sumi: an ASCII ninja in a moonlit forest"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp?v=2" alt="Lantern Rain: a neon alley in the rain"> |
