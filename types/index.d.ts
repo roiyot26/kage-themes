@@ -14,8 +14,13 @@ export type ThemeChoice = {
   cardAway?: boolean
 }
 
+export type TerminalChoice = {
+  /** The palette this session's terminal wears; absent, the terminal's own colours. */
+  applied?: string
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    'kage-themes': { choice: Shaped<ThemeChoice> }
+    'kage-themes': { choice: Shaped<ThemeChoice>; terminal: Shaped<TerminalChoice> }
   }
 }

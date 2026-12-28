@@ -7,6 +7,18 @@ import type { EngineInterface, Register, ThemeColors, Timer } from 'claude-code'
 import { overShader } from './interactive'
 import { keyToWrite, keysToClear, keysToRead, projectKeyFor } from './project-key'
 import type { KeptKey, KeyEngine } from './project-key'
+import { PALETTES } from './palettes'
+import {
+  PANE,
+  applyColours,
+  isTerminalOnly,
+  lookAt,
+  openPicker,
+  paletteNamed,
+  pickerPane,
+  restoreColours,
+  startColours,
+} from './terminal'
 import { THEMES, sceneFault, sceneOf, stillOf } from './themes'
 import type { Theme } from './themes'
 import type { ThemeChoice } from '../types'
@@ -802,6 +814,47 @@ function card($: EngineInterface, { Box, Text, Button }: CardElements, now: Them
   )
 }
 
+/** The project's key for its terminal colours: apart from its desktop theme, so that neither choice changes the other. */
+async function coloursKey($: EngineInterface): Promise<string> {
+  return `terminal:${(await projectKeys($)).write}`
+}
+
+/** The command in a terminal, where the names are the palettes' and not the scenes'. */
+async function runInTerminal($: EngineInterface, name: string, forProject: boolean): Promise<string | undefined> {
+  const key = keyOf(name)
+  const storeKey = forProject ? await coloursKey($) : undefined
+
+  if (name === '') {
+    await openPicker($)
+
+    return undefined
+  }
+
+  if (key === 'list') {
+    return [
+      `Terminal colours (${PALETTES.length}):`,
+      ...PALETTES.map(palette => `  ${palette.id} (${palette.variant})`),
+      `The ${THEMES.length} animated scenes draw in the Claude desktop app only.`,
+    ].join('\n')
+  }
+
+  if (key === 'off') {
+    return applyColours($, undefined, storeKey)
+  }
+
+  const palette = await paletteNamed($, key)
+
+  if (palette !== undefined) {
+    return applyColours($, palette, storeKey)
+  }
+
+  const scene = themeNamed(name)
+
+  return scene === undefined
+    ? `No terminal colours named "${name}". /${COMMAND} opens the list.`
+    : `${scene.title} has no terminal colours: it draws in the Claude desktop app only. /${COMMAND} opens the list of those that do.`
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     // A refused name must not cost the session its backdrop: go on without the command.
@@ -831,6 +884,10 @@ export const register: Register = on => {
       }
     })
 
+    if (e.surface === 'terminal') {
+      await quietly($, async () => startColours($, await coloursKey($)))
+    }
+
     return next(e)
   })
 
@@ -850,6 +907,12 @@ export const register: Register = on => {
     const forProject = !(isScoped && last === 'session')
     const name = (isScoped ? words.slice(0, -1) : words).join(' ')
     const key = keyOf(name)
+
+    if (await isTerminalOnly($)) {
+      const text = await runInTerminal($, name, forProject)
+
+      return text === undefined ? {} : { text }
+    }
 
     if (name === '') {
       // A surface that draws no placed rows yet gets the card above the prompt.
@@ -903,6 +966,39 @@ export const register: Register = on => {
       : `${theme.title} applied to this session only.`
 
     return { text: picked.isUnshown ? `${said} ${unshownNote(forProject)}` : said }
+  })
+
+  // The terminal's list: the ring's move is a look, a press keeps it, and any close puts back what is kept.
+  on('ui.render', { component: 'Pane', requestId: 'terminal-colours' }, ($, e) =>
+    pickerPane($, $.ui.resolve(e), async palette => {
+      void $.ui.toast(await applyColours($, palette, await coloursKey($)))
+      await $.ui.close({ id: PANE })
+    }),
+  )
+
+  on('ui.focus', { requestId: 'terminal-colours' }, async ($, e, next) => {
+    const moved = await next(e)
+
+    void quietly($, () => lookAt($, e.element))
+
+    return moved
+  })
+
+  on('ui.close', { id: 'terminal-colours' }, async ($, e, next) => {
+    const closed = await next(e)
+
+    await quietly($, () => restoreColours($))
+
+    return closed
+  })
+
+  // The shell gets its own colours back. A /clear goes on in the same window, so there they stay.
+  on('session.end', async ($, e, next) => {
+    if (e.reason !== 'clear' && e.reason !== 'resume') {
+      await quietly($, () => restoreColours($, true))
+    }
+
+    return next(e)
   })
 
   // Drawn behind the chat on desktop and full screen on a phone. Each scene follows the person's own light or dark by
