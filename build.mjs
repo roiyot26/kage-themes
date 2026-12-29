@@ -667,7 +667,9 @@ function page(list, terminal) {
     (i === 0 ? '<span class="tag t-first">the first one</span>' : '') + (t.held ? '<span class="tag t-still">Static in the app</span>' : '')
   // Scenes painted with SVG filters rather than drawn in glyphs: their glyph count says nothing about how they look.
   const PAINTED = new Set(['two-cities', 'glasshouse'])
-  const drawnIn = t => (PAINTED.has(t.id) ? 'painted by hand' : `drawn in ${joinAnd(t.families.map(f => famName[f]))}`)
+  // Mostly vector shapes, with characters only for texture.
+  const SHAPES = new Set(['ant-farm'])
+  const drawnIn = t => (PAINTED.has(t.id) ? 'painted by hand' : SHAPES.has(t.id) ? 'drawn in shapes and letters' : `drawn in ${joinAnd(t.families.map(f => famName[f]))}`)
 
   const cards = list
     .map(
@@ -827,7 +829,7 @@ ${terminal ? `
     <h2 id="made-h">How it was made</h2>
     <div class="made-in">
       <div class="made-text">
-        <p>almost every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place. two cities is the exception: it is painted, with svg brush filters.</p>
+        <p>almost every scene is one svg file made of text characters: blocks, box lines, plain ascii and a few symbols, the way old terminals drew pictures. css moves them. there is no video and no canvas, just letters changing place. a few are exceptions: two cities and glasshouse are painted, with svg brush filters, and ant farm is mostly drawn shapes.</p>
         <p>each one has a day picture and a night picture and shows the one that matches the app's light or dark mode. it never changes your mode.</p>
         <p>the ones tagged static in the app hold still because their text runs along curves, and the app does not animate text on curves.</p>
       </div>${closeUp ? `
