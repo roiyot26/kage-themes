@@ -1,8 +1,8 @@
 # kage-themes
 
-Thirty-four animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
+Thirty-five animated backdrops behind your Claude desktop chat, from an ASCII ninja forest to a black hole bending its own light.
 
-**See all 34, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
+**See all 35, live: [roiyot26.github.io/kage-themes](https://roiyot26.github.io/kage-themes/)**
 
 Or look inside the toy viewer and pull the lever: [roiyot26.github.io/kage-themes/viewer](https://roiyot26.github.io/kage-themes/viewer/)
 
@@ -11,7 +11,7 @@ Or look inside the toy viewer and pull the lever: [roiyot26.github.io/kage-theme
 | <img src="https://roiyot26.github.io/kage-themes/thumbs/kage-sumi-dark.webp?v=2" alt="Kage Sumi: an ASCII ninja in a moonlit forest"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/lantern-rain-dark.webp?v=2" alt="Lantern Rain: a neon alley in the rain"> |
 | <img src="https://roiyot26.github.io/kage-themes/thumbs/event-horizon-dark.webp?v=2" alt="Event Horizon: a black hole bending its disk"> | <img src="https://roiyot26.github.io/kage-themes/thumbs/city-pop-light.webp?v=2" alt="City Pop: a pastel 80s city at sunset"> |
 
-> i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 34 so far. pick one per project and let it run behind your chat. - Roi
+> i made the first one for myself - a ninja running through a forest, all in text characters. then i kept going. these are the 35 so far. pick one per project and let it run behind your chat. - Roi
 
 **A theme is picked once per project:** type `/kage-themes <name>` in a session of that project, and every later session of it shows the theme. To pick one for the current session only, add `session`: `/kage-themes <name> session`. There is no setting for every project at once; pick a theme in each project where you want one.
 
@@ -50,7 +50,7 @@ To get new versions automatically, open `/plugin` in a terminal session of Claud
 ## Commands
 
 - `/kage-themes` shows a card with every theme, each with Apply, This session and Preview buttons. A preview lasts 20 seconds, then the session goes back to its own theme.
-- `/kage-themes list` names all thirty-four.
+- `/kage-themes list` names all thirty-five.
 - `/kage-themes <name>` applies one to this project. Other open sessions of the project that have no choice of their own take it at their next turn. The name can be typed as the list prints it or as its title, in any case.
 - `/kage-themes <name> session` applies it to this session only.
 - `/kage-themes off` clears the project's theme. Other open sessions of the project that have no choice of their own clear at their next turn.
@@ -92,6 +92,7 @@ To get new versions automatically, open `/plugin` in a terminal session of Claud
 - `glasshouse`, Glasshouse: Painted by hand: an iron-and-glass conservatory in the rain, palms, a spiral stair and a lily pond. Oil lamps by night.
 - `letterpress`, Letterpress: An old print shop: type cases, a platen press, fresh broadsides drying on the line. Skylight by day, one brass lamp by night.
 - `rose-window`, Rose Window: A cathedral nave where colored light from a rose window crawls across the floor. Sun by day, moon and candles by night.
+- `ant-farm`, Ant Farm: A leafcutter ant colony in cross-section: ants carry leaves and petals down to the gardens, a queen holds court. Layered sand by day, glowing rooms by night.
 
 ## Terminal colours
 

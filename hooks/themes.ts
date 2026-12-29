@@ -1,5 +1,6 @@
 import type { ThemeBackdropGlass, ThemeColors } from 'claude-code'
 
+import { antFarmSvg } from './scenes/ant-farm/still'
 import { ascentSvg } from './scenes/ascent/still'
 import { christmasEveSvg } from './scenes/christmas-eve/still'
 import { cityPopSvg } from './scenes/city-pop/still'
@@ -315,6 +316,13 @@ export const THEMES: readonly Theme[] = [
     blurb: 'A cathedral nave where colored light from a rose window crawls across the floor. Sun by day, moon and candles by night.',
     glass: { blur: 3 },
     scene: roseWindowSvg,
+  },
+  {
+    id: 'ant-farm',
+    title: 'Ant Farm',
+    blurb: 'A leafcutter ant colony in cross-section: ants carry leaves and petals down to the gardens, a queen holds court. Layered sand by day, glowing rooms by night.',
+    glass: { blur: 3 },
+    scene: antFarmSvg,
   },
 ]
 
