@@ -8,6 +8,7 @@ import { clipperSvg } from './scenes/clipper/still'
 import { cybertechSvg } from './scenes/cybertech/still'
 import { escapementSvg } from './scenes/escapement/still'
 import { eventHorizonSvg } from './scenes/event-horizon/still'
+import { fireplaceSvg } from './scenes/fireplace/still'
 import { forgeSvg } from './scenes/forge/still'
 import { fourElementsSvg } from './scenes/four-elements/still'
 import { gargoyleSvg } from './scenes/gargoyle/still'
@@ -323,6 +324,13 @@ export const THEMES: readonly Theme[] = [
     blurb: 'A leafcutter ant colony in cross-section: ants carry leaves and petals down to the gardens, a queen holds court. Layered sand by day, glowing rooms by night.',
     glass: { blur: 3 },
     scene: antFarmSvg,
+  },
+  {
+    id: 'fireplace',
+    title: 'Fireplace',
+    blurb: 'A log cabin in winter: a stone hearth in the middle, snow at the window, an armchair and a sleeping cat. Low sun by day, firelight and moonlit snow by night.',
+    glass: { blur: 3 },
+    scene: fireplaceSvg,
   },
 ]
 
